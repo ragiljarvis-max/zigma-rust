@@ -1,0 +1,38 @@
+[package]
+name = "zigma-rust"
+version = "2.0.0"
+edition = "2021"
+description = "ZIGMA-rust - port Rust dari zigma-go: arsip & laporan mutasi stock (web UI + SQLite + Excel)"
+license = "MIT"
+
+[dependencies]
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "net", "time", "sync", "io-util", "fs"] }
+tower-http = { version = "0.6", features = ["fs"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+calamine = "0.26"
+rust_xlsxwriter = "0.79"
+rust-embed = "8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+anyhow = "1"
+thiserror = "2"
+once_cell = "1"
+rand = "0.9"
+uuid = { version = "1", features = ["v4"] }
+flate2 = "1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+base64 = "0.22"
+regex = "1"
+walkdir = "2"
+dirs = "5"
+tempfile = "3"
+sha2 = "0.10"
+quick-xml = "0.31"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 1
+strip = true
