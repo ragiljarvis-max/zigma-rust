@@ -1,0 +1,4 @@
+#!/bin/bash
+# ar — shim `ar` generik untuk cc-rs (build libsqlite3-sys, target windows-gnu).
+# Arah ke binutils mingw (~/tools/root), bukan `ar` host yang memproduksi arsip ELF.
+exec "$HOME/tools/root/usr/bin/x86_64-w64-mingw32-ar" "$@"

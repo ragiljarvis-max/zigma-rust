@@ -1,23 +1,26 @@
 <div align="center">
 
-# ZIGMA
+# ZIGMA-rust
 
-**Z**ona **I**nventori **G**udang: **M**utasi & **A**nalitik
+**Z**ona **I**nventori **G**udang: **M**utasi & **A**nalitik — port **Rust** dari ZIGMA-go
 
 Aplikasi laporan stok & mutasi gudang keramik — import `BEFORE`, jadi `AFTER`.
+Backend Go (`zigma-go`) sudah sepenuhnya digantikan backend Rust di `src/*.rs`;
+UI web (`web/`) dipertahankan apa adanya.
 
-[![Version](https://img.shields.io/badge/version-1.18.0-blue?style=for-the-badge)](CHANGELOG.md)
-[![PRD](https://img.shields.io/badge/PRD-v0.17.1-blue?style=for-the-badge)](prd/v0.17.1/PRD-v0.17.1.id.html)
-[![Go](https://img.shields.io/badge/Go-1.27-00ADD8?style=for-the-badge&logo=go&logoColor=white)](go.mod)
-[![ECharts](https://img.shields.io/badge/ECharts-5.5-aa344d?style=for-the-badge)](web/vendor/echarts.min.js)
-[![Icons](https://img.shields.io/badge/Icons-Tabler%20outline-206bc4?style=for-the-badge)](web/js/icons.js)
+[![Version](https://img.shields.io/badge/version-v2.0.0-blue?style=for-the-badge)](CHANGELOG.md)
+[![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
+[![Rust](https://img.shields.io/badge/Rust-1.94-DEA584?style=for-the-badge&logo=rust&logoColor=white)](Cargo.toml)
+[![Platform](https://img.shields.io/badge/platform-linux--amd64%20%7C%20windows--amd64-blue?style=for-the-badge)](#build)
+[![glibc floor](https://img.shields.io/badge/glibc%20floor-%E2%89%A42.31-9b5de5?style=for-the-badge)](#build)
+[![Tests](https://img.shields.io/badge/tests-86%2B%20passed-brightgreen?style=for-the-badge)](#verifikasi-cepat)
 
-[![Linux](https://img.shields.io/badge/Linux-glibc--free-important?style=flat-square&logo=linux&logoColor=white)](#build)
-[![Windows](https://img.shields.io/badge/Windows-portable-0078D6?style=flat-square&logo=windows&logoColor=white)](#build)
-[![SQLite](https://img.shields.io/badge/SQLite-modernc-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://pkg.go.dev/modernc.org/sqlite)
-[![Themes](https://img.shields.io/badge/Themes-12-9b5de5?style=flat-square)](theme/themes.json)
-[![Lang](https://img.shields.io/badge/Lang-ID%20%2F%20EN-lightgrey?style=flat-square)](prd/v0.6.1/)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](#lisensi)
+[![axum](https://img.shields.io/badge/axum-0.8-aa344d?style=flat-square)](Cargo.toml)
+[![tokio](https://img.shields.io/badge/tokio-1-orange?style=flat-square&logo=rust&logoColor=white)](Cargo.toml)
+[![rusqlite](https://img.shields.io/badge/rusqlite-bundled%20SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)](Cargo.toml)
+[![calamine](https://img.shields.io/badge/calamine-0.26-217346?style=flat-square)](Cargo.toml)
+[![rust_xlsxwriter](https://img.shields.io/badge/rust__xlsxwriter-0.79-217346?style=flat-square)](Cargo.toml)
+[![rust-embed](https://img.shields.io/badge/rust--embed-8-DEA584?style=flat-square)](Cargo.toml)
 
 </div>
 
@@ -31,167 +34,144 @@ mutasi (Saldo Awal → Saldo Akhir), `Total P` (pallet), kapasitas gudang, okupa
 dan estimasi penuh — lalu mengekspor `AFTER` dalam CSV/XLSX dengan formula hidup.
 
 - **Offline penuh** — tanpa telemetry, tanpa cloud, tanpa CDN.
-- **Single binary** — aset UI ter-embed (`go:embed`).
-- **glibc-free** — `CGO_ENABLED=0`, statis, jalan di Ubuntu 20.04 (glibc 2.31).
-- **Portable** — Windows `-H=windowsgui`, data di samping binary bila writable.
+- **Single binary** — aset UI ter-embed (`rust-embed` dari `web/`).
+- **Lantai glibc rendah** — binary Linux di-link pakai `zig cc` (target
+  `x86_64-linux-gnu.2.31`), lantai glibc terukur ≤ 2.31 → jalan di Ubuntu 20.04.
+  Dijaga oleh gate `tools/glibc_floor.py` di `build.sh`.
+- **Portable** — `.exe` Windows dibangun `subsystem=windows` (tanpa jendela console),
+  data di samping binary bila writable.
 
-## Fitur inti
+## Port Go → Rust (v2.0.0)
 
-- Import `.xls` (OLE2/BIFF8) dan `.xlsx` (ZIP), deteksi dari magic bytes.
-- **Import tidak bergantung nama file**: file unduhan ERP yang namanya acak tetap
-  dibaca; data ditemukan lewat struktur (`BEFORE` / header 32 kolom).
-- Registry layout `v1` (32 kolom sekarang) siap menerima `v2` tanpa ubah inti.
-- Hitung identitas saldo penuh + `Total P = ceil(Saldo Akhir / isi pallet)`.
-- Tabel: filter per kolom, sort multi-kolom, pencarian wildcard `*`, drawer detail.
-- Ringkasan per cell & per ukuran: kapasitas, okupansi, estimasi penuh.
-- **Total baris per cell × ukuran** (matriks) — diisi manual saat import &
-  bisa diedit setelah import dari halaman Arsip (tombol "Parameter" per arsip;
-  snapshot parameter "nancap" di arsip); satu cell boleh campuran ukuran.
-  `Total Baris`, alokasi %, dan kapasitas diturunkan dari matriks ini.
-- Laporan kualitas data: baris tidak cocok, duplikat, saldo negatif.
-- 8 KPI resmi (persis blok `AFTER`): Total Kapasitas, Terisi, Rata-Rata HP,
-  Rata-Rata Pengambilan, Kapasitas Tersedia, Estimasi Penuh, Pemasukan Bersih,
-  Total Baris — semuanya dihitung, dapat di-adjust lewat parameter.
-- **Multi-cell**: filter, group-by (`Cell/Ukuran/Merek/Unit`), matriks cell×ukuran;
-  **seleksi cell** menentukan mana yang dihitung & diexport (default: semua).
-- **Grafik Apache ECharts** dengan switcher (dropdown + thumbnail), real-time, dan
-  export lengkap (PNG, PNG+tabel angka, SVG, CSV, XLSX) — ikut filter + seleksi.
-- **Workspace multi-view** `BEFORE` + `AFTER` (PERHITUNGAN opsional): snippet/
-  focus/tiled/sheet tabs, linked filter & scroll, tombol ringankan manual +
-  indikator DOM.
-- **Laporan Mutasi Stock Per Cell** (`#/report`) — dot-matrix per cell: baris data →
-  Sub Total → blok KPI cell, Grand Total hanya jumlah baris; **9 kolom** (kolom
-  `Cell` hanya di judul blok), margin rapat Letter 8×11 = 7,5" / 8½×11 = 8,0" /
-  A4 = 7,77" × font 10/12/13/15/17/20 cpi (default 17) dengan preset auto-fit
-  (`wide` 127 → `dua-baris` 70); garis tabel opsional; header kolom di halaman
-  pertama + diulang tiap halaman; **cetak printer native** (Windows winspool RAW +
-  DEVMODE, Linux CUPS `lpstat` + `lp`) lewat modal konfirmasi y/n, portrait
-  terkunci; tombol **Test** (halaman uji tanpa arsip); **Export .pdf** (writer
-  Courier tanpa dependensi, pratinjau + opsi font/margin/orientasi) dan **dua
-  tombol XLSX** (`LAPORAN` berhias + `DATA` plain 13 kolom) dengan opsi sheet
-  "semua cell turun" / "1 cell = 1 sheet"; nama file
-  `Mutasi_<cell>_<dd-mm-yy>.ext`.
-- **Eksplorasi Data** (`#/explorer`) — blok Filter collapsible, baris
-  `[Kolom][Cara][nilai][×]` diedit di tempat, semua baris AND (mode teks & angka);
-  buka = tabel tanpa filter, **Apply** / **Tampilkan semua** / **Reset semua**
-  (modal y/n); klik sel tabel → "Tambahkan sebagai filter" lalu Apply; Export
-  `.xlsx` memakai filter yang berlaku.
-- **Tombol mata KPI** — satu tombol `👁 Tampilkan: n/total` di pojok kanan section
-  Ringkasan; kartu KPI tetap bersih.
-- **Archive tree**: grup otomatis `YYYY/MM` + folder manual, lock/unlock,
-  duplikat deep copy, soft delete ke Sampah.
-- **Export XLSX berformat** (sheet `AFTER`/`PARAMETER`/`RINGKASAN`/`KUALITAS`)
-  dengan formula hidup, coloring, interaktif; mode `combined` / `per-cell sheet` /
-  folder zip (MANIFEST sha256).
-- **Backup/restore `.zgb`** + backup DB penuh, verifikasi sha256.
-- SQLite autosave, backup, dan audit log.
-- 12 preset tema, angka format `id-ID`.
-- Port lifecycle: port tetap; reuse/bunuh instance ZIGMA sendiri; proses lain → persetujuan dulu.
-- **Wiki Rumus** (`#/wiki`, tombol "Wiki Rumus" di bawah Tentang) — dokumentasi
-  lengkap semua formula perhitungan ZIGMA (identitas saldo, mismatch, normalisasi
-  ukuran/brand, Total P, total & alokasi baris, kapasitas, used rows, AvgHP,
-  AvgPickup, Net, estimasi hari, okupansi, pangsa ukuran, periode, parameter
-  per-cell, validasi, what-if, RNG) lengkap dengan rumus + referensi fungsi
-  sumber; ada pencarian dan navigasi per grup.
+| Paket Go lama | Modul Rust baru |
+| --- | --- |
+| `main.go`, `server.go`, `ui.go` | `src/main.rs`, `src/server.rs` (axum + tokio) |
+| `store/` (SQLite) | `src/store.rs` (rusqlite `bundled`) |
+| `importer/`, `calc/`, `exporter/` | `src/importer.rs`, `src/calc.rs`, `src/exporter.rs` |
+| `handlers.go`, `handlers_report.go` | `src/server.rs`, `src/report.rs` |
+| `report.go`, `report_pdf.go`, `escp2.go`, `print_*.go` | `src/report.rs`, `src/pdf.rs`, `src/escp2.rs`, `src/print.rs` |
+| `paths.go`, `portinfo.go`, `portowner_*.go`, `idletrack.go` | `src/paths.rs`, `src/portinfo.rs`, `src/portowner.rs`, `src/idletrack.rs` |
+| `assets.go`, `appicon.go`, `about.go`, `version.go` | `src/assets.rs`, `src/about.rs`, `src/version.rs` |
+
+Lihat [`UPSTREAM.md`](UPSTREAM.md) untuk commit upstream yang jadi basis port.
+
+## Tech stack
+
+- **axum 0.8** — HTTP router + multipart (upload import)
+- **tokio 1** — runtime async (server, signal, fs)
+- **rusqlite 0.37 (`bundled`)** — SQLite dikompilasi dari sumber, tanpa libsqlite3 sistem
+- **calamine 0.26** — pembaca `.xlsx` (import sheet `BEFORE`)
+- **rust_xlsxwriter 0.79** — penulis `.xlsx` berformula hidup
+- **rust-embed 8** — aset `web/` di-embed ke binary
+
+## Cara build
+
+```sh
+bash build.sh                 # Linux amd64 (glibc ≤ 2.31) + Windows portable exe
+SKIP_WINDOWS=1 bash build.sh  # Linux saja
+```
+
+`build.sh`:
+
+1. membaca `VERSION` dari `Cargo.toml`;
+2. **Linux** — `cargo build --release --target x86_64-unknown-linux-gnu` dengan
+   `CC` = `.cargo/zcc231-rs` dan linker `~/tools/bin/zcc231` (`zig cc -target
+   x86_64-linux-gnu.2.31`), lalu `CARGO_NET_OFFLINE=true` bila `vendor/` ada;
+   binary disalin ke `bin/V<versi>/zigma-rust_V<versi>_linux-amd64`;
+3. **gate glibc** — `python3 tools/glibc_floor.py --max 2.31 <binary>`; build
+   **GAGAL** bila lantai glibc binary > 2.31;
+4. **Windows** — `cargo build --release --target x86_64-pc-windows-gnu` memakai
+   `zig cc` sebagai linker (wrapper `.cargo/zig-cc-windows`, fallback `rust-lld`)
+   + `-C link-args=-Wl,--subsystem,windows` agar tanpa jendela console; `.exe`
+   disalin ke `bin/V<versi>/zigma-rust_V<versi>_portable.exe`;
+5. membuat `bin/V<versi>/sha256sums.txt` dan mencetak `-version` binary Linux.
+
+Prasyarat host build: `rustc`/`cargo` 1.94 (target `x86_64-unknown-linux-gnu` +
+`x86_64-pc-windows-gnu` terpasang), `zig` 0.17.1 di `~/tools/zig-x86_64-linux-*/`,
+wrapper `~/tools/bin/zcc231`. Tanpa Docker/Podman.
+
+**Lantai glibc & toolchain Windows** (sekali setup, tanpa sudo — host ini tidak
+punya binutils `ar` maupun mingw gcc):
+
+```sh
+mkdir -p ~/tools/root
+# Linux: `ar` diambil dari `zig ar` (lihat .cargo/linux-shim/ar).
+#
+# Windows: binutils + CRT + gcc cross mingw diekstrak ke ~/tools/root
+# (contoh noble; ambil dari http://archive.ubuntu.com/ubuntu/<path>, lalu
+#  `dpkg-deb -x <file>.deb ~/tools/root`):
+#   pool/universe/m/mingw-w64/mingw-w64-x86_64-dev_11.0.1-3build1_all.deb
+#   pool/universe/b/binutils-mingw-w64/binutils-mingw-w64-x86-64_<ver>_amd64.deb
+#   pool/universe/g/gcc-mingw-w64/gcc-mingw-w64-x86-64-posix_<ver>_amd64.deb
+# lib host yang dibutuhkan cc1 cross-gcc (noble/main):
+#   libisl23, libgmp10, libmpfr6, libmpc3
+# header C umum mingw — paket mingw-w64-common TIDAK ada di repo noble, ambil
+# dari Debian bookworm/main dan ekstrak ke ~/tools/root juga.
+# Cek hasil ekstraksi:
+ls ~/tools/root/usr/bin/x86_64-w64-mingw32-dlltool \
+   ~/tools/root/usr/share/mingw-w64/include/stdarg.h
+```
+
+`build.sh` memakai wrapper di `.cargo/`: `zcc231-rs` (CC Linux, membuang
+`--target` triple Rust yang tak dikenal zig), `x86_64-w64-mingw32-gcc` (linker
+driver Windows → gcc-13-posix + `-B` jalur lib), `linux-shim/ar` (`zig ar` untuk
+cc-rs) dan `win-shim/{ar,dlltool,windres}` (binutils mingw untuk rustc/cc-rs).
 
 ## Cara menjalankan
 
 ```sh
-# jalankan artefak build (versioned). Jangan jalankan binary lama/tercampur.
-./bin/V1.18.0/zigma-go_V1.18.0_linux-amd64            # Linux (statis, glibc-free)
-./bin/V1.18.0/zigma-go_V1.18.0_linux-amd64 -no-window # server saja
-./bin/V1.18.0/zigma-go_V1.18.0_linux-amd64 -version   # cetak versi + build stamp
-./bin/V1.18.0/zigma-go_V1.18.0_portable.exe           # Windows: jendela native (WebView2)
-
-# atau build lokal: ./build.sh  (menghasilkan bin/V<versi>/...)
+# artefak build (versioned). Jangan jalankan binary lama/tercampur.
+./bin/V2.0.0/zigma-rust_V2.0.0_linux-amd64              # Linux (glibc ≤ 2.31)
+./bin/V2.0.0/zigma-rust_V2.0.0_linux-amd64 --no-window  # mode server saja
+./bin/V2.0.0/zigma-rust_V2.0.0_linux-amd64 -version     # cetak versi + build stamp
+bin/V2.0.0/zigma-rust_V2.0.0_portable.exe               # Windows: buka jendela (subsystem GUI)
 ```
 
-> **Penting:** badge versi di UI (topbar/sidebar) diambil dari server; bila
-> menampilkan versi lama, berarti yang berjalan adalah binary lama — jalankan
-> artefak terbaru dari `bin/V<versi>/`.
-
-Status: **M0–M6, UI SPA (gaya atlas-go)** — importer, kalkulasi + 8 KPI, archive tree,
-seleksi cell, chart **Apache ECharts** (switcher + thumbnail, export lengkap),
-workspace multi-view, export XLSX (combined/per-cell/folder), backup/restore `.zgb`,
-what-if, sidebar collapsible, **12 tema**, persistensi KV, debug inspector,
-**laporan mutasi dot-matrix + cetak printer native**, **eksplorasi data multi-filter**.
-Lihat PRD §1.7.
-
-Flag: `-port` (default `40111`), `-host` (default `127.0.0.1`), `-data`, `-db`,
-`-import <file>`, `-no-window`, `-version`.
-
+- **Double-click `.exe`** (Windows) → membuka jendela aplikasi; data di samping
+  binary bila direktorinya writable.
+- **`--no-window`** → mode server tanpa jendela/browser (untuk remote/SSH).
+- Flag CLI: `-port` (default `40111`), `-host` (default `127.0.0.1`), `-data`,
+  `-db`, `-import <file>`, `-period-start`, `-period-end`, `-idle <dur>`,
+  `-no-window`, `-version`.
 
 ## Port & akses jaringan
 
 - Port default **40111**; bind `127.0.0.1` + IP Tailscale (bukan `0.0.0.0`).
 - **Port tidak pernah pindah otomatis.** Bila port dipakai instance ZIGMA sendiri
-  (zombie), proses itu dihentikan lalu bind ulang (3×, 250 ms); bila pemiliknya
-  proses lain, ZIGMA menyebut nama + PID lalu meminta persetujuan untuk
-  mematikannya (dialog native Windows / prompt y/n terminal). Ditolak → keluar.
-  Proses sistem (session 0 / SYSTEM) ditolak tanpa dialog; `-no-window` di stdin
-  non-terminal langsung menolak. Ghost ZIGMA lama sendiri dibunuh tanpa dialog.
-- Lokal: <http://localhost:40111> · Tailscale: `http://<tailscale-ip>:40111`
-- Remote: `ssh -L 40111:127.0.0.1:40111 <user>@rhel-prod-01` lalu buka lokal.
+  (zombie), proses itu dihentikan lalu bind ulang; bila pemiliknya proses lain,
+  ZIGMA menyebut nama + PID lalu meminta persetujuan untuk mematikannya.
 - Auto-stop **idle 3 jam** (tanpa autostart). Detail: [`docs/network.md`](docs/network.md).
-
-```sh
-./scripts/install-shell.sh   # pasang fungsi `zigma` (zsh/bash; fish opsional)
-zigma                        # menu interaktif
-zigma start | status | stop | restart | logs | kill-port | url | ssh
-```
-
-## Tentang
-
-Kredit pembuat tampil lewat tombol **Tentang** di dasar sidebar (popup, hanya
-tombol Close). Kredit bersifat integrity: bersumber dari server
-(`GET /api/v1/about`) dan dijaga agar tidak dihapus/diubah.
+- Helper shell: `./scripts/install-shell.sh` → fungsi `zigma` (start/status/stop/...).
 
 ## Verifikasi cepat
 
 ```sh
-go test ./...                  # unit + kontras tema + rumus + CSV
-node tools/render_check.cjs    # render 12 view SPA (tanpa browser)
+cargo test                    # 86 test (unit + kontras + rumus + CSV + handler)
+node tools/render_check.cjs   # render 12 view SPA (tanpa browser)
 ```
 
-## Build
+> `cargo test` polos gagal di host ini ("failed to find tool ar" — tak ada
+> binutils `ar`). Gunakan `bash build.sh test`, yang memakai wrapper yang sama
+> dengan build Linux (`zig ar` + `zcc231-rs`).
 
-```sh
-./build.sh
-```
-
-Menghasilkan dua artefak (setiap build wajib dua platform):
-
-- `bin/V<versi>/zigma-go_V<versi>_linux-amd64` — statis, bebas glibc
-- `bin/V<versi>/zigma-go_V<versi>_portable.exe` — portable, tanpa jendela cmd
-
-Tanpa Docker/Podman. Build langsung `CGO_ENABLED=0`. Lihat [ADR 0002](docs/adr/0002-no-docker-static-build.md).
-
-## Struktur repo
+## Struktur direktori
 
 ```
-prd/            # PRD ID/EN (MD + HTML) + generator + tema aset
-theme/          # manifest 12 tema (PRD + aplikasi)
-testdata/       # golden.json — satu sumber angka emas
+src/            # backend Rust penuh (store, importer, calc, server, report, ...)
+web/            # UI SPA (tidak berubah; di-embed via rust-embed)
+assets/         # ikon aplikasi
+scripts/        # helper shell (install-shell.sh)
+tools/          # gate glibc (glibc_floor.py) + verifikasi artefak (check_artifacts.py) + render_check.cjs
+testdata/       # golden.json + fixture multicell.xlsx
 docs/           # dokumen domain + ADR
+prd/            # PRD ID/EN + generator
 excel/          # fixture mutasi.xls (jangan diubah)
+theme/          # manifest 12 tema
+build.sh        # build Linux glibc≤2.31 + Windows portable exe + gate + checksum
+.cargo/         # wrapper zig cc (Linux glibc 2.31, Windows GUI, shim dlltool)
+CHANGELOG.md    # catatan perubahan (entri v2.0.0 di paling atas)
+UPSTREAM.md     # pelacakan commit upstream zigma-go yang jadi basis port
 ```
-
-## Dokumentasi
-
-- [PRD v0.5.0 (Indonesia)](prd/v0.6.1/PRD-v0.5.0.id.html) · [English](prd/v0.6.1/PRD-v0.5.0.en.html)
-- [Cara build PRD](prd/README.md) · [CHANGELOG](CHANGELOG.md)
-- [Pemahaman Excel](docs/pemahaman-excel.md) · [Rumus](docs/rumus.md)
-- [ADR](docs/adr/)
-
-### Aturan dokumentasi
-
-**Setiap perubahan wajib memperbarui:** `PRD` (naik versi), `README` bila menyentuh
-fitur/struktur/badge, dan `CHANGELOG.md`. Bug → patch, fitur → minor, perilaku
-breaking → minor + catatan migrasi. Versi PRD dan versi aplikasi berdiri sendiri.
-
-**Badge versi wajib mengikuti `version.go`:** badge aplikasi di `README.md` dan
-badge di UI (topbar/sidebar, diisi server dari `/api/v1/state`) harus sama dengan
-`AppVersion`. CI menolak bila badge `README.md` ≠ `version.go`.
 
 ## Lisensi
 

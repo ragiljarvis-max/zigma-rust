@@ -1,0 +1,14 @@
+#!/bin/bash
+# zcc231-rs — wrapper zig cc (glibc 2.31) untuk dipakai crate cc-rs.
+# cc-rs meneruskan "--target=x86_64-unknown-linux-gnu" (triple Rust) yang zig cc
+# tak kenal ("UnknownOperatingSystem"). Buang argumen --target tsb; target
+# sebenarnya diset di dalam zcc231 (x86_64-linux-gnu.2.31).
+args=()
+for a in "$@"; do
+  case "$a" in
+    --target=*) ;;
+    -target) ;; # bentuk terpisah: lewati flag, nilai berikutnya tetap dipakai
+    *) args+=("$a") ;;
+  esac
+done
+exec "$HOME/tools/bin/zcc231" "${args[@]}"

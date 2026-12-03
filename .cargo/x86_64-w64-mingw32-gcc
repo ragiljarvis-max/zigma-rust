@@ -1,0 +1,8 @@
+#!/bin/bash
+# x86_64-w64-mingw32-gcc — linker driver untuk rustc (target x86_64-pc-windows-gnu).
+# Menunjuk gcc mingw asli yang diekstrak ke ~/tools/root (tanpa sudo), plus jalur
+# lib gcc sendiri agar `-lgcc` / `-lgcc_eh` dari rustc ketemu. Binutils mingw
+# (ld.bfd, dlltool, ar) diambil dari ~/tools/root/usr/bin via PATH di build.sh.
+exec "$HOME/tools/root/usr/bin/x86_64-w64-mingw32-gcc-13-posix" \
+  -B"$HOME/tools/root/usr/lib/gcc/x86_64-w64-mingw32/13-posix" \
+  -B"$HOME/tools/root/usr/x86_64-w64-mingw32/lib" "$@"

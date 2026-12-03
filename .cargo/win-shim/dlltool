@@ -1,0 +1,3 @@
+#!/bin/bash
+# dlltool — shim `dlltool` generik untuk rustc (import lib raw-dylib windows-sys).
+exec "$HOME/tools/root/usr/bin/x86_64-w64-mingw32-dlltool" "$@"

@@ -1,0 +1,5 @@
+#!/bin/bash
+# ar — shim untuk build Linux: host ini tak punya binutils `ar`.
+# cc-rs (build libsqlite3-sys bundled) memanggil `ar`; pakai `zig ar`
+# (menghasilkan arsip ELF, bukan COFF seperti shim windows).
+exec /home/alfamart/tools/zig-x86_64-linux-0.17.1/zig ar "$@"

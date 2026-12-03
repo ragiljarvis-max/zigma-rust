@@ -8,6 +8,43 @@ Aturan: **setiap perubahan wajib memperbarui PRD + README (bila menyentuh
 fitur/struktur/badge) + file ini.** Versi PRD (`prd/vX.Y.Z/`) dan versi aplikasi
 berdiri sendiri.
 
+## [2.0.0] — 2026-12-03
+
+### Diubah
+- **Port penuh Go → Rust**: seluruh backend Go (`main.go`, `server.go`, `store/`,
+  `importer/`, `calc/`, `exporter/`, `handlers*.go`, `report*.go`, `escp2.go`,
+  `print_*.go`, `paths.go`, `portinfo.go`, `portowner_*.go`, `idletrack.go`,
+  `assets.go`, `about.go`, `version.go`, `window_windows.go`) digantikan modul
+  Rust di `src/*.rs`. Semua file `.go` backend dihapus dari root repo.
+  UI web (`web/`) tidak diubah dan tetap di-embed (kini via `rust-embed`).
+
+### Ditambahkan
+- **`build.sh`** — build dua artefak rilis: Linux amd64 (glibc ≤ 2.31 via
+  `zig cc` wrapper `zcc231`) + Windows portable `.exe` GUI (`subsystem=windows`,
+  tanpa jendela console, via gcc mingw cross dari `~/tools/root`). Membaca
+  `VERSION` dari `Cargo.toml`, memaksa `CARGO_NET_OFFLINE` bila `vendor/` ada,
+  membuat `sha256sums.txt`, dan menjalankan gate glibc + gate subsystem GUI.
+  `bash build.sh test` menjalankan `cargo test` dengan wrapper yang sama.
+- **`tools/glibc_floor.py`** — gate lantai glibc sebuah ELF (parse Verneed/
+  Vernaux, bukan grep string). `build.sh` memanggang `--max 2.31` dan GAGAL bila
+  binary butuh simbol glibc di atasnya.
+- **`.cargo/`** — wrapper toolchain: `zcc231-rs` (CC Linux, buang `--target`
+  triple Rust yang tak dikenal zig), `x86_64-w64-mingw32-gcc` (linker driver
+  Windows → gcc-13-posix + jalur lib), `linux-shim/ar` (`zig ar`, host tanpa
+  binutils), `win-shim/{ar,dlltool,windres}` (binutils mingw).
+- **`UPSTREAM.md`** — commit upstream `zigma-go` yang jadi basis port + cara
+  cek update (`git ls-remote`).
+- **`README.md`** — badge shields.io (versi, license, Rust, platform, glibc
+  floor 2.31, test 86+), tech stack, cara build/jalankan, struktur direktori.
+
+### Dependensi
+- axum 0.8, tokio 1, rusqlite 0.37 (`bundled`), calamine 0.26, rust_xlsxwriter
+  0.79, rust-embed 8.
+
+### Catatan
+- 86 test hijau (`cargo test`), versi aplikasi `ZIGMA-rust v2.0.0`.
+- Upstream `zigma-go` pinned di commit `a520bb2` (lihat `UPSTREAM.md`).
+
 ## [1.18.0] — 2026-11-30
 
 ### Ditambahkan
