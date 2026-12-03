@@ -1679,6 +1679,7 @@ dependencies = [
  "csv",
  "dirs",
  "flate2",
+ "libc",
  "once_cell",
  "quick-xml",
  "rand",

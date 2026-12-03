@@ -15,6 +15,19 @@ pub struct IdleTracker {
     inner: Arc<Mutex<IdleInner>>,
 }
 
+/// IdleGuard: turunkan hitungan inflight saat di-drop (port done() di enter()).
+pub struct IdleGuard {
+    t: IdleTracker,
+}
+
+impl Drop for IdleGuard {
+    fn drop(&mut self) {
+        let mut g = self.t.inner.lock().unwrap();
+        g.inflight = g.inflight.saturating_sub(1);
+        g.last = Instant::now();
+    }
+}
+
 struct IdleInner {
     timeout: Duration,
     last: Instant,
@@ -43,18 +56,8 @@ impl IdleTracker {
         if Self::excluded(req.uri().path()) {
             return next.run(req).await;
         }
-        {
-            let mut g = t.inner.lock().unwrap();
-            g.inflight += 1;
-            g.last = Instant::now();
-        }
-        let resp = next.run(req).await;
-        {
-            let mut g = t.inner.lock().unwrap();
-            g.inflight -= 1;
-            g.last = Instant::now();
-        }
-        resp
+        let _guard = t.middleware_guard().await;
+        next.run(req).await
     }
 
     /// watch: kirim alasan shutdown bila idle melewati timeout.
@@ -87,6 +90,16 @@ impl IdleTracker {
                 }
             }
         }
+    }
+
+    /// middleware_guard: masuk hitungan inflight + sentuh aktivitas (untuk uji & middleware).
+    pub async fn middleware_guard(&self) -> IdleGuard {
+        {
+            let mut g = self.inner.lock().unwrap();
+            g.inflight += 1;
+            g.last = Instant::now();
+        }
+        IdleGuard { t: self.clone() }
     }
 
     pub fn info(&self) -> IdleInfo {
@@ -148,5 +161,50 @@ mod tests {
         let j = serde_json::to_value(&info).unwrap();
         assert_eq!(j["idle_timeout"], "3h");
         assert!(j.get("idle_shutdown_at").is_some());
+    }
+
+    #[test]
+    fn idle_disabled_when_timeout_zero() {
+        let t = IdleTracker::new(Duration::ZERO);
+        let info = t.info();
+        assert_eq!(info.idle_timeout, "0s");
+        let j = serde_json::to_value(&info).unwrap();
+        assert!(j.get("idle_shutdown_at").is_none());
+    }
+
+    #[tokio::test]
+    async fn idle_watch_fires_after_timeout() {
+        let t = IdleTracker::new(Duration::from_millis(80));
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+        let (_stop_tx, stop_rx) = tokio::sync::watch::channel(false);
+        t.watch(tx, stop_rx).await;
+        let reason = rx.recv().await.expect("alasan idle");
+        assert!(reason.contains("idle"));
+        assert!(reason.contains("batas"));
+    }
+
+    #[tokio::test]
+    async fn idle_watch_respects_inflight() {
+        let t = IdleTracker::new(Duration::from_millis(60));
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+        let (_stop_tx, stop_rx) = tokio::sync::watch::channel(false);
+        // tahan satu request inflight: watch tidak boleh memicu shutdown.
+        {
+            let guard = t.middleware_guard().await;
+            let (stop_tx, stop_rx2) = tokio::sync::watch::channel(false);
+            let tracker = t.clone();
+            let task = tokio::spawn(async move { tracker.watch(tx, stop_rx2).await });
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            stop_tx.send(true).unwrap();
+            task.await.unwrap();
+            assert!(rx.try_recv().is_err(), "tidak boleh idle saat inflight");
+            drop(guard);
+        }
+        // setelah inflight lepas, watch berikutnya bisa memicu (sanity).
+        let t2 = IdleTracker::new(Duration::from_millis(40));
+        let (tx2, mut rx2) = tokio::sync::mpsc::channel(1);
+        let (_s, sr2) = tokio::sync::watch::channel(false);
+        t2.watch(tx2, sr2).await;
+        assert!(rx2.recv().await.is_some());
     }
 }
