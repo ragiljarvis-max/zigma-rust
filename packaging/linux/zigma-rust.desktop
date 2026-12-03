@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=ZIGMA-rust
+GenericName=Arsip & Laporan Mutasi Stock
+Comment=Port Rust dari ZIGMA-go — arsip, kalkulasi kapasitas, dan laporan mutasi stock (web UI lokal).
+Exec=zigma-rust-launcher.sh
+TryExec=zigma-rust-launcher.sh
+Icon=utilities-terminal
+Terminal=false
+Categories=Office;Spreadsheet;Utility;
+Keywords=zigma;stock;mutasi;arsip;laporan;
+StartupNotify=false
+X-GNOME-UsesNotifications=false

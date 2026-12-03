@@ -63,6 +63,21 @@ chmod 755 "$LINUX_BIN"
 echo "==> [linux] gate glibc <= $MAXGLIBC"
 python3 tools/glibc_floor.py --max "$MAXGLIBC" "$LINUX_BIN"
 
+# ------------------------------------------------- Linux double-click bundel
+# Binary mentah tak selalu jalan saat double-click di Nautilus/GNOME. Bundel
+# tar.gz berisi binary + launcher + .desktop supaya ekstrak → double-click.
+LAUNCHER_SRC="packaging/linux/zigma-rust-launcher.sh"
+DESKTOP_SRC="packaging/linux/zigma-rust.desktop"
+LAUNCHER_BIN="$OUT/zigma-rust-launcher.sh"
+DESKTOP_BIN="$OUT/zigma-rust.desktop"
+BUNDLE="$OUT/zigma-rust_V${VERSION}_linux-amd64.tar.gz"
+cp -f "$LAUNCHER_SRC" "$LAUNCHER_BIN"
+cp -f "$DESKTOP_SRC" "$DESKTOP_BIN"
+chmod 755 "$LAUNCHER_BIN"
+( cd "$OUT" && tar -czf "zigma-rust_V${VERSION}_linux-amd64.tar.gz" \
+    "zigma-rust_V${VERSION}_linux-amd64" zigma-rust-launcher.sh zigma-rust.desktop )
+echo "OK: bundel double-click $BUNDLE"
+
 # ------------------------------------------------------------- Windows amd64
 EXE=""
 if [ "${SKIP_WINDOWS:-0}" != "1" ]; then
