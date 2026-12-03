@@ -32,6 +32,9 @@ tempfile = "3"
 sha2 = "0.10"
 quick-xml = "0.31"
 
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+
 [profile.release]
 opt-level = 2
 lto = "thin"

@@ -567,6 +567,7 @@ pub fn is_canonical_size(size: &str) -> bool {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(rename_all = "PascalCase")]
 pub struct SizeRecap {
     pub size: String,
     pub pallets: i64,
@@ -590,12 +591,14 @@ pub struct SizeRecap {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(rename_all = "PascalCase")]
 pub struct Summary {
     pub rows: i64,
     pub filled: i64,
     pub capacity_pallet: f64,
     pub capacity_dus: f64,
     pub available: f64,
+    #[serde(rename = "AvgHP")]
     pub avg_hp: f64,
     pub avg_pickup: f64,
     pub net: f64,
@@ -829,5 +832,118 @@ mod tests {
         let scoped = p.scope_cells(&["C1".to_string()]);
         assert_eq!(scoped.matrix_total(), 10);
         assert_eq!(scoped.total_rows(), 10);
+    }
+
+    /// ScopeCells: cell terpilih tak cocok dengan matriks → matriks utuh.
+    #[test]
+    fn scope_cells_keeps_matrix_when_no_name_matches() {
+        let mut p = Params::default();
+        p.cell_size_rows.insert("PKF-FG21".into(), [("30X30".to_string(), 100)].into_iter().collect());
+        p.cell_total_rows.insert("PKF-FG21".into(), 100);
+        let scoped = p.scope_cells(&["CARI-ANOMALI".to_string()]);
+        assert_eq!(scoped.matrix_total(), 100, "matriks tidak boleh dibuang");
+        assert_eq!(scoped.total_rows(), 100);
+    }
+
+    /// FlattenCellProfiles: override per cell menimpa map global per ukuran.
+    #[test]
+    fn flatten_cell_profiles_overrides_global() {
+        let mut p = default_params();
+        p.dus_per_pallet.insert("30X30".into(), 108);
+        p.pallets_per_row.insert("30X30".into(), 35);
+        let mut prof = CellProfile::default();
+        prof.dus_per_pallet.insert("30X30".into(), 60);
+        prof.pallets_per_row.insert("30X30".into(), 20);
+        p.cell_profiles.insert("PKF-FG21".into(), prof);
+        let flat = p.flatten_cell_profiles();
+        assert_eq!(flat.dus_per_pallet["30X30"], 60);
+        assert_eq!(flat.pallets_per_row["30X30"], 20);
+        // tanpa profil, angka global tetap.
+        let no_prof = p.clone();
+        assert_eq!(no_prof.dus_per_pallet["30X30"], 108);
+        // kapasitas 30X30 memakai override.
+        let rows = compute(
+            &[RowInput { cell: "PKF-FG21".into(), item_name: "A 30X30".into(), saldo_akhir: 120, saldo_awal: 120, ..Default::default() }],
+            &p,
+        );
+        let s = compute_summary(&rows, &flat);
+        let sz = s.sizes.iter().find(|x| x.size == "30X30").unwrap();
+        assert_eq!(sz.dus_per_pallet, 60);
+        assert_eq!(sz.pallets_per_row, 20);
+        assert!(s.capacity_pallet > 0.0);
+    }
+
+    /// RNG: ketiga kind (baris cell, dus/pallet, pallet/baris) terisi & bisa
+    /// dihapus lewat provenance key format UI `field:cell|size|kind`.
+    #[test]
+    fn rng_three_kinds_marked_and_destroyed() {
+        // Bentuk param ala UI: baris cell×ukuran, total per cell, dan override
+        // per cell lewat kunci `cell|ukuran`.
+        let mut p = Params::default();
+        p.cell_size_rows.insert("PKF-FG21".into(), [("30X30".to_string(), 40)].into_iter().collect());
+        p.cell_total_rows.insert("PKF-FG21".into(), 40);
+        p.cell_profiles.insert(
+            "PKF-FG21".into(),
+            CellProfile {
+                dus_per_pallet: [("30X30".to_string(), 108)].into_iter().collect(),
+                pallets_per_row: [("30X30".to_string(), 35)].into_iter().collect(),
+                ..Default::default()
+            },
+        );
+        p.dus_per_pallet.insert("30X30".into(), 108);
+        p.pallets_per_row.insert("30X30".into(), 35);
+        // provenance RNG dus/pallet pakai kunci `cell|ukuran` di map global.
+        p.dus_per_pallet.insert("PKF-FG21|30X30".into(), 90);
+        p.pallets_per_row.insert("PKF-FG21|30X30".into(), 20);
+        let p = p
+            .mark_rng(RNG_CELL_SIZE_ROWS, "PKF-FG21|30X30")
+            .mark_rng(RNG_DUS_PER_PALLET, "PKF-FG21|30X30")
+            .mark_rng(RNG_PALLETS_PER_ROW, "PKF-FG21|30X30");
+        assert_eq!(p.rng_count(), 3, "ketiga kind provenance RNG harus tercatat");
+        assert!(p.is_rng(RNG_CELL_SIZE_ROWS, "PKF-FG21|30X30"));
+        assert!(p.is_rng(RNG_DUS_PER_PALLET, "PKF-FG21|30X30"));
+        assert!(p.is_rng(RNG_PALLETS_PER_ROW, "PKF-FG21|30X30"));
+        let (clean, removed) = p.destroy_rng();
+        assert_eq!(removed, 3, "ketiga nilai RNG harus terhapus");
+        assert_eq!(clean.cell_size_rows["PKF-FG21"]["30X30"], 0);
+        assert_eq!(clean.dus_per_pallet["PKF-FG21|30X30"], 0);
+        assert_eq!(clean.pallets_per_row["PKF-FG21|30X30"], 0);
+        assert_eq!(clean.rng_count(), 0);
+        // nilai manual (bukan RNG) tetap.
+        assert_eq!(clean.dus_per_pallet["30X30"], 108);
+        assert_eq!(clean.cell_total_rows["PKF-FG21"], 40);
+    }
+
+    /// Rekap: 5 ukuran kanonik selalu hadir, urut tetap, Σ pallet == Filled.
+    #[test]
+    fn recap_lists_all_canonical_sizes_in_order() {
+        let p = default_params();
+        let rows = compute(
+            &[
+                RowInput { item_name: "A 30X30".into(), saldo_akhir: 108, saldo_awal: 108, ..Default::default() },
+                RowInput { item_name: "B 40X40".into(), saldo_akhir: 96, saldo_awal: 96, ..Default::default() },
+                RowInput { item_name: "C UKURAN ANEH 60X120".into(), saldo_akhir: 50, saldo_awal: 50, ..Default::default() },
+            ],
+            &p,
+        );
+        let s = compute_summary(&rows, &p);
+        let sizes: Vec<String> = s.sizes.iter().map(|x| x.size.clone()).collect();
+        assert_eq!(sizes[0], "30X30");
+        assert_eq!(sizes[1], "25X40");
+        assert_eq!(sizes[2], "40X40");
+        assert!(sizes.contains(&"60X120".to_string()));
+        let filled: i64 = s.sizes.iter().map(|x| x.pallets).sum();
+        assert_eq!(filled, s.filled);
+        let dus: i64 = s.sizes.iter().map(|x| x.dus).sum();
+        assert_eq!(dus, s.dus_total);
+        assert!(s.capacity_pallet > 0.0);
+        assert!(s.occupancy > 0.0);
+        assert_eq!(s.other_sizes, 1);
+    }
+
+    /// Periode: hari dihitung server dari rentang arsip (port PeriodDays).
+    #[test]
+    fn params_days_from_period() {
+        assert_eq!(period_days("2026-01-01", "2026-01-17").unwrap(), 17);
     }
 }

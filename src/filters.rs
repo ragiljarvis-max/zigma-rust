@@ -205,7 +205,7 @@ fn urldecode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn q_get<'a>(q: &'a [(String, String)], key: &str) -> Option<&'a str> {
+pub fn q_get<'a>(q: &'a [(String, String)], key: &str) -> Option<&'a str> {
     q.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
 }
 
@@ -214,7 +214,7 @@ fn q_all<'a>(q: &'a [(String, String)], key: &str) -> Vec<&'a str> {
 }
 
 /// cells_from_q: kumpulkan ?cell=A&cell=B,C → [A, B, C].
-fn cells_from_q(q: &[(String, String)]) -> Vec<String> {
+pub fn cells_from_q(q: &[(String, String)]) -> Vec<String> {
     let mut cells = Vec::new();
     for raw in q_all(q, "cell") {
         for c in raw.split(',') {

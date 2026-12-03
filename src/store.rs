@@ -5,6 +5,7 @@
 //! Koneksi memakai rusqlite dengan feature `bundled` sehingga SQLite
 //! dikompilasi statis ke dalam binary (tidak bergantung libsqlite sistem).
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -153,6 +154,17 @@ pub struct FormulaCell {
     pub formula: String,
     pub value: String,
     pub supported: bool,
+}
+
+/// ParamProfile: satu profil parameter (port store.ParamProfile).
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+pub struct ParamProfile {
+    pub id: i64,
+    pub name: String,
+    pub params: Params,
+    pub is_default: bool,
+    pub created_at: String,
+    pub updated_at: String,
 }
 
 // ── skema (port const schema di store.go) ─────────────────────────────────
@@ -469,6 +481,150 @@ impl Store {
         )?;
         let p = serde_json::from_str(&body).unwrap_or_default();
         Ok((id, name, p))
+    }
+
+    /// ProfileFull: satu profil parameter lengkap (port Profile di params.go).
+    pub fn profile_full(&self, id: i64) -> anyhow::Result<ParamProfile> {
+        let conn = self.lock()?;
+        let (name, raw, def, created, updated): (String, String, i64, String, String) = conn.query_row(
+            "SELECT name,params_json,is_default,COALESCE(created_at,''),COALESCE(updated_at,'') FROM param_profiles WHERE id=?1",
+            params![id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+        )?;
+        Ok(ParamProfile {
+            id,
+            name,
+            params: serde_json::from_str(&raw).unwrap_or_else(|_| calc::empty_params()),
+            is_default: def == 1,
+            created_at: created,
+            updated_at: updated,
+        })
+    }
+
+    /// ListProfiles: semua profil (port ListProfiles).
+    pub fn list_profiles(&self) -> anyhow::Result<Vec<ParamProfile>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id,name,params_json,is_default,COALESCE(created_at,''),COALESCE(updated_at,'') FROM param_profiles ORDER BY is_default DESC, name",
+        )?;
+        let rows = stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, i64>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, i64>(3)?,
+                r.get::<_, String>(4)?,
+                r.get::<_, String>(5)?,
+            ))
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (id, name, raw, def, created, updated) = row?;
+            out.push(ParamProfile {
+                id,
+                name,
+                params: serde_json::from_str(&raw).unwrap_or_else(|_| calc::empty_params()),
+                is_default: def == 1,
+                created_at: created,
+                updated_at: updated,
+            });
+        }
+        Ok(out)
+    }
+
+    /// CreateProfile: profil baru; is_default=true me-reset profil default lain.
+    pub fn create_profile(&self, name: &str, p: &Params, is_default: bool) -> anyhow::Result<i64> {
+        let body = serde_json::to_string(p)?;
+        let conn = self.lock()?;
+        let def = if is_default { 1 } else { 0 };
+        if is_default {
+            conn.execute("UPDATE param_profiles SET is_default=0", [])?;
+        }
+        conn.execute(
+            "INSERT INTO param_profiles(name,params_json,is_default,created_at,updated_at) VALUES(?1,?2,?3,?4,?5)",
+            params![name, body, def, now(), now()],
+        )?;
+        Ok(conn.last_insert_rowid())
+    }
+
+    /// UpdateProfile: ubah nama + parameter profil.
+    pub fn update_profile(&self, id: i64, name: &str, p: &Params) -> anyhow::Result<()> {
+        let body = serde_json::to_string(p)?;
+        let conn = self.lock()?;
+        conn.execute(
+            "UPDATE param_profiles SET name=?1,params_json=?2,updated_at=?3 WHERE id=?4",
+            params![name, body, now(), id],
+        )?;
+        Ok(())
+    }
+
+    /// RenameProfile: ubah nama profil saja.
+    pub fn rename_profile(&self, id: i64, name: &str) -> anyhow::Result<()> {
+        let conn = self.lock()?;
+        conn.execute("UPDATE param_profiles SET name=?1,updated_at=?2 WHERE id=?3", params![name, now(), id])?;
+        Ok(())
+    }
+
+    /// CloneProfile: salin profil jadi profil baru dengan nama lain.
+    pub fn clone_profile(&self, id: i64, name: &str) -> anyhow::Result<i64> {
+        let (_pid, _pname, p) = self.profile(id)?;
+        self.create_profile(name, &p, false)
+    }
+
+    /// DeleteProfile: hapus profil parameter.
+    pub fn delete_profile(&self, id: i64) -> anyhow::Result<()> {
+        let conn = self.lock()?;
+        conn.execute("DELETE FROM param_profiles WHERE id=?1", params![id])?;
+        Ok(())
+    }
+
+    /// ProfileExistsByName: apakah profil dengan nama itu masih ada.
+    pub fn profile_exists_by_name(&self, name: &str) -> bool {
+        if name.is_empty() {
+            return false;
+        }
+        let Ok(conn) = self.lock() else { return false };
+        conn.query_row("SELECT COUNT(*) FROM param_profiles WHERE name=?1", params![name], |r| r.get::<_, i64>(0))
+            .map(|n| n > 0)
+            .unwrap_or(false)
+    }
+
+    /// ArchiveProfileName: nama profil tercatat untuk arsip ("" bila tak ada).
+    pub fn archive_profile_name(&self, id: i64) -> String {
+        let Ok(conn) = self.lock() else { return String::new() };
+        conn.query_row("SELECT param_profile_name FROM archives WHERE id=?1", params![id], |r| r.get::<_, Option<String>>(0))
+            .unwrap_or(None)
+            .unwrap_or_default()
+    }
+
+    // ── preferensi UI per arsip (port ArchivePrefs/SaveArchivePrefs) ───────
+
+    /// ArchivePrefs: seluruh preferensi UI arsip sebagai map key→string.
+    pub fn archive_prefs(&self, archive_id: i64) -> anyhow::Result<BTreeMap<String, String>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare("SELECT key, COALESCE(value,'') FROM archive_prefs WHERE archive_id=?1")?;
+        let rows = stmt.query_map(params![archive_id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+        let mut out: BTreeMap<String, String> = BTreeMap::new();
+        for row in rows {
+            let (k, v) = row?;
+            out.insert(k, v);
+        }
+        Ok(out)
+    }
+
+    /// SaveArchivePrefs: timpa preferensi arsip dengan map key→string.
+    pub fn save_archive_prefs(&self, archive_id: i64, prefs: &BTreeMap<String, String>) -> anyhow::Result<()> {
+        let conn = self.lock()?;
+        let tx = conn.unchecked_transaction()?;
+        tx.execute("DELETE FROM archive_prefs WHERE archive_id=?1", params![archive_id])?;
+        {
+            let mut stmt = tx.prepare("INSERT INTO archive_prefs(archive_id,key,value,updated_at) VALUES(?1,?2,?3,?4)")?;
+            for (k, v) in prefs {
+                stmt.execute(params![archive_id, k, v, now()])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
     }
 
     // ── status (dipakai /api/v1/state) ────────────────────────────────────

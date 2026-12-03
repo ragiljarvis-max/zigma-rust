@@ -1,5 +1,6 @@
 //! server.rs — router axum: rute API 1:1 dengan Go + SPA handler untuk web/.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use axum::body::Body;
@@ -39,25 +40,89 @@ pub fn err_json(status: StatusCode, msg: &str) -> Response {
     write_json(status, json!({"error": msg}))
 }
 
-/// serve_archive_summary: susun respons ringkasan arsip (port serveSummary di
-/// handlers.go, tanpa what-if). Dipakai /import, /summary, /duplicate, /restore.
-pub fn serve_archive_summary(s: &AppState, id: i64) -> Response {
-    let ar = match s.st.archive(id) {
-        Ok(a) => a,
-        Err(_) => return err_json(StatusCode::NOT_FOUND, "arsip tidak ditemukan"),
-    };
-    let raw = match s.st.rows(id) {
-        Ok(r) => r,
+/// scope_all: ?scope=all → abaikan seleksi cell tersimpan.
+pub fn scope_all(q: Option<&[(String, String)]>) -> bool {
+    q.map(|q| crate::filters::q_get(q, "scope").map(|v| v.eq_ignore_ascii_case("all")).unwrap_or(false))
+        .unwrap_or(false)
+}
+
+/// selection_of: seleksi cell tersimpan arsip (port selectionOf).
+pub fn selection_of(ar: &crate::store::Archive) -> Vec<String> {
+    if ar.cell_selection.is_empty() {
+        return Vec::new();
+    }
+    serde_json::from_str(&ar.cell_selection).unwrap_or_default()
+}
+
+impl AppState {
+    /// computed_rows_sel: baris hasil perhitungan arsip (port computedRowsSel).
+    /// ignore_selection=true melewati seleksi cell tersimpan (?scope=all).
+    /// Arsip yang tidak ada bukan error: hasilnya kosong.
+    pub fn computed_rows_sel(&self, id: i64, ignore_selection: bool) -> anyhow::Result<Vec<crate::calc::RowResult>> {
+        let ar = match self.st.archive(id) {
+            Ok(a) => a,
+            Err(_) => return Ok(Vec::new()),
+        };
+        let raw = self.st.rows(id)?;
+        let params = self.st.params_for(id).unwrap_or_default();
+        let selected: Vec<String> = if ignore_selection { Vec::new() } else { selection_of(&ar) };
+        let included = |cell: &str| selected.is_empty() || selected.iter().any(|s| s == cell);
+        let inputs: Vec<crate::importer::Row> = raw
+            .iter()
+            .map(|r| r.to_importer_row())
+            .filter(|r| included(&r.cell))
+            .collect();
+        let inputs = crate::importer::to_inputs(&inputs);
+        Ok(crate::calc::compute(&inputs, &params))
+    }
+
+    /// computed_rows: baris hasil perhitungan (pakai seleksi tersimpan).
+    pub fn computed_rows(&self, id: i64) -> anyhow::Result<Vec<crate::calc::RowResult>> {
+        self.computed_rows_sel(id, false)
+    }
+}
+
+/// serve_summary: susun respons ringkasan arsip (port serveSummary di handlers.go).
+/// q = Some(query) berarti terapkan filter baris + what-if.
+pub fn serve_summary(s: &AppState, id: i64, q: Option<&[(String, String)]>) -> Response {
+    let scope = scope_all(q);
+    let computed = match s.computed_rows_sel(id, scope) {
+        Ok(c) => c,
         Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     };
+    let computed = match q {
+        Some(q) => crate::filters::filter_rows_q(&computed, q),
+        None => computed,
+    };
+    let (scope_cells, scoped) = summary_scope(s, id, q);
     let mut params = s.st.params_for(id).unwrap_or_default();
-    // scope sel berdasarkan pilihan cell tersimpan.
-    let selected: Vec<String> = serde_json::from_str(&ar.cell_selection).unwrap_or_default();
-    let scoped = !selected.is_empty();
-    params = params.scope_cells(&selected);
-    let computed = crate::calc::compute(&crate::importer::to_inputs(&raw.iter().map(|r| r.to_importer_row()).collect::<Vec<_>>()), &params);
-    let summary = crate::calc::compute_summary(&computed, &params.flatten_cell_profiles());
-    // daftar mismatch teratas (maks 8).
+    params = params.scope_cells(&scope_cells);
+    let mut summary = crate::calc::compute_summary(&computed, &params.flatten_cell_profiles());
+    let mut whatif = false;
+    if let Some(q) = q {
+        if let Some(v) = crate::filters::q_get(q, "avg_hp_mult") {
+            if let Ok(m) = v.parse::<f64>() {
+                if m > 0.0 {
+                    summary.avg_hp *= m;
+                    whatif = true;
+                }
+            }
+        }
+        if let Some(v) = crate::filters::q_get(q, "pickup_mult") {
+            if let Ok(m) = v.parse::<f64>() {
+                if m >= 0.0 {
+                    summary.avg_pickup *= m;
+                    whatif = true;
+                }
+            }
+        }
+    }
+    if whatif {
+        summary.net = summary.avg_hp - summary.avg_pickup;
+        summary.days = if summary.avg_hp > 0.0 { summary.available / summary.avg_hp } else { 0.0 };
+    }
+    let ar = s.st.archive(id).ok();
+    // daftar mismatch teratas (maks 8) untuk kartu kualitas data.
     let mismatches: Vec<Value> = computed
         .iter()
         .filter(|c| c.mismatch)
@@ -78,13 +143,32 @@ pub fn serve_archive_summary(s: &AppState, id: i64) -> Response {
             "params": params,
             "summary": summary,
             "row_count": computed.len(),
-            "whatif": false,
+            "whatif": whatif,
             "mismatches": mismatches,
             "mismatch_pct": mismatch_pct,
             "capacity_scoped": scoped,
             "capacity_known": summary.capacity_known,
         }),
     )
+}
+
+/// summary_scope: cell untuk lingkup kapasitas (port summaryScope). Kembalikan
+/// (cell, benar-benar dibatasi).
+fn summary_scope(s: &AppState, id: i64, q: Option<&[(String, String)]>) -> (Vec<String>, bool) {
+    let qcells = q.map(|q| crate::filters::cells_from_q(q)).unwrap_or_default();
+    if !qcells.is_empty() {
+        return (qcells, true);
+    }
+    if !scope_all(q) {
+        if let Ok(ar) = s.st.archive(id) {
+            let sel = selection_of(&ar);
+            if !sel.is_empty() {
+                return (sel, true);
+            }
+        }
+    }
+    let cells = s.st.cells(id).unwrap_or_default();
+    (cells, false)
 }
 
 /// Router lengkap — paritas 1:1 dengan `app.register` di handlers.go.
@@ -327,7 +411,7 @@ pub mod handlers {
             eprintln!("peringatan: simpan parameter arsip {id}: {e}");
         }
         let _ = s.st.audit("archive", &id.to_string(), "import", "", &file_name, "operator");
-        serve_archive_summary(&s, id)
+        serve_summary(&s, id, None)
     }
 
     /// inspect_file: POST /api/v1/inspect — baca file TANPA menulis DB.
@@ -345,10 +429,11 @@ pub mod handlers {
     }
 
     /// list_archives: GET /api/v1/archives?trash=1
-    pub async fn list_archives(State(s): State<AppState>, Query(q): Query<Value>) -> Response {
-        let include_trash = q.get("trash").and_then(|v| v.as_str()).map(|v| v == "1" || v == "true").unwrap_or(false);
+    pub async fn list_archives(State(s): State<AppState>, req: axum::extract::Request) -> Response {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        let include_trash = crate::filters::q_get(&q, "trash").map(|v| v == "1").unwrap_or(false);
         match s.st.list_archives(include_trash) {
-            Ok(list) => write_json(StatusCode::OK, json!({ "archives": list })),
+            Ok(list) => write_json(StatusCode::OK, json!({ "archives": list, "has_data": s.st.has_data() })),
             Err(e) => err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
         }
     }
@@ -369,12 +454,10 @@ pub mod handlers {
     /// rows: GET /api/v1/archives/{id}/rows — baris hasil perhitungan.
     pub async fn rows(State(s): State<AppState>, Path(id): Path<i64>, req: axum::extract::Request) -> Response {
         let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
-        let raw = match s.st.rows(id) {
-            Ok(r) => r,
+        let computed = match s.computed_rows(id) {
+            Ok(c) => c,
             Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
         };
-        let params = s.st.params_for(id).unwrap_or_default();
-        let computed = crate::calc::compute(&crate::importer::to_inputs(&raw.iter().map(|r| r.to_importer_row()).collect::<Vec<_>>()), &params);
         let filtered = crate::filters::filter_rows_q(&computed, &q);
         let rows: Vec<Value> = filtered
             .iter()
@@ -392,8 +475,10 @@ pub mod handlers {
     }
 
     /// summary: GET /api/v1/archives/{id}/summary — ringkasan arsip.
-    pub async fn summary(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
-        serve_archive_summary(&s, id)
+    pub async fn summary(State(s): State<AppState>, Path(id): Path<i64>, req: axum::extract::Request) -> Response {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        let qb: Vec<(String, String)> = q;
+        serve_summary(&s, id, Some(&qb))
     }
 
     /// before_rows: GET /api/v1/archives/{id}/before — baris mentah 32 kolom.
@@ -410,25 +495,42 @@ pub mod handlers {
         }
     }
 
-    /// cells: GET /api/v1/archives/{id}/cells — daftar cell unik.
+    /// cells: GET /api/v1/archives/{id}/cells — daftar cell unik + seleksi.
     pub async fn cells(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
-        match s.st.cells(id) {
-            Ok(list) => write_json(StatusCode::OK, json!({ "cells": list })),
-            Err(e) => err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
-        }
+        let list = match s.st.cells(id) {
+            Ok(l) => l,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let selection = s.st.archive(id).map(|ar| selection_of(&ar)).unwrap_or_default();
+        write_json(StatusCode::OK, json!({ "cells": list, "selection": selection }))
     }
 
     /// set_cells: PUT /api/v1/archives/{id}/cells — simpan pilihan cell.
     pub async fn set_cells(State(s): State<AppState>, Path(id): Path<i64>, axum::Json(body): axum::Json<Value>) -> Response {
+        let ar = match s.st.archive(id) {
+            Ok(a) => a,
+            Err(_) => return err_json(StatusCode::NOT_FOUND, "arsip tidak ditemukan"),
+        };
+        if ar.locked == 1 {
+            return err_json(StatusCode::FORBIDDEN, "arsip terkunci — buka kunci dulu");
+        }
         let cells: Vec<String> = body
             .get("cells")
             .and_then(|v| v.as_array())
             .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
             .unwrap_or_default();
-        match s.st.set_cell_selection(id, &cells) {
-            Ok(()) => write_json(StatusCode::OK, json!({ "ok": true, "cells": cells })),
-            Err(e) => err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        if let Err(e) = s.st.set_cell_selection(id, &cells) {
+            return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
         }
+        let _ = s.st.audit(
+            "archive",
+            &id.to_string(),
+            "cell_selection",
+            &ar.cell_selection,
+            &serde_json::to_string(&cells).unwrap_or_default(),
+            "operator",
+        );
+        write_json(StatusCode::OK, json!({ "success": true, "cells": cells }))
     }
 
     /// download_zgb: GET /api/v1/archives/{id}/backup.zgb
@@ -448,42 +550,514 @@ pub mod handlers {
         }
     }
 
-    // ── stub FASE 3-4 (belum diport) ──────────────────────────────────────
-    macro_rules! stub {
-        ($name:ident, $($arg:tt)*) => {
-            pub async fn $name($($arg)*) -> Response {
-                err_json(StatusCode::NOT_IMPLEMENTED, "belum diimplementasikan (fase berikutnya)")
-            }
+    // ── FASE 3: handler parameter, preferensi, profil, audit, series ──────
+
+    /// soft_delete: DELETE /api/v1/archives/{id}
+    pub async fn soft_delete(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
+        let ar = match s.st.archive(id) {
+            Ok(a) => a,
+            Err(_) => return err_json(StatusCode::NOT_FOUND, "arsip tidak ditemukan"),
         };
+        if ar.locked == 1 {
+            return err_json(StatusCode::FORBIDDEN, "arsip terkunci — buka kunci dulu");
+        }
+        if let Err(e) = s.st.set_deleted(id, true) {
+            return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        }
+        let _ = s.st.audit("archive", &id.to_string(), "soft_delete", "", "", "operator");
+        write_json(StatusCode::OK, json!({"success": true}))
     }
 
-    stub!(soft_delete, State(_s): State<AppState>, Path(_id): Path<i64>);
-    stub!(patch_archive, State(_s): State<AppState>, Path(_id): Path<i64>, _req: axum::extract::Request);
-    stub!(lock_true, State(_s): State<AppState>, Path(_id): Path<i64>);
-    stub!(lock_false, State(_s): State<AppState>, Path(_id): Path<i64>);
-    stub!(duplicate, State(_s): State<AppState>, Path(_id): Path<i64>);
-    stub!(restore, State(_s): State<AppState>, Path(_id): Path<i64>);
-    stub!(hard_delete, State(_s): State<AppState>, Path(_id): Path<i64>);
-    stub!(restore_upload, State(_s): State<AppState>, _req: axum::extract::Request);
-    stub!(list_backups, State(_s): State<AppState>);
-    stub!(create_backup, State(_s): State<AppState>);
-    stub!(export_xlsx, State(_s): State<AppState>, Query(_q): Query<Value>);
-    stub!(export_folder_zip, State(_s): State<AppState>, Query(_q): Query<Value>);
-    stub!(export_csv, State(_s): State<AppState>, Query(_q): Query<Value>);
-    stub!(chart_xlsx, State(_s): State<AppState>, Query(_q): Query<Value>);
-    stub!(get_params, State(_s): State<AppState>, Path(_id): Path<i64>);
-    stub!(put_params, State(_s): State<AppState>, Path(_id): Path<i64>, _req: axum::extract::Request);
-    stub!(get_prefs, State(_s): State<AppState>, Path(_id): Path<i64>);
-    stub!(put_prefs, State(_s): State<AppState>, Path(_id): Path<i64>, _req: axum::extract::Request);
-    stub!(formulas, State(_s): State<AppState>, Path(_id): Path<i64>, Query(_q): Query<Value>);
-    stub!(list_profiles, State(_s): State<AppState>);
-    stub!(create_profile, State(_s): State<AppState>, _req: axum::extract::Request);
-    stub!(update_profile, State(_s): State<AppState>, Path(_id): Path<i64>, _req: axum::extract::Request);
-    stub!(delete_profile, State(_s): State<AppState>, Path(_id): Path<i64>);
-    stub!(clone_profile, State(_s): State<AppState>, Path(_id): Path<i64>, _req: axum::extract::Request);
-    stub!(destroy_all_rng, State(_s): State<AppState>);
-    stub!(audit, State(_s): State<AppState>);
-    stub!(series, State(_s): State<AppState>, Query(_q): Query<Value>);
+    /// patch_archive: PATCH /api/v1/archives/{id} — ubah nama/induk.
+    pub async fn patch_archive(State(s): State<AppState>, Path(id): Path<i64>, axum::Json(body): axum::Json<Value>) -> Response {
+        if let Some(name) = body.get("name").and_then(|v| v.as_str()) {
+            if let Err(e) = s.st.rename(id, name) {
+                return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+            }
+        }
+        if let Some(pid) = body.get("parent_id") {
+            let parent = if pid.is_null() { None } else { pid.as_i64() };
+            if let Err(e) = s.st.move_to(id, parent) {
+                return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+            }
+        }
+        let _ = s.st.audit("archive", &id.to_string(), "patch", "", "", "operator");
+        write_json(StatusCode::OK, json!({"success": true}))
+    }
+
+    /// lock/unlock: POST /api/v1/archives/{id}/lock|unlock
+    pub async fn lock_true(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
+        lock_handler(&s, id, true).await
+    }
+    pub async fn lock_false(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
+        lock_handler(&s, id, false).await
+    }
+
+    /// duplicate: POST /api/v1/archives/{id}/duplicate
+    pub async fn duplicate(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
+        let new_id = match s.st.duplicate(id) {
+            Ok(v) => v,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let _ = s.st.audit("archive", &id.to_string(), "duplicate", "", &new_id.to_string(), "operator");
+        write_json(StatusCode::OK, json!({"success": true, "id": new_id}))
+    }
+
+    /// restore: POST /api/v1/archives/{id}/restore
+    pub async fn restore(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
+        if let Err(e) = s.st.set_deleted(id, false) {
+            return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        }
+        let _ = s.st.audit("archive", &id.to_string(), "restore", "", "", "operator");
+        write_json(StatusCode::OK, json!({"success": true}))
+    }
+
+    /// hard_delete: POST /api/v1/archives/{id}/hard-delete
+    pub async fn hard_delete(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
+        if let Err(e) = s.st.hard_delete(id) {
+            return err_json(StatusCode::BAD_REQUEST, &e.to_string());
+        }
+        let _ = s.st.audit("archive", &id.to_string(), "hard_delete", "", "", "operator");
+        write_json(StatusCode::OK, json!({"success": true}))
+    }
+
+    /// restore_upload: POST /api/v1/restore — pulihkan berkas .zgb.
+    pub async fn restore_upload(State(s): State<AppState>, mp: axum::extract::Multipart) -> Response {
+        let (_name, bytes, _fields) = match read_upload(mp).await {
+            Ok(v) => v,
+            Err(resp) => return resp,
+        };
+        let id = match s.st.restore_zgb(&bytes, None) {
+            Ok(v) => v,
+            Err(e) => return err_json(StatusCode::BAD_REQUEST, &e.to_string()),
+        };
+        let _ = s.st.audit("archive", &id.to_string(), "restore_zgb", "", "", "operator");
+        write_json(StatusCode::OK, json!({"success": true, "id": id}))
+    }
+
+    /// list_backups: GET /api/v1/backups
+    pub async fn list_backups(State(s): State<AppState>) -> Response {
+        match s.st.list_backups(&s.paths.backup_dir()) {
+            Ok(list) => write_json(StatusCode::OK, json!({"backups": list})),
+            Err(e) => err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        }
+    }
+
+    /// create_backup: POST /api/v1/backups
+    pub async fn create_backup(State(s): State<AppState>) -> Response {
+        let path = match s.st.backup_db(&s.paths.backup_dir()) {
+            Ok(p) => p,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let base = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let _ = s.st.audit("db", "global", "backup", "", &base, "operator");
+        write_json(StatusCode::OK, json!({"success": true, "file": base}))
+    }
+
+    /// get_params: GET /api/v1/archives/{id}/params
+    pub async fn get_params(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
+        if id == 0 {
+            return err_json(StatusCode::BAD_REQUEST, "archive wajib");
+        }
+        let p = match s.st.params_for(id) {
+            Ok(v) => v,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let name = s.st.archive_profile_name(id);
+        let cells = s.st.cells(id).unwrap_or_default();
+        let mut sizes: Vec<Value> = Vec::new();
+        if let Ok(computed) = s.computed_rows(id) {
+            let mut seen: std::collections::BTreeSet<String> = Default::default();
+            for c in &computed {
+                if !c.size_key.is_empty() && seen.insert(c.size_key.clone()) {
+                    sizes.push(json!({"size": c.size_key, "standard": crate::calc::is_canonical_size(&c.size_key)}));
+                }
+            }
+            sizes.sort_by(|a, b| {
+                a.get("size").and_then(|v| v.as_str()).unwrap_or("").cmp(b.get("size").and_then(|v| v.as_str()).unwrap_or(""))
+            });
+        }
+        let profile_missing = !name.is_empty() && !s.st.profile_exists_by_name(&name);
+        write_json(
+            StatusCode::OK,
+            json!({
+                "params": p,
+                "profile_name": name,
+                "profile_missing": profile_missing,
+                "sizes": sizes,
+                "cells": cells,
+            }),
+        )
+    }
+
+    /// put_params: PUT /api/v1/archives/{id}/params
+    pub async fn put_params(State(s): State<AppState>, Path(id): Path<i64>, axum::Json(body): axum::Json<Value>) -> Response {
+        if id == 0 {
+            return err_json(StatusCode::BAD_REQUEST, "archive wajib");
+        }
+        let mut p: crate::calc::Params = match body.get("params") {
+            Some(v) => match serde_json::from_value(v.clone()) {
+                Ok(p) => p,
+                Err(_) => return err_json(StatusCode::BAD_REQUEST, "JSON tidak valid"),
+            },
+            None => return err_json(StatusCode::BAD_REQUEST, "JSON tidak valid"),
+        };
+        let profile_id = body.get("profile_id").and_then(|v| v.as_i64()).unwrap_or(0);
+        let profile_name = body.get("profile_name").and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let archive = match s.st.archive(id) {
+            Ok(a) => a,
+            Err(_) => return err_json(StatusCode::NOT_FOUND, "arsip tidak ditemukan"),
+        };
+        if archive.locked == 1 {
+            return err_json(StatusCode::FORBIDDEN, "arsip terkunci — buka kunci dulu");
+        }
+        if !archive.period_start.is_empty() && !archive.period_end.is_empty() {
+            match crate::calc::period_days(&archive.period_start, &archive.period_end) {
+                Ok(days) => p.days = days,
+                Err(e) => return err_json(StatusCode::CONFLICT, &format!("periode arsip tidak valid: {e}")),
+            }
+        }
+        crate::calc::normalize_cell_totals(&mut p);
+        if let Err(e) = crate::calc::validate_cell_size_rows(&p) {
+            return err_json(StatusCode::BAD_REQUEST, &e.to_string());
+        }
+        if let Err(e) = s.st.save_params_for(id, &p, profile_id, &profile_name, "operator") {
+            return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        }
+        write_json(StatusCode::OK, json!({"success": true, "params": p}))
+    }
+
+    /// get_prefs: GET /api/v1/archives/{id}/prefs
+    pub async fn get_prefs(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
+        if id == 0 {
+            return err_json(StatusCode::BAD_REQUEST, "archive wajib");
+        }
+        match s.st.archive_prefs(id) {
+            Ok(prefs) => write_json(StatusCode::OK, json!({"prefs": prefs})),
+            Err(e) => err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        }
+    }
+
+    /// put_prefs: PUT /api/v1/archives/{id}/prefs
+    pub async fn put_prefs(State(s): State<AppState>, Path(id): Path<i64>, axum::Json(body): axum::Json<Value>) -> Response {
+        if id == 0 {
+            return err_json(StatusCode::BAD_REQUEST, "archive wajib");
+        }
+        let prefs: BTreeMap<String, String> = match body.get("prefs") {
+            Some(v) => match serde_json::from_value(v.clone()) {
+                Ok(p) => p,
+                Err(_) => return err_json(StatusCode::BAD_REQUEST, "JSON tidak valid"),
+            },
+            None => return err_json(StatusCode::BAD_REQUEST, "JSON tidak valid"),
+        };
+        if let Err(e) = s.st.save_archive_prefs(id, &prefs) {
+            return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        }
+        write_json(StatusCode::OK, json!({"success": true, "prefs": prefs}))
+    }
+
+    /// formulas: GET /api/v1/archives/{id}/formulas?sheet=AFTER
+    pub async fn formulas(State(s): State<AppState>, Path(id): Path<i64>, req: axum::extract::Request) -> Response {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        let mut sheet = crate::filters::q_get(&q, "sheet").unwrap_or("").trim().to_uppercase();
+        if sheet.is_empty() {
+            sheet = "AFTER".into();
+        }
+        let rows = match s.st.formulas(id, &sheet) {
+            Ok(r) => r,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let out: BTreeMap<String, Vec<crate::store::FormulaRow>> = rows
+            .into_iter()
+            .map(|(k, v)| (k.to_string(), v))
+            .collect();
+        write_json(StatusCode::OK, json!({"sheet": sheet, "total": s.st.formula_count(id), "rows": out}))
+    }
+
+    /// list_profiles: GET /api/v1/param-profiles
+    pub async fn list_profiles(State(s): State<AppState>) -> Response {
+        match s.st.list_profiles() {
+            Ok(list) => write_json(StatusCode::OK, json!({"profiles": list})),
+            Err(e) => err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        }
+    }
+
+    /// create_profile: POST /api/v1/param-profiles
+    pub async fn create_profile(State(s): State<AppState>, axum::Json(body): axum::Json<Value>) -> Response {
+        let name = body.get("name").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+        if name.is_empty() {
+            return err_json(StatusCode::BAD_REQUEST, "nama profil wajib");
+        }
+        let params: crate::calc::Params = match body.get("params") {
+            Some(v) => serde_json::from_value(v.clone()).unwrap_or_default(),
+            None => crate::calc::Params::default(),
+        };
+        let is_default = body.get("is_default").and_then(|v| v.as_bool()).unwrap_or(false);
+        match s.st.create_profile(&name, &params, is_default) {
+            Ok(id) => write_json(StatusCode::OK, json!({"id": id})),
+            Err(e) => err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        }
+    }
+
+    /// update_profile: PATCH /api/v1/param-profiles/{id}
+    pub async fn update_profile(State(s): State<AppState>, Path(id): Path<i64>, axum::Json(body): axum::Json<Value>) -> Response {
+        let name = body.get("name").and_then(|v| v.as_str()).map(|v| v.trim().to_string()).unwrap_or_default();
+        match body.get("params") {
+            Some(v) => {
+                let p: crate::calc::Params = match serde_json::from_value(v.clone()) {
+                    Ok(p) => p,
+                    Err(_) => return err_json(StatusCode::BAD_REQUEST, "JSON tidak valid"),
+                };
+                let name = if name.is_empty() {
+                    s.st.profile(id).map(|(_, n, _)| n).unwrap_or_default()
+                } else {
+                    name
+                };
+                if let Err(e) = s.st.update_profile(id, &name, &p) {
+                    return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+                }
+            }
+            None => {
+                if !name.is_empty() {
+                    if let Err(e) = s.st.rename_profile(id, &name) {
+                        return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+                    }
+                }
+            }
+        }
+        write_json(StatusCode::OK, json!({"success": true}))
+    }
+
+    /// delete_profile: DELETE /api/v1/param-profiles/{id}
+    pub async fn delete_profile(State(s): State<AppState>, Path(id): Path<i64>) -> Response {
+        if let Err(e) = s.st.delete_profile(id) {
+            return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        }
+        write_json(StatusCode::OK, json!({"success": true}))
+    }
+
+    /// clone_profile: POST /api/v1/param-profiles/{id}/clone
+    pub async fn clone_profile(State(s): State<AppState>, Path(id): Path<i64>, body: Option<axum::Json<Value>>) -> Response {
+        let name = body
+            .and_then(|axum::Json(v)| v.get("name").and_then(|n| n.as_str()).map(|s| s.trim().to_string()))
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "Salinan".into());
+        match s.st.clone_profile(id, &name) {
+            Ok(new_id) => write_json(StatusCode::OK, json!({"id": new_id})),
+            Err(e) => err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        }
+    }
+
+    /// destroy_all_rng: POST /api/v1/rng/destroy-all
+    pub async fn destroy_all_rng(State(s): State<AppState>) -> Response {
+        let profiles = match s.st.list_profiles() {
+            Ok(v) => v,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let mut profile_count = 0usize;
+        for profile in &profiles {
+            if profile.params.rng_count() == 0 {
+                continue;
+            }
+            let before = profile.params.rng_count();
+            let (clean, _) = profile.params.destroy_rng();
+            if let Err(e) = s.st.update_profile(profile.id, &profile.name, &clean) {
+                return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+            }
+            profile_count += before;
+        }
+        let mut ids: Vec<i64> = Vec::new();
+        for trash in [true, false] {
+            if let Ok(list) = s.st.list_archives(trash) {
+                ids.extend(list.iter().map(|a| a.id));
+            }
+        }
+        let mut seen: std::collections::HashSet<i64> = Default::default();
+        let mut archive_count = 0usize;
+        for id in ids {
+            if !seen.insert(id) {
+                continue;
+            }
+            let p = match s.st.params_for(id) {
+                Ok(v) => v,
+                Err(_) => continue,
+            };
+            let count = p.rng_count();
+            if count == 0 {
+                continue;
+            }
+            let (clean, _) = p.destroy_rng();
+            if let Err(e) = s.st.save_params_for(id, &clean, 0, "", "rng-destroy-all") {
+                return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+            }
+            archive_count += count;
+        }
+        write_json(StatusCode::OK, json!({"profiles": profile_count, "archives": archive_count}))
+    }
+
+    /// audit: GET /api/v1/audit
+    pub async fn audit(State(s): State<AppState>) -> Response {
+        match s.st.audit_list(200) {
+            Ok(list) => write_json(StatusCode::OK, json!({"audit": list})),
+            Err(e) => err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        }
+    }
+
+    /// series: GET /api/v1/series?group=cell&metric=pallet[&by=…][&scope=trend]
+    pub async fn series(State(s): State<AppState>, req: axum::extract::Request) -> Response {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        let group = crate::filters::q_get(&q, "group").unwrap_or("cell").to_string();
+        let metric = crate::filters::q_get(&q, "metric").unwrap_or("pallet").to_string();
+        if crate::filters::q_get(&q, "scope").map(|v| v == "trend").unwrap_or(false) {
+            return series_trend(&s, &q, &metric);
+        }
+        let id = crate::filters::q_get(&q, "archive").and_then(|v| v.parse::<i64>().ok()).unwrap_or(0);
+        let computed = match s.computed_rows_sel(id, scope_all(Some(&q))) {
+            Ok(c) => c,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let computed = crate::filters::filter_rows_q(&computed, &q);
+        if let Some(by) = crate::filters::q_get(&q, "by") {
+            return series_matrix(&computed, &group, by, &metric);
+        }
+        let mut order: Vec<String> = Vec::new();
+        let mut pallet: BTreeMap<String, i64> = Default::default();
+        let mut dus: BTreeMap<String, i64> = Default::default();
+        let mut rows_n: BTreeMap<String, i64> = Default::default();
+        for c in &computed {
+            let k = group_key(c, &group);
+            if !pallet.contains_key(&k) {
+                order.push(k.clone());
+            }
+            *pallet.entry(k.clone()).or_default() += c.total_p;
+            *dus.entry(k.clone()).or_default() += c.saldo_calc;
+            *rows_n.entry(k).or_default() += 1;
+        }
+        order.sort();
+        let labels: Vec<String> = order.clone();
+        let values: Vec<f64> = order
+            .iter()
+            .map(|k| metric_value(&metric, pallet.get(k).copied().unwrap_or(0), dus.get(k).copied().unwrap_or(0), rows_n.get(k).copied().unwrap_or(0)))
+            .collect();
+        write_json(StatusCode::OK, json!({"group": group, "metric": metric, "labels": labels, "values": values}))
+    }
+
+    async fn lock_handler(s: &AppState, id: i64, locked: bool) -> Response {
+        if let Err(e) = s.st.set_locked(id, locked, "operator") {
+            return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        }
+        let _ = s.st.audit("archive", &id.to_string(), "locked", "", &locked.to_string(), "operator");
+        write_json(StatusCode::OK, json!({"success": true, "locked": locked}))
+    }
+
+    fn group_key(c: &crate::calc::RowResult, group: &str) -> String {
+        match group {
+            "size" => c.size_key.clone(),
+            "brand" => {
+                if c.brand_code.is_empty() {
+                    "(?)".into()
+                } else {
+                    c.brand_code.clone()
+                }
+            }
+            _ => c.input.cell.clone(),
+        }
+    }
+
+    fn metric_value(metric: &str, pallet: i64, dus: i64, rows: i64) -> f64 {
+        match metric {
+            "dus" => dus as f64,
+            "rows" => rows as f64,
+            _ => pallet as f64,
+        }
+    }
+
+    /// series_matrix: rekap dua dimensi (heatmap) group × by.
+    fn series_matrix(computed: &[crate::calc::RowResult], group: &str, by: &str, metric: &str) -> Response {
+        let mut mat: BTreeMap<String, BTreeMap<String, [i64; 3]>> = Default::default();
+        let mut cells_set: std::collections::BTreeSet<String> = Default::default();
+        let mut cols_set: std::collections::BTreeSet<String> = Default::default();
+        for c in computed {
+            let row = group_key(c, group);
+            let col = group_key(c, by);
+            cells_set.insert(row.clone());
+            cols_set.insert(col.clone());
+            let v = mat.entry(row).or_default().entry(col).or_insert([0, 0, 0]);
+            v[0] += c.total_p;
+            v[1] += c.saldo_calc;
+            v[2] += 1;
+        }
+        let labels: Vec<String> = cells_set.into_iter().collect();
+        let cols: Vec<String> = cols_set.into_iter().collect();
+        let series: Vec<Value> = cols
+            .iter()
+            .map(|col| {
+                let values: Vec<f64> = labels
+                    .iter()
+                    .map(|row| {
+                        let def: [i64; 3] = [0, 0, 0];
+                        let v = mat.get(row).and_then(|m| m.get(col)).unwrap_or(&def);
+                        metric_value(metric, v[0], v[1], v[2])
+                    })
+                    .collect();
+                json!({"label": col, "values": values})
+            })
+            .collect();
+        write_json(
+            StatusCode::OK,
+            json!({"kind": "heatmap", "x": labels, "xlabel": group, "ylabel": by, "series": series, "metric": metric}),
+        )
+    }
+
+    /// series_trend: satu titik per arsip (urut periode), opsional filter cell.
+    fn series_trend(s: &AppState, q: &[(String, String)], metric: &str) -> Response {
+        let cells = crate::filters::cells_from_q(q);
+        let in_cells = |c: &str| cells.is_empty() || cells.iter().any(|x| x == c);
+        let all = match s.st.list_archives(false) {
+            Ok(v) => v,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let mut ars: Vec<_> = all.into_iter().filter(|a| a.kind == "archive").collect();
+        ars.sort_by(|a, b| a.period_start.cmp(&b.period_start));
+        let mut labels: Vec<String> = Vec::new();
+        let mut values: Vec<f64> = Vec::new();
+        for ar in ars {
+            let computed = match s.computed_rows(ar.id) {
+                Ok(c) => c,
+                Err(_) => continue,
+            };
+            let (mut pallet, mut dus, mut rows) = (0i64, 0i64, 0i64);
+            for c in computed {
+                if !in_cells(&c.input.cell) {
+                    continue;
+                }
+                pallet += c.total_p;
+                dus += c.saldo_calc;
+                rows += 1;
+            }
+            labels.push(ar.period_start);
+            values.push(metric_value(metric, pallet, dus, rows));
+        }
+        let cell = cells.join(",");
+        write_json(
+            StatusCode::OK,
+            json!({"kind": "trend", "group": "period", "metric": metric, "cell": cell, "labels": labels, "values": values}),
+        )
+    }
+
+    // ── FASE 4 (belum diport): stub export ────────────────────────────────
+    pub async fn export_xlsx(State(_s): State<AppState>, _req: axum::extract::Request) -> Response {
+        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+    }
+    pub async fn export_folder_zip(State(_s): State<AppState>, _req: axum::extract::Request) -> Response {
+        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+    }
+    pub async fn export_csv(State(_s): State<AppState>, _req: axum::extract::Request) -> Response {
+        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+    }
+    pub async fn chart_xlsx(State(_s): State<AppState>, _req: axum::extract::Request) -> Response {
+        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+    }
 
     pub async fn about() -> Response {
         write_json(
@@ -546,4 +1120,191 @@ pub mod handlers_report {
 #[derive(Serialize)]
 pub struct _Unused {
     _p: (),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::Body;
+    use axum::http::{Request, StatusCode};
+    use tower::ServiceExt;
+
+    use crate::calc::{compute, RowInput, Params};
+    use crate::idletrack::IdleTracker;
+    use crate::store::Store;
+    use std::time::Duration;
+
+    fn test_state() -> AppState {
+        use std::sync::atomic::{AtomicU32, Ordering};
+        static SEQ: AtomicU32 = AtomicU32::new(0);
+        let n = SEQ.fetch_add(1, Ordering::SeqCst);
+        let data_dir = std::env::temp_dir().join(format!("zigma-test-{}-{n}", std::process::id()));
+        let _ = std::fs::create_dir_all(&data_dir);
+        let paths = crate::paths::Paths {
+            data_dir: data_dir.clone(),
+            db_path: data_dir.join("zigma.db"),
+            port_path: data_dir.join("zigma.port"),
+            lock_path: data_dir.join("zigma.lock"),
+            log_path: data_dir.join("zigma.log"),
+        };
+        let _ = std::fs::remove_file(&paths.db_path);
+        AppState {
+            st: Arc::new(Store::open(&paths.db_path).expect("store")),
+            token: "testtoken".into(),
+            port: 40111,
+            paths,
+            idle: IdleTracker::new(Duration::from_secs(3600)),
+        }
+    }
+
+    /// Seed satu arsip + parameter terisi, kembalikan id.
+    fn seed_archive(state: &AppState) -> i64 {
+        let mut params = crate::calc::default_params();
+        params.days = 17;
+        let inputs = vec![
+            RowInput { source_row: 1, cell: "PKF-FG21".into(), item_name: "K ALPHA 30X30".into(), brand: "ASIA".into(), saldo_awal: 108, receipt_hp: 20, spb: -10, saldo_akhir: 118, ..Default::default() },
+            RowInput { source_row: 2, cell: "PKF-FG22".into(), item_name: "K BETA 40X40".into(), brand: "PLATINUM".into(), saldo_awal: 96, saldo_akhir: 96, ..Default::default() },
+        ];
+        let computed = compute(&inputs, &params);
+        let id = state
+            .st
+            .create_archive("uji.xlsx", "BEFORE", "v1", "Uji", "2026-01-01", "2026-01-17", &params, &computed, "")
+            .expect("create archive");
+        state.st.save_params_for(id, &params, 0, "", "").expect("save params");
+        id
+    }
+
+    async fn get(router: Router, uri: &str) -> (StatusCode, Value) {
+        let resp = router.oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap()).await.unwrap();
+        let status = resp.status();
+        let bytes = axum::body::to_bytes(resp.into_body(), 1 << 20).await.unwrap();
+        let v = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        (status, v)
+    }
+
+    #[tokio::test]
+    async fn summary_endpoint_returns_capacity_and_contract() {
+        let state = test_state();
+        let id = seed_archive(&state);
+        let router = router(state.clone());
+        let (status, body) = get(router, &format!("/api/v1/archives/{id}/summary")).await;
+        assert_eq!(status, StatusCode::OK);
+        // Kontrak respons persis Go.
+        for key in ["archive", "params", "summary", "row_count", "whatif", "mismatches", "mismatch_pct", "capacity_scoped", "capacity_known"] {
+            assert!(body.get(key).is_some(), "kunci {key} hilang");
+        }
+        let summary = body.get("summary").unwrap();
+        assert_eq!(summary.get("CapacityKnown").and_then(|v| v.as_bool()), Some(true), "kapasitas harus terhitung");
+        assert!(summary.get("CapacityPallet").and_then(|v| v.as_f64()).unwrap_or(0.0) > 0.0, "kapasitas tidak boleh 0");
+        assert_eq!(body.get("row_count").and_then(|v| v.as_i64()), Some(2));
+        // bentuk SizeRecap pakai nama field PascalCase ala Go.
+        let sizes = summary.get("Sizes").and_then(|v| v.as_array()).unwrap();
+        let first = &sizes[0];
+        assert!(first.get("PalletsPerRow").is_some() && first.get("DusPerPallet").is_some());
+        assert_eq!(first.get("Size").and_then(|v| v.as_str()), Some("30X30"));
+    }
+
+    #[tokio::test]
+    async fn params_put_then_summary_capacity_nonzero() {
+        let state = test_state();
+        let id = seed_archive(&state);
+        let router = router(state.clone());
+        // kosongkan parameter → kapasitas 0
+        let empty: Params = crate::calc::empty_params();
+        let payload = serde_json::to_string(&serde_json::json!({"params": empty})).unwrap();
+        let resp = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(&format!("/api/v1/archives/{id}/params"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(payload))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let (_, body) = get(router.clone(), &format!("/api/v1/archives/{id}/summary")).await;
+        assert_eq!(body.get("summary").unwrap().get("CapacityKnown").and_then(|v| v.as_bool()), Some(false));
+        // isi parameter → kapasitas > 0
+        let mut full = crate::calc::default_params();
+        full.days = 17;
+        let payload = serde_json::to_string(&serde_json::json!({"params": full})).unwrap();
+        let resp = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(&format!("/api/v1/archives/{id}/params"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(payload))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let (_, body) = get(router.clone(), &format!("/api/v1/archives/{id}/summary")).await;
+        let s = body.get("summary").unwrap();
+        assert_eq!(s.get("CapacityKnown").and_then(|v| v.as_bool()), Some(true));
+        assert!(s.get("CapacityPallet").and_then(|v| v.as_f64()).unwrap_or(0.0) > 0.0);
+    }
+
+    #[tokio::test]
+    async fn cells_put_get_and_param_profiles_roundtrip() {
+        let state = test_state();
+        let id = seed_archive(&state);
+        let router = router(state.clone());
+        // PUT cells
+        let resp = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(&format!("/api/v1/archives/{id}/cells"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(r#"{"cells":["PKF-FG21"]}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let (_, body) = get(router.clone(), &format!("/api/v1/archives/{id}/cells")).await;
+        assert_eq!(body.get("selection").and_then(|v| v.as_array()).map(|a| a.len()), Some(1));
+        // param-profiles: create + list + clone + delete
+        let resp = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/param-profiles")
+                    .header("content-type", "application/json")
+                    .body(Body::from(r#"{"name":"Profil Uji","is_default":false,"params":{"DusPerPallet":{"30X30":108}}}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let (_, listed) = get(router.clone(), "/api/v1/param-profiles").await;
+        assert!(listed.get("profiles").and_then(|v| v.as_array()).map(|a| !a.is_empty()).unwrap_or(false));
+        // prefs roundtrip
+        let resp = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(&format!("/api/v1/archives/{id}/prefs"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(r#"{"prefs":{"kolom":"cell,size"}}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let (_, prefs) = get(router.clone(), &format!("/api/v1/archives/{id}/prefs")).await;
+        assert_eq!(prefs.get("prefs").and_then(|p| p.get("kolom")).and_then(|v| v.as_str()), Some("cell,size"));
+        // audit tercatat
+        let (_, audit) = get(router, "/api/v1/audit").await;
+        assert!(audit.get("audit").and_then(|v| v.as_array()).map(|a| !a.is_empty()).unwrap_or(false));
+    }
 }
