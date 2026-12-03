@@ -1,0 +1,7 @@
+target/
+bin/
+dist/
+vendor/
+*.exe
+*.zgb
+__pycache__/

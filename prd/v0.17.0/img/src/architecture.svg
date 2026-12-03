@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="DejaVu Sans, sans-serif">
+  <rect width="1600" height="900" fill="#fbfaf7"/>
+  <text x="70" y="80" font-size="34" font-weight="bold" fill="#2b241c">Arsitektur ZIGMA</text>
+  <text x="70" y="116" font-size="20" fill="#6b5d4b">Satu binary Go statis · aset ter-embed · API-first</text>
+
+  <!-- Client -->
+  <rect x="70" y="160" width="330" height="520" rx="14" fill="#fff4ec" stroke="#d8cfc0"/>
+  <text x="95" y="200" font-size="22" font-weight="bold" fill="#b4552d">Client (browser)</text>
+  <g font-size="18" fill="#2b241c">
+    <rect x="95" y="220" width="280" height="56" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="115" y="255">templ components</text>
+    <rect x="95" y="288" width="280" height="56" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="115" y="323">HTMX partials + idiomorph</text>
+    <rect x="95" y="356" width="280" height="56" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="115" y="391">Pico CSS + theme tokens</text>
+    <rect x="95" y="424" width="280" height="56" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="115" y="459">auto-animate + motion</text>
+    <rect x="95" y="492" width="280" height="56" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="115" y="527">14 theme presets</text>
+  </g>
+
+  <path d="M400 420 L520 420" stroke="#b4552d" stroke-width="3" marker-end="url(#ar)"/>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#b4552d"/>
+    </marker>
+  </defs>
+
+  <!-- Server -->
+  <rect x="540" y="160" width="560" height="520" rx="14" fill="#ffffff" stroke="#d8cfc0"/>
+  <text x="565" y="200" font-size="22" font-weight="bold" fill="#2b241c">Server (Go 1.27)</text>
+  <rect x="565" y="220" width="510" height="70" rx="10" fill="#f3e9d8" stroke="#d8cfc0"/>
+  <text x="585" y="250" font-size="18" fill="#2b241c">routes: /api/v1/* · /partials/* · /healthz</text>
+  <text x="585" y="276" font-size="16" fill="#6b5d4b">host check · origin check · session token</text>
+  <g font-size="18" fill="#2b241c">
+    <rect x="565" y="310" width="245" height="90" rx="10" fill="#fffbf3" stroke="#d8cfc0"/>
+    <text x="585" y="345">importer</text><text x="585" y="372" font-size="15" fill="#6b5d4b">.xls / .xlsx</text>
+    <rect x="830" y="310" width="245" height="90" rx="10" fill="#fffbf3" stroke="#d8cfc0"/>
+    <text x="850" y="345">calc</text><text x="850" y="372" font-size="15" fill="#6b5d4b">saldo · Total P · rekap</text>
+    <rect x="565" y="414" width="245" height="90" rx="10" fill="#fffbf3" stroke="#d8cfc0"/>
+    <text x="585" y="449">store</text><text x="585" y="476" font-size="15" fill="#6b5d4b">SQLite queries</text>
+    <rect x="830" y="414" width="245" height="90" rx="10" fill="#fffbf3" stroke="#d8cfc0"/>
+    <text x="850" y="449">exporter</text><text x="850" y="476" font-size="15" fill="#6b5d4b">CSV / XLSX formula</text>
+  </g>
+  <rect x="565" y="520" width="510" height="60" rx="10" fill="#fbe8da" stroke="#d8cfc0"/>
+  <text x="585" y="556" font-size="17" fill="#2b241c">go:embed web/ · theme/ · prd assets</text>
+  <rect x="565" y="596" width="510" height="60" rx="10" fill="#fbe8da" stroke="#d8cfc0"/>
+  <text x="585" y="632" font-size="17" fill="#2b241c">port lifecycle · zigma.port · zigma.lock</text>
+
+  <path d="M1100 420 L1220 420" stroke="#b4552d" stroke-width="3" marker-end="url(#ar)"/>
+
+  <!-- Storage -->
+  <rect x="1240" y="160" width="290" height="520" rx="14" fill="#edf2e8" stroke="#b3c4a6"/>
+  <text x="1265" y="200" font-size="22" font-weight="bold" fill="#4f7a52">Data</text>
+  <g font-size="17" fill="#2b241c">
+    <rect x="1265" y="220" width="240" height="70" rx="10" fill="#ffffff" stroke="#b3c4a6"/>
+    <text x="1285" y="250">zigma.db (SQLite)</text>
+    <text x="1285" y="274" font-size="14" fill="#4f5f52">WAL · user_version</text>
+    <rect x="1265" y="302" width="240" height="70" rx="10" fill="#ffffff" stroke="#b3c4a6"/>
+    <text x="1285" y="332">imports · stock_rows</text>
+    <text x="1285" y="356" font-size="14" fill="#4f5f52">cells · exports</text>
+    <rect x="1265" y="384" width="240" height="70" rx="10" fill="#ffffff" stroke="#b3c4a6"/>
+    <text x="1285" y="414">parameters · size_params</text>
+    <text x="1285" y="438" font-size="14" fill="#4f5f52">audit_log · backups</text>
+  </g>
+
+  <!-- Build -->
+  <rect x="70" y="720" width="1460" height="130" rx="14" fill="#f7f1e6" stroke="#d8cfc0"/>
+  <text x="95" y="760" font-size="22" font-weight="bold" fill="#2b241c">Build (CGO_ENABLED=0, tanpa Docker)</text>
+  <g font-size="17" fill="#2b241c">
+    <rect x="95" y="780" width="420" height="50" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="115" y="811">zigma-go_V0.1.0_linux-amd64 (static, glibc-free)</text>
+    <rect x="535" y="780" width="440" height="50" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="555" y="811">zigma-go_V0.1.0_portable.exe (-H=windowsgui)</text>
+    <rect x="995" y="780" width="300" height="50" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="1015" y="811">sha256sums.txt</text>
+    <rect x="1315" y="780" width="190" height="50" rx="10" fill="#b4552d"/>
+    <text x="1335" y="811" fill="#fffbf3">guard glibc</text>
+  </g>
+</svg>

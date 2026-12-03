@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="{{.Lang}}" data-theme="nimbus-soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Subtitle}}">
+<link rel="alternate" hreflang="{{.AltHreflang}}" href="{{.Alternate}}">
+<link rel="stylesheet" href="assets/themes.css">
+<link rel="stylesheet" href="assets/prd-tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/prd-data.js"></script>
+<script>
+(function () {
+  try {
+    var z = window.ZIGMA_THEMES || { themes: [], default_light: "cream", default_dark: "onyx" };
+    var q = new URLSearchParams(location.search).get("theme");
+    var t = q || localStorage.getItem("zigma-theme");
+    if (!t || t === "system") {
+      t = matchMedia("(prefers-color-scheme: dark)").matches ? z.default_dark : z.default_light;
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#content">{{.SkipLabel}}</a>
+
+<header class="prd-topbar">
+  <button class="prd-menu" type="button" aria-label="{{.MenuLabel}}" aria-expanded="false" data-menu>☰</button>
+  <a class="prd-brand" href="#top">ZIGMA <span>PRD {{.Version}}</span></a>
+  <div class="prd-topbar-actions">
+    <a class="prd-lang" href="{{.Alternate}}" hreflang="{{.AltHreflang}}">{{.AltLabel}}</a>
+    <button class="theme-picker-btn" type="button" data-theme-picker aria-haspopup="dialog" aria-expanded="false">
+      <span class="theme-dot" aria-hidden="true"></span> {{.ThemeLabel}}
+    </button>
+  </div>
+</header>
+
+<div class="prd-layout">
+  <aside class="prd-sidebar" data-sidebar>
+    <label class="prd-toc-filter">
+      <span class="visually-hidden">{{.FilterLabel}}</span>
+      <input type="search" placeholder="{{.FilterLabel}}" data-toc-filter>
+    </label>
+    <nav class="prd-toc" aria-label="{{.TocLabel}}">
+      {{.TocHTML}}
+    </nav>
+  </aside>
+
+  <main class="prd-main" id="content">
+    <header class="z-hero prd-hero">
+      <p class="prd-hero-kicker">{{.Kicker}}</p>
+      <h1 id="top">{{.Title}}</h1>
+      <p class="prd-hero-sub">{{.Subtitle}}</p>
+      <p class="prd-hero-meta">{{.Meta}}</p>
+    </header>
+    {{.Content}}
+    <footer class="prd-footer">
+      <p>{{.Footer}}</p>
+    </footer>
+  </main>
+</div>
+
+<div class="theme-popover" data-theme-popover hidden role="dialog" aria-label="{{.ThemeLabel}}">
+  <div class="theme-popover-head">
+    <strong>{{.ThemeLabel}}</strong>
+    <button type="button" data-theme-close aria-label="{{.CloseLabel}}">✕</button>
+  </div>
+  <div class="theme-grid" data-theme-grid></div>
+</div>
+
+<script src="assets/prd.js"></script>
+</body>
+</html>

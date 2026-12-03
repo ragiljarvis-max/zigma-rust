@@ -1,0 +1,144 @@
+/* ============================================================================
+ * ZIGMA — motion.css
+ * Katalog 12 animasi + keyframes. Semua pakai transform/opacity/filter.
+ * Dimatikan penuh oleh prefers-reduced-motion; pause saat tab tidak aktif
+ * ditangani prd.js/app.js (menambahkan class .motion-paused ke <html>).
+ * ==========================================================================*/
+
+/* 1 — Hero aurora (per-tema kecepatan via --aurora-speed) */
+@keyframes z-aurora {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+  50% { transform: translate3d(2%, 1%, 0) scale(1.06); }
+  100% { transform: translate3d(-2%, -1%, 0) scale(1); }
+}
+
+/* 2 — Reveal saat scroll */
+@keyframes z-reveal {
+  from { opacity: 0; transform: translateY(var(--reveal-y)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 3 — Stagger masuk baris tabel */
+@keyframes z-row-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 4 — Count-up tidak pakai keyframe (rAF), tapi pulse angka saat selesai */
+@keyframes z-num-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* 5 — Perubahan angka (naik/turun) */
+@keyframes z-flash-up { 0%,100% { background: transparent; } 30% { background: color-mix(in oklab, var(--accent) 22%, transparent); } }
+@keyframes z-flash-down { 0%,100% { background: transparent; } 30% { background: #e0525255; } }
+
+/* 6 — Chip tambah/hapus */
+@keyframes z-chip-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes z-chip-out { to { opacity: 0; transform: scale(0.9); } }
+
+/* 7 — Drawer slide */
+@keyframes z-drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* 8 — Skeleton shimmer */
+@keyframes z-shimmer { from { background-position: -160% 0; } to { background-position: 260% 0; } }
+
+/* 9 — Card sheen */
+@keyframes z-sheen { from { transform: translateX(-40%); opacity: 0; } 40% { opacity: calc(var(--sheen) * 0.7); } to { transform: translateX(140%); opacity: 0; } }
+
+/* 10 — Hover lift ditangani transition, bukan keyframe */
+
+/* 11 — TOC indicator slide */
+@keyframes z-indicator { from { transform: scaleX(0.2); opacity: 0.4; } to { transform: none; opacity: 1; } }
+
+/* 12 — Toast masuk */
+@keyframes z-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* ── penerapan ── */
+
+.z-hero::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: var(--grad-hero);
+  filter: blur(8px);
+  z-index: -1;
+  animation: z-aurora var(--aurora-speed) var(--ease) infinite;
+}
+
+.z-reveal {
+  opacity: 0;
+  animation: z-reveal var(--dur) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+.z-row-in {
+  animation: z-row-in var(--dur-fast) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 12ms);
+}
+
+.z-num-pop { animation: z-num-pop var(--dur-fast) var(--ease); }
+.z-flash-up { animation: z-flash-up 400ms var(--ease); }
+.z-flash-down { animation: z-flash-down 400ms var(--ease); }
+
+.z-chip { animation: z-chip-in var(--dur-fast) var(--ease); }
+.z-chip.leaving { animation: z-chip-out var(--dur-fast) var(--ease) forwards; }
+
+.z-drawer { animation: z-drawer-in var(--dur) var(--ease); }
+
+.z-skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 37%, var(--surface-2) 63%);
+  background-size: 240% 100%;
+  animation: z-shimmer 1.4s linear infinite;
+}
+
+.z-card { transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+.z-card:hover { transform: translateY(calc(-1 * var(--lift))); box-shadow: var(--shadow-lift); }
+
+.z-card--sheen { position: relative; overflow: hidden; }
+.z-card--sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grad-sheen);
+  transform: translateX(-40%);
+  pointer-events: none;
+}
+.z-card--sheen:hover::after { animation: z-sheen 900ms var(--ease); }
+
+.z-toc-link[aria-current="true"]::before { animation: z-indicator var(--dur-fast) var(--ease); }
+
+.z-toast { animation: z-toast-in var(--dur) var(--ease); }
+
+/* View Transitions untuk pergantian tema/halaman */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--dur);
+    animation-timing-function: var(--ease);
+  }
+}
+
+.motion-paused *,
+.motion-paused *::before,
+.motion-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* ── reduced motion: matikan semuanya ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .z-reveal,
+  .z-row-in { opacity: 1; transform: none; }
+  .z-skeleton { animation: none !important; }
+  .z-card:hover { transform: none; }
+}

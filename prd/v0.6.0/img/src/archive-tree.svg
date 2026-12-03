@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="DejaVu Sans, sans-serif">
+  <rect width="1600" height="900" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">Archive tree (hybrid)</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">Grup otomatis YYYY/MM + folder manual · lock · sampah</text>
+
+  <!-- tree -->
+  <rect x="70" y="160" width="900" height="640" rx="14" fill="#ffffff" stroke="#d8cfc0"/>
+  <g font-size="18" fill="#2b241c">
+    <text x="110" y="205">📁 Arsip</text>
+
+    <text x="150" y="255">📁 2026  (auto)</text>
+    <line x1="168" y1="270" x2="168" y2="560" stroke="#d8cfc0" stroke-width="2"/>
+
+    <text x="190" y="300">📁 10  (auto)</text>
+    <line x1="208" y1="312" x2="208" y2="480" stroke="#d8cfc0" stroke-width="2"/>
+    <text x="240" y="340">🗄 LAPORAN_1-17_Okt 🔒</text>
+    <text x="240" y="372" font-size="14" fill="#6b5d4b">FG21 · 1.643 baris · 1–17 Okt</text>
+    <text x="240" y="410">🗄 LAPORAN_18-31_Okt</text>
+    <text x="240" y="442" font-size="14" fill="#6b5d4b">FG21 · 1.643 baris · 18–31 Okt</text>
+
+    <text x="190" y="500">📁 11  (auto)</text>
+    <text x="240" y="530">🗄 LAPORAN_1-7_Nov</text>
+
+    <text x="150" y="600">📁 Arsip Manual</text>
+    <text x="190" y="632">🗄 Uji Parameter (copy) 🔒</text>
+    <text x="190" y="668" font-size="14" fill="#6b5d4b">duplikat deep copy, independen</text>
+  </g>
+
+  <!-- operations -->
+  <rect x="1010" y="160" width="520" height="300" rx="14" fill="#fff4ec" stroke="#d8cfc0"/>
+  <text x="1040" y="205" font-size="22" font-weight="bold" fill="#2b241c">Operasi node</text>
+  <g font-size="17" fill="#2b241c">
+    <text x="1040" y="245">create · rename · move (parent_id)</text>
+    <text x="1040" y="278">lock 🔒 / unlock (konfirmasi + audit)</text>
+    <text x="1040" y="311">duplicate → deep copy (baris + parameter)</text>
+    <text x="1040" y="344">soft delete → Sampah 🗑</text>
+    <text x="1040" y="377">restore dari Sampah</text>
+    <text x="1040" y="410">hard delete (hanya dari Sampah)</text>
+    <text x="1040" y="443" fill="#b4552d">locked menolak semua perubahan</text>
+  </g>
+
+  <!-- rules -->
+  <rect x="1010" y="490" width="520" height="310" rx="14" fill="#edf2e8" stroke="#b3c4a6"/>
+  <text x="1040" y="535" font-size="22" font-weight="bold" fill="#2b241c">Aturan</text>
+  <g font-size="17" fill="#2b241c">
+    <text x="1040" y="575">Grup otomatis = YYYY/MM dari periode</text>
+    <text x="1040" y="608">Arsip baru otomatis mendarat di YYYY/MM</text>
+    <text x="1040" y="641">Cell = field + filter, BUKAN folder</text>
+    <text x="1040" y="674">Sensor folder mewarisi lock ke anak</text>
+    <text x="1040" y="707">Locked boleh di-export/backup (read-only)</text>
+    <text x="1040" y="740">Semua operasi tercatat di audit_log</text>
+    <text x="1040" y="773" fill="#4f7a52">Deep copy = 100% independen</text>
+  </g>
+
+  <text x="70" y="850" font-size="16" fill="#6b5d4b">Satu arsip = satu import. Nama arsip bebas diubah; nama file asli disimpan sebagai metadata.</text>
+</svg>

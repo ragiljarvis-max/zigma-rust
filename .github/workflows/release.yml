@@ -1,0 +1,32 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: build dua platform + guard + checksum
+        run: ./build.sh
+      - name: kumpulkan artefak
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          cp bin/V${V}/zigma-go_V${V}_linux-amd64 dist/
+          cp bin/V${V}/zigma-go_V${V}_portable.exe dist/
+          cp bin/V${V}/sha256sums.txt dist/
+      - name: release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

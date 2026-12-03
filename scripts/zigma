@@ -1,0 +1,297 @@
+#!/bin/sh
+# ZIGMA control — interaktif & non-interaktif.
+# POSIX sh; aman dipanggil dari zsh/bash/fish.
+# Tidak ada autostart/systemd/linger: server dimatikan otomatis setelah idle
+# (default 3 jam, ditangani binary), atau manual `zigma stop`.
+set -u
+
+REPO=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/zigma"
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/zigma"
+CONF="$CONF_DIR/config"
+LOG="$STATE/zigma.log"
+PIDFILE="$STATE/zigma.pid"
+IDLE_DEFAULT="3h"
+
+mkdir -p "$STATE" "$CONF_DIR" 2>/dev/null
+
+# ── util ────────────────────────────────────────────────────────────────
+say()  { printf '%s\n' "$*"; }
+die()  { printf 'error: %s\n' "$*" >&2; exit 1; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+conf_get() {
+  [ -f "$CONF" ] || return 1
+  sed -n "s/^$1=//p" "$CONF" | tail -1
+}
+conf_set() {
+  k=$1; v=$2
+  if [ -f "$CONF" ]; then
+    grep -v "^$k=" "$CONF" > "$CONF.tmp" 2>/dev/null || true
+  else
+    : > "$CONF.tmp"
+  fi
+  printf '%s=%s\n' "$k" "$v" >> "$CONF.tmp"
+  mv "$CONF.tmp" "$CONF"
+}
+
+port_get() { p=$(conf_get ZIGMA_PORT); [ -n "${p:-}" ] || p=40111; printf '%s' "$p"; }
+idle_get() { i=$(conf_get ZIGMA_IDLE); [ -n "${i:-}" ] || i=$IDLE_DEFAULT; printf '%s' "$i"; }
+
+# binary terbaru: bin/V* (sort -V), fallback ./zigma-go
+find_bin() {
+  d=$(ls -1d "$REPO"/bin/V* 2>/dev/null | sort -V | tail -1)
+  if [ -n "${d:-}" ] && [ -d "$d" ]; then
+    for f in "$d"/zigma-go_*linux-amd64 "$d"/zigma-go_*linux_amd64 "$d"/zigma-go; do
+      [ -f "$f" ] && { printf '%s' "$f"; return 0; }
+    done
+  fi
+  [ -f "$REPO/zigma-go" ] && { printf '%s' "$REPO/zigma-go"; return 0; }
+  return 1
+}
+
+bin_version() { "$1" -version 2>/dev/null | sed -n 's/.*v\([0-9][0-9.]*\).*/\1/p' | head -1; }
+
+ts_ip() {
+  have tailscale || return 1
+  ip=$(tailscale ip -4 2>/dev/null | head -1)
+  [ -n "$ip" ] || return 1
+  printf '%s' "$ip"
+}
+
+bind_hosts() {
+  h="127.0.0.1"
+  if ip=$(ts_ip); then h="$h,$ip"; fi
+  printf '%s' "$h"
+}
+
+ts_url() {
+  if ip=$(ts_ip); then printf 'http://%s:%s' "$ip" "$(port_get)"; fi
+}
+
+is_running() {
+  [ -f "$PIDFILE" ] || return 1
+  p=$(cat "$PIDFILE" 2>/dev/null)
+  [ -n "${p:-}" ] || return 1
+  kill -0 "$p" 2>/dev/null || return 1
+  # pastikan proses zigma, bukan PID daur ulang
+  if [ -r "/proc/$p/exe" ]; then
+    exe=$(readlink "/proc/$p/exe" 2>/dev/null || true)
+    case "$exe" in *zigma*) return 0 ;; esac
+    return 1
+  fi
+  return 0
+}
+
+health() { curl -fsS -m 1 "http://127.0.0.1:$(port_get)/healthz" 2>/dev/null; }
+
+port_listener() { # cetak PID yang listen di port tsb (best effort, tanpa root)
+  p=$1
+  if have ss; then ss -ltnpH "sport = :$p" 2>/dev/null | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -1
+  elif have lsof; then lsof -tiTCP:"$p" -sTCP:LISTEN 2>/dev/null | head -1
+  fi
+}
+
+# ── aksi ────────────────────────────────────────────────────────────────
+cmd_start() {
+  b=$(find_bin) || die "binary tidak ditemukan di $REPO/bin/V* atau $REPO/zigma-go (jalankan ./build.sh)"
+  if is_running; then say "sudah jalan (PID $(cat "$PIDFILE")) — $(status_line)"; return 0; fi
+  p=$(port_get); idle=$(idle_get); hosts=$(bind_hosts)
+
+  other=$(port_listener "$p")
+  if [ -n "${other:-}" ]; then
+    say "port $p dipakai PID $other — mencoba kill-port (khusus ZIGMA)…"
+    cmd_killport || die "port $p masih dipakai proses lain; ganti port: zigma port <N>"
+  fi
+
+  say "start $b"
+  say "  bind  : $hosts   port: $p   idle: $idle"
+  if have setsid; then
+    nohup setsid "$b" -no-window -host "$hosts" -port "$p" -idle "$idle" >>"$LOG" 2>&1 &
+  else
+    nohup "$b" -no-window -host "$hosts" -port "$p" -idle "$idle" >>"$LOG" 2>&1 &
+  fi
+  echo $! > "$PIDFILE"
+
+  i=0
+  while [ $i -lt 40 ]; do
+    if health >/dev/null 2>&1; then
+      say "✓ jalan — $(status_line)"
+      say "  lokal : http://localhost:$p"
+      u=$(ts_url); [ -n "${u:-}" ] && say "  ts    : $u"
+      return 0
+    fi
+    i=$((i+1)); sleep 0.2
+  done
+  say "✗ gagal start dalam 8s — cek log: zigma logs"
+  tail -12 "$LOG" 2>/dev/null
+  return 1
+}
+
+cmd_stop() {
+  if is_running; then
+    p=$(cat "$PIDFILE"); say "stop PID $p…"; kill -TERM "$p" 2>/dev/null
+    i=0; while [ $i -lt 50 ] && kill -0 "$p" 2>/dev/null; do i=$((i+1)); sleep 0.2; done
+    kill -0 "$p" 2>/dev/null && kill -KILL "$p" 2>/dev/null
+    say "✓ berhenti"
+  else
+    say "tidak ada instance zigma berjalan"
+  fi
+  rm -f "$PIDFILE"
+}
+
+cmd_restart() { cmd_stop; cmd_start; }
+
+status_line() {
+  b=$(find_bin 2>/dev/null || true)
+  v=$([ -n "${b:-}" ] && bin_version "$b" || true)
+  p=$(cat "$PIDFILE" 2>/dev/null || echo "-")
+  say "zigma v${v:-?} · PID $p · port $(port_get) · idle $(idle_get)"
+}
+
+cmd_status() {
+  b=$(find_bin 2>/dev/null || true)
+  [ -n "${b:-}" ] && say "binary : $b (v$(bin_version "$b"))" || say "binary : tidak ditemukan"
+  say "port   : $(port_get)   idle: $(idle_get)"
+  if ! is_running; then say "status : MATI"; return 1; fi
+  say "status : JALAN (PID $(cat "$PIDFILE"))"
+  h=$(health || true)
+  if [ -n "${h:-}" ]; then
+    printf '%s' "$h" | sed 's/,/,\n         /g' | sed 's/^/health : /'
+    say ""
+    st=$(curl -fsS -m 1 "http://127.0.0.1:$(port_get)/api/v1/state" 2>/dev/null)
+    if [ -n "${st:-}" ] && have python3; then
+      say "$st" | python3 -c '
+import sys,json
+d=json.load(sys.stdin); idle=d.get("idle") or {}
+ts=idle.get("idle_shutdown_at") or "-"
+print("idle   : timeout=%s  idle=%ss  shutdown_at=%s" % (idle.get("idle_timeout"), idle.get("idle_seconds"), ts))
+' 2>/dev/null
+    fi
+  fi
+  say "lokal  : http://localhost:$(port_get)"
+  u=$(ts_url); [ -n "${u:-}" ] && say "tailscale: $u"
+  say "ssh    : $(ssh_cmd)"
+}
+
+ssh_cmd() {
+  u=$(whoami); h=$(hostname -s 2>/dev/null || hostname)
+  printf 'ssh -L %s:127.0.0.1:%s %s@%s' "$(port_get)" "$(port_get)" "$u" "$h"
+}
+
+cmd_url() {
+  p=$(port_get); say "lokal    : http://localhost:$p"
+  u=$(ts_url); [ -n "${u:-}" ] && say "tailscale: $u" || say "tailscale: (tidak aktif)"
+  say "ssh -L   : $(ssh_cmd)   → lalu http://localhost:$p"
+}
+
+cmd_logs() {
+  [ -f "$LOG" ] || { say "belum ada log"; return 0; }
+  case "${1:-}" in
+    -f|--follow) tail -n 60 -f "$LOG" ;;
+    *) tail -n 60 "$LOG" ;;
+  esac
+}
+
+cmd_killport() {
+  p=$(port_get); pid=$(port_listener "$p")
+  if [ -z "${pid:-}" ]; then say "port $p tidak dipakai"; return 0; fi
+  exe=""
+  [ -r "/proc/$pid/exe" ] && exe=$(readlink "/proc/$pid/exe" 2>/dev/null || true)
+  case "$exe" in
+    *zigma*) say "kill ZIGMA PID $pid di port $p"; kill -TERM "$pid" 2>/dev/null; sleep 0.5; kill -KILL "$pid" 2>/dev/null; say "✓"; rm -f "$PIDFILE" ;;
+    *) say "port $p dipakai PID $pid (${exe:-?}) — BUKAN zigma, tidak dibunuh"; return 1 ;;
+  esac
+}
+
+cmd_port() {
+  case "${1:-}" in
+    "") say "port: $(port_get)  (config: $CONF)" ;;
+    *)  n=$1; case "$n" in ''|*[!0-9]*) die "port harus angka" ;; esac
+        [ "$n" -ge 10000 ] && [ "$n" -le 65535 ] || die "port wajib 10000-65535"
+        conf_set ZIGMA_PORT "$n"; say "port disimpan: $n"; say "restart: zigma restart" ;;
+  esac
+}
+
+cmd_idle() {
+  case "${1:-}" in
+    "") say "idle: $(idle_get)" ;;
+    *) conf_set ZIGMA_IDLE "$1"; say "idle disimpan: $1 (restart: zigma restart)" ;;
+  esac
+}
+
+cmd_update() {
+  say "git pull…"; git -C "$REPO" pull --ff-only || die "git pull gagal"
+  say "build…"; ( cd "$REPO" && ./build.sh ) || die "build gagal"
+  say "✓ selesai — restart: zigma restart"
+}
+
+# ── menu interaktif ─────────────────────────────────────────────────────
+menu() {
+  while :; do
+    p=$(port_get)
+    if is_running; then st="JALAN (PID $(cat "$PIDFILE"))"; else st="MATI"; fi
+    say ""
+    say "┌─ ZIGMA ────────────────────────────────"
+    say "│ status : $st"
+    say "│ port   : $p     idle: $(idle_get)"
+    say "│ lokal  : http://localhost:$p"
+    u=$(ts_url); [ -n "${u:-}" ] && say "│ ts     : $u"
+    say "└────────────────────────────────────────"
+    say "  1) start    2) stop     3) restart"
+    say "  4) status   5) url      6) logs"
+    say "  7) ssh -L   8) kill-port 9) port"
+    say "  i) idle     u) update    q) keluar"
+    printf '  pilih> '
+    read -r c || exit 0
+    case "$c" in
+      1) cmd_start ;; 2) cmd_stop ;; 3) cmd_restart ;;
+      4) cmd_status ;; 5) cmd_url ;; 6) cmd_logs ;;
+      7) say "$(ssh_cmd)" ;; 8) cmd_killport ;; 9) cmd_port ;;
+      i|I) cmd_idle ;; u|U) cmd_update ;;
+      q|Q) exit 0 ;; *) say "pilihan tidak dikenal" ;;
+    esac
+  done
+}
+
+usage() {
+  cat <<EOF
+ZIGMA control
+
+  zigma                      menu interaktif
+  zigma start                jalankan (detached, bin terbaru, localhost+tailscale)
+  zigma stop                 hentikan
+  zigma restart              stop lalu start
+  zigma status               versi, PID, port, health, idle, URL, ssh -L
+  zigma url                  cetak URL lokal + tailscale + perintah ssh -L
+  zigma ssh                  cetak perintah ssh -L
+  zigma logs [-f]            lihat log (60 baris terakhir / follow)
+  zigma kill-port            bunuh HANYA proses zigma yang memegang port
+  zigma port [N]             lihat/ubah port (default 40111)
+  zigma idle [DUR]           lihat/ubah auto-stop idle (default 3h, 0=off)
+  zigma update               git pull + build.sh
+
+Artefak : bin/V<versi>/zigma-go_*linux-amd64 (otomatis versi terbaru)
+Config  : $CONF
+Log/PID : $STATE
+EOF
+}
+
+cmd="${1:-}"
+[ $# -gt 0 ] && shift || true
+case "$cmd" in
+  "") menu ;;
+  start) cmd_start ;;
+  stop) cmd_stop ;;
+  restart) cmd_restart ;;
+  status) cmd_status ;;
+  url) cmd_url ;;
+  ssh) ssh_cmd; echo ;;
+  logs) cmd_logs "${1:-}" ;;
+  kill-port|killport) cmd_killport ;;
+  port) cmd_port "${1:-}" ;;
+  idle) cmd_idle "${1:-}" ;;
+  update) cmd_update ;;
+  help|-h|--help) usage ;;
+  *) usage; exit 1 ;;
+esac

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820" font-family="DejaVu Sans, sans-serif">
+  <defs>
+    <marker id="a4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#b4552d"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="820" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">Layer stack UI</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">Token tema → Pico → base → templ → partial HTMX → motion</text>
+
+  <g font-size="19" fill="#2b241c">
+    <rect x="300" y="170" width="800" height="82" rx="12" fill="#f7f1e6" stroke="#d8cfc0"/>
+    <text x="330" y="205">1 · theme/tokens.css + themes.css</text>
+    <text x="330" y="232" font-size="15" fill="#6b5d4b">warna · gradient · tekstur · bentuk · tipografi · gerak (14 preset)</text>
+
+    <rect x="330" y="262" width="800" height="82" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="360" y="297">2 · Pico CSS v2 (vendored)</text>
+    <text x="360" y="324" font-size="15" fill="#6b5d4b">komponen dasar, dipetakan ke token (--pico-primary ← --accent)</text>
+
+    <rect x="360" y="354" width="800" height="82" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="390" y="389">3 · base.css / layout</text>
+    <text x="390" y="416" font-size="15" fill="#6b5d4b">grid · topbar · sidebar · tabel · drawer · state kosong/loading/error</text>
+
+    <rect x="390" y="446" width="800" height="82" rx="12" fill="#fff4ec" stroke="#d8cfc0"/>
+    <text x="420" y="481">4 · templ components</text>
+    <text x="420" y="508" font-size="15" fill="#6b5d4b">KPI card · tabel · chips · drawer · picker · banner kualitas</text>
+
+    <rect x="420" y="538" width="800" height="82" rx="12" fill="#fff4ec" stroke="#d8cfc0"/>
+    <text x="450" y="573">5 · partial HTMX + idiomorph</text>
+    <text x="450" y="600" font-size="15" fill="#6b5d4b">rows · summary · quality · params (swap tanpa kehilangan fokus)</text>
+
+    <rect x="450" y="630" width="800" height="82" rx="12" fill="#edf2e8" stroke="#b3c4a6"/>
+    <text x="480" y="665">6 · motion.css</text>
+    <text x="480" y="692" font-size="15" fill="#4f5f52">12 animasi · reduced-motion · pause saat tab tidak aktif</text>
+  </g>
+  <g stroke="#b4552d" stroke-width="2.5" marker-end="url(#a4)">
+    <path d="M700 252 L700 258"/>
+    <path d="M700 344 L700 350"/>
+    <path d="M700 436 L700 442"/>
+    <path d="M700 528 L700 534"/>
+    <path d="M700 620 L700 626"/>
+  </g>
+</svg>

@@ -1,0 +1,351 @@
+================================================================================
+SARAN IMPROVEMENT — ZIGMA (preview v2 + zigma-go)
+Tanggal: 20 Okt 2026
+================================================================================
+
+Cara pakai: balas dengan nomor yang dipilih, misal "pilih 7, 40, 73, 93".
+Dikelompokkan A–H. Penjelasan singkat tiap nomor.
+
+--------------------------------------------------------------------------------
+A. UI & INTERAKSI PREVIEW (1–25)
+--------------------------------------------------------------------------------
+
+1.  Expand/Collapse semua section
+    Tombol "Buka semua / Tutup semua" di toolbar — berguna kalau section bertambah.
+
+2.  Ingat status collapsible
+    Simpan section terbuka/tutup ke localStorage, jadi buka ulang tidak reset.
+
+3.  Freeze kolom Item Name
+    Kolom nama item tetap terlihat saat scroll horizontal (tabel lebar 13 kolom).
+
+4.  Toggle kepadatan baris
+    Mode rapat/longgar untuk tabel — 150 vs 1643 baris (13 cell) butuh kepadatan beda.
+
+5.  Tema ikut sistem + persist
+    Awalnya ikut prefers-color-scheme OS; pilihan manual disimpan, tidak reset.
+
+6.  Shortcut keyboard
+    Ctrl+K fokus pencarian, Esc tutup drawer/modal, "?" tampilkan daftar shortcut.
+
+7.  Virtual scrolling / pagination
+    Wajib saat import penuh 13 cell (1643 baris) agar DOM tidak berat.
+
+8.  Pilihan kolom tampil (show/hide)
+    Checkbox per kolom — user gudang mungkin tidak butuh Tac In/Out sekaligus.
+
+9.  Tooltip rumus di angka
+    Hover nilai Total P → tampilkan "ROUNDUP(96/96) = 1 pallet" — transparan.
+
+10. Sparkline gerakan di drawer
+    17 kolom gerakan divisualkan sebagai batang kecil per baris — pola cepat terlihat.
+
+11. Top-N item terbesar
+    Panel kecil: 10 item dengan pallet terbanyak — fokus stok besar.
+
+12. Chip filter cepat: stok mati / stok negatif
+    Satu klik untuk menyaring item tanpa gerakan atau saldo minus.
+
+13. Simulasi what-if
+    Slider mis. "rata² HP +10%" → estimasi penuh hari berubah real-time.
+
+14. Ambang peringatan okupansi
+    Konfigurasi ambang (mis. 85%) — KPI jadi merah + strip peringatan.
+
+15. Mode banding dua cell
+    Dua cell berdampingan (butuh import penuh) — manfaat untuk perbandingan gudang.
+
+16. Rekap per merek (ASIA vs PLATINUM)
+    Tambahan ringkasan selain per ukuran — berguna untuk laporan salesman.
+
+17. Group baris per motif
+    Header motif bisa dilipat berisi sub-baris lot — tabel lebih rapi.
+
+18. Pencarian juga Item Code
+    Omni search kini belum mencakup kolom kode (F1A.03000300...) — tambahkan.
+
+19. Highlight duplikat item+lot
+    Baris dengan item+lot kembar ditandai otomatis (cek duplikat ada di rencana).
+
+20. Nomor baris asli di drawer
+    "Baris ke-N di sheet BEFORE" — memudahkan audit balik ke file ERP.
+
+21. Undo/redo filter & parameter
+    Stack sederhana (Ctrl+Z) — mencegah salah ketik parameter hilang semua.
+
+22. Preset parameter
+    Simpan beberapa konfigurasi (mis. "164 baris — standar", "rencana ekspansi 200").
+
+23. Validasi alokasi %
+    Kalau Σ alokasi per ukuran ≠ 100% → strip warning di section parameter.
+
+24. Konsistensi format angka
+    Semua lewat Intl id-ID + satuan (dus/pallet) di header kolom, bukan per sel.
+
+25. Loading state & toast ringkas
+    Saat load data besar tampilkan progres; toast sukses memuat ringkasan angka.
+
+--------------------------------------------------------------------------------
+B. TABEL, FILTER & DATA (26–45)
+--------------------------------------------------------------------------------
+
+26. Operator filter tambahan
+    != (tidak sama) dan rentang 10..100 untuk kolom angka.
+
+27. Share state lewat URL hash
+    Filter/parameter tersimpan di hash URL preview — bisa dikirim ke rekan kerja.
+
+28. Salin sel (copy cell)
+    Klik kanan sel → salin nilainya saja, seperti Excel.
+
+29. Menu konteks baris
+    Klik kanan baris: lihat detail, filter motif ini, salin baris sebagai TSV.
+
+30. Klik nilai Total P → penjelasan
+    Popover berisi saldo, standar isi, dan hasil ROUNDUP baris itu.
+
+31. Sort multi-kolom
+    Shift+Klik header untuk sort kedua (mis. ukuran lalu pallet desc).
+
+32. Pilihan agregat footer
+    Per kolom pilih sum/rata-rata/min/maks — bukan hanya sum.
+
+33. Pivot sederhana Merek × Ukuran
+    Matriks ringkas untuk melihat distribusi stok lintas dimensi.
+
+34. Sticky footer tabel
+    Baris TOTAL tetap terlihat di bawah saat scroll panjang.
+
+35. Highlight kata kunci pencarian
+    Kata yang cocok ditandai (mark) di hasil tabel — scanning cepat.
+
+36. Klik chip ukuran = filter
+    Klik chip 40X40 di baris mana pun untuk menyaring ukuran itu.
+
+37. Baris dua tingkat (item + lot)
+    Item sebagai induk, lot jadi sub-baris — jumlah baris visual turun drastis.
+
+38. Sembunyikan kolom gerakan nol
+    Opsi menyembunyikan kolom yang selalu 0 di file contoh (11 dari 17 kolom).
+
+39. Tombol "hanya tampilkan BEDA"
+    Satu klik dari panel kualitas untuk menyaring baris bermasalah.
+
+40. excelRoundUp() khusus
+    Math.ceil ≠ ROUNDUP Excel untuk negatif (ceil(-2.5)=-2, Excel=-3). Saat ini
+    aman karena saldo<=0 dipaksa 0, tapi buat helper eksplisit + tes, jangan
+    mengandung guard terselubung.
+
+41. Golden test di JS (preview)
+    Test kecil yang memastikan 150/269.453/2.279/4.341,08/38,18666 tetap cocok
+    setiap kali app.js diubah.
+
+42. Export laporan kualitas
+    CSV daftar baris BEDA + selisih — bisa dilampirkan ke laporan atasan.
+
+43. Drawer lebih rapi
+    Sembunyikan baris gerakan yang nilainya 0 (opsi "tampilkan semua gerakan").
+
+44. Util normalisasi ukuran terpusat
+    Satu fungsi untuk "30.00X30.00"/"30X30"/"30 x 30" → kanonik; hindari regex tersebar.
+
+45. Deteksi merek dari kode item
+    F1A/F1P/F2B/F2Q/F2S di kode lebih andal daripada teks kolom T — pakai itu.
+
+--------------------------------------------------------------------------------
+C. EXPORT & CETAK (46–58)
+--------------------------------------------------------------------------------
+
+46. Export XLSX sungguhan (di Go, via excelize)
+    Formula hidup utuh di .xlsx; CSV tetap fallback. Ini nilai jual utama.
+
+47. Template AFTER kosong
+    Unduh kerangka sheet AFTER + blok PARAMETER terisi standar — user tinggal tempel.
+
+48. Export semua cell sekaligus
+    Satu zip berisi 13 file AFTER (per cell) untuk arsip bulanan.
+
+49. Cetak / PDF ringkasan
+    CSS @media print: hanya KPI + rekap per ukuran + peringatan kualitas.
+
+50. Gambar ringkasan (PNG)
+    KPI + rekap dirender ke canvas → mudah ditempel ke chat WA/laporan.
+
+51. Pewarnaan sel formula di pratinjau
+    Modal sheet AFTER: sel berawal "=" diberi warna beda agar mudah diperiksa.
+
+52. Validasi pasca-export
+    Di Go: baca ulang hasil export, hitung ulang, bandingkan sebelum file disimpan.
+
+53. Nama file export berperiode
+    AFTER_FG21_2025-10-01_2025-10-17.csv — deteksi periode dari isi bila ada.
+
+54. Metadata di baris atas AFTER
+    Cell, periode, waktu generate, versi aplikasi — ketelusuran laporan.
+
+55. Salin sebagai tabel kaya
+    Clipboard berformat sehingga paste langsung jadi sel Excel, bukan teks satu baris.
+
+56. Aturan pembulatan terdokumentasi
+    Terapkan & catat: rata² 2 desimal, ROUNDUP away-from-zero, kapan dibulatkan.
+
+57. Label risiko mode "angka ketikan"
+    UI menandai jelas bahwa mode nilai bukan untuk distribusi resmi.
+
+58. Kolom "sumber angka" di AFTER
+    Penanda ERP vs hasil hitungan per baris — transparansi penuh.
+
+--------------------------------------------------------------------------------
+D. KUALITAS DATA & VALIDASI (59–70)
+--------------------------------------------------------------------------------
+
+59. Ringkasan dampak ketidakcocokan
+    "N baris beda, total selisih X dus, berdampak ke total ERP ±Y" — satu kalimat.
+
+60. Cek duplikat lintas cell
+    Saat import penuh: item+lot sama di dua cell → peringatan.
+
+61. Peringatan saldo negatif
+    Baris dengan saldo hasil hitungan < 0 ditandai (bisa indikasi salah export).
+
+62. Ukuran tak dikenal ≠ 0 senyap
+    Kalau ukuran tidak ada di P.isi, tampilkan error jelas, jangan hasilkan 0.
+
+63. Toleransi cek identitas konfigurabel
+    Beberapa file ERP punya pembulatan; sediakan selisih toleransi (default 0).
+
+64. Audit log perubahan parameter
+    Tabel edit_log (siapa/apa/kapan) seperti atlas-go — penting untuk kepatuhan.
+
+65. Baris kolom kurang dilaporkan
+    Baris CSV/XLS dengan jumlah kolom ≠ 32 dicatat ke laporan, tidak dibuang diam.
+
+66. Pesan sheet tidak ditemukan
+    Tampilkan daftar nama sheet yang tersedia di file — user tahu harus pilih apa.
+
+67. Pemilihan sheet manual
+    Kalau file punya banyak sheet mirip BEFORE, tampilkan pemilih.
+
+68. Hash file impor
+    Catat checksum file + waktu import — jejak audit ERP.
+
+69. Deteksi pemisah desimal
+    File ERP Indonesia bisa memakai koma ("1.234,5") — deteksi & konversi benar.
+
+70. Test kasus isi=0 / alokasi=0
+    Guard divide-by-zero sudah ada; kunci dengan unit test agar tidak regresi.
+
+--------------------------------------------------------------------------------
+E. APLIKASI GO (zigma-go) (71–85)
+--------------------------------------------------------------------------------
+
+71. Skeleton Go pertama
+    main.go dengan flag -port/-version/-no-window + listenPort fallback ala atlas-go.
+
+72. go:embed static/
+    Pola atlas-go: v2 dijadikan aset awal, satu binary langsung jalan.
+
+73. Skema SQLite
+    Tabel cells/rows/params/edit_log via modernc.org/sqlite (tanpa cgo).
+
+74. Importer .xls legacy BIFF
+    File contoh adalah .xls lama — butuh parser (mis. extrame/xls); .xlsx via excelize.
+
+75. Pemetaan kolom dari header (fuzzy match)
+    Jangan hardcode index 0–31; cocokkan nama kolom toleran spasi/kapitalisasi.
+
+76. API dipisah dari UI
+    GET /api/state, POST /api/import, /api/export — UI tinggal dipanggil ulang.
+
+77. Mode window desktop
+    SyncAppIcon + openWindow ala atlas-go — pengalaman aplikasi, bukan tab browser.
+
+78. Bootsplash & integrity
+    Bila perlu konsistensi branding ATLAS/ZIGMA, salin pola bootsplash atlas-go.
+
+79. Autosave hasil per cell
+    Hasil hitung disimpan; buka aplikasi lagi → data tampil tanpa import ulang.
+
+80. Lokasi data standar
+    ~/.local/share/zigma/ (Linux) dan %APPDATA%\zigma (Windows) — bukan folder acak.
+
+81. Config file parameter
+    YAML/TOML berisi 164 baris, alokasi, standar isi — default bisa diedit user.
+
+82. Deteksi periode otomatis
+    Kalau file memuat tanggal (nama sheet/kolom), isi periode otomatis di laporan.
+
+83. Import di background
+    UI tetap responsif; hasil muncul dengan notifikasi (siapkan sejak awal).
+
+84. Graceful port conflict
+    Sudah direncanakan (fallback ala atlas-go) — jangan bunuh proses lain.
+
+85. Log ke file + -v
+    Debugging di mesin user tanpa terminal: log rotasi di folder data.
+
+--------------------------------------------------------------------------------
+F. BUILD, RILIS & INFRA (86–92)
+--------------------------------------------------------------------------------
+
+86. build.sh dua platform
+    WAJIB linux-amd64 + windows portable (-H=windowsgui), pola atlas-go.
+
+87. GitHub Actions release
+    Workflow rilis menghasilkan dua artefak konsisten dengan build lokal.
+
+88. version.go satu sumber
+    Naik versi tiap perubahan berarti; README rilis ikut diperbarui (aturan ada).
+
+89. Stamp build
+    -version mencetak commit hash + tanggal build.
+
+90. Checksum SHA256 artefak
+    Rilis disertai checksum — verifikasi unduhan.
+
+91. bin/V<versi>/ konsisten
+    Penamaan folder versi mengikuti atlas-go agar kebiasaan sama.
+
+92. Pertahankan bash, tunda goreleaser
+    Skrip bash sudah cukup untuk dua target; alat tambahan hanya kalau rilis makin rumit.
+
+--------------------------------------------------------------------------------
+G. TESTING & VERIFIKASI (93–96)
+--------------------------------------------------------------------------------
+
+93. Golden test fixture PKF-FG21 (Go)
+    Wajib: 150 baris, Σ 269.453 dus, 2.279 pallet, kapasitas 4.341,08,
+    estimasi 38,186666… hari. Angka ini di docs/rules.md §5.
+
+94. Table-driven test parser
+    Kasus: baris Total, baris kosong, kolom kurang, koma desimal, unicode.
+
+95. Test semantik Excel
+    ROUNDUP/SUMIF/AVERAGEIF/IFERROR vs implementasi Go — termasuk kasus negatif.
+
+96. Snapshot test export
+    Bandingkan string CSV formula hasil buildAFTER dengan snapshot — cegah regresi.
+
+--------------------------------------------------------------------------------
+H. AKSESIBILITAS & PERFORMA (97–100)
+--------------------------------------------------------------------------------
+
+97. Focus trap dialog/drawer
+    Fokus terkurung saat modal/drawer terbuka dan kembali ke pemicu saat ditutup.
+
+98. aria-live untuk toast & jumlah baris
+    Pembaca layar mendapat umpan balik perubahan data.
+
+99. Navigasi tabel keyboard
+    Panah atas/bawah pindah baris, Enter buka detail — tanpa mouse.
+
+100. Budget performa terukur
+    Target: CSS < 20 KB, JS < 80 KB tanpa CDN; paint awal < 1 dtk (150 baris),
+    < 2 dtk untuk 1643 baris (13 cell). Dukung prefers-reduced-motion penuh.
+
+================================================================================
+Catatan: prioritas pribadi bila ingin urutan kerja:
+  backend dulu → 71, 74, 75, 73, 93 (inti aplikasi & kebenaran angka)
+  lalu export  → 46, 52, 95 (XLSX formula + validasi)
+  lalu UI      → 3, 7, 24, 40, 97 (yang paling terasa dipakai harian)
+================================================================================

@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+      - name: vet
+        run: go vet ./...
+      - name: test
+        run: go test ./...
+      - name: build dua platform
+        run: ./build.sh
+      - name: guard glibc
+        run: |
+          file bin/V*/zigma-go_*_linux-amd64 | grep 'statically linked'
+          ldd bin/V*/zigma-go_*_linux-amd64 2>&1 | grep 'not a dynamic executable'
+      - name: guard versi (README badge == version.go)
+        run: |
+          VGO=$(grep -oE 'AppVersion = "[0-9.]+"' version.go | grep -oE '[0-9.]+')
+          VRM=$(grep -oE 'badge/version-[0-9.]+' README.md | head -1 | grep -oE '[0-9.]+')
+          echo "version.go=$VGO README=$VRM"
+          [ "$VGO" = "$VRM" ]
+      - name: PRD validate
+        run: ./prd/build.sh v0.6.1 check

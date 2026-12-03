@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" font-family="DejaVu Sans, sans-serif">
+  <rect width="1600" height="560" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">Milestone M0 → M6</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">M0→M1→M2→(M3,M4)→M5→M6 · M7 (Android) terpisah</text>
+
+  <line x1="140" y1="300" x2="1460" y2="300" stroke="#cbb99d" stroke-width="4"/>
+  <g font-size="17" fill="#2b241c">
+    <circle cx="140" cy="300" r="16" fill="#b4552d"/>
+    <text x="90" y="360">M0</text><text x="70" y="388" font-size="14" fill="#6b5d4b">Fondasi</text>
+    <text x="60" y="410" font-size="13" fill="#6b5d4b">repo · tema · PRD</text>
+
+    <circle cx="360" cy="300" r="16" fill="#b4552d"/>
+    <text x="310" y="360">M1</text><text x="292" y="388" font-size="14" fill="#6b5d4b">Importer</text>
+    <text x="282" y="410" font-size="13" fill="#6b5d4b">xls · xlsx · Total</text>
+
+    <circle cx="580" cy="300" r="16" fill="#b4552d"/>
+    <text x="530" y="360">M2</text><text x="500" y="388" font-size="14" fill="#6b5d4b">Kalkulasi &amp; store</text>
+    <text x="492" y="410" font-size="13" fill="#6b5d4b">golden FG21</text>
+
+    <circle cx="800" cy="300" r="16" fill="#b4552d"/>
+    <text x="748" y="360">M3</text><text x="724" y="388" font-size="14" fill="#6b5d4b">API &amp; UI</text>
+    <text x="712" y="410" font-size="13" fill="#6b5d4b">templ · tema · motion</text>
+
+    <circle cx="1020" cy="300" r="16" fill="#b4552d"/>
+    <text x="966" y="360">M4</text><text x="944" y="388" font-size="14" fill="#6b5d4b">Ringkasan &amp; export</text>
+    <text x="936" y="410" font-size="13" fill="#6b5d4b">CSV · XLSX formula</text>
+
+    <circle cx="1240" cy="300" r="16" fill="#b4552d"/>
+    <text x="1186" y="360">M5</text><text x="1164" y="388" font-size="14" fill="#6b5d4b">Parameter &amp; audit</text>
+    <text x="1156" y="410" font-size="13" fill="#6b5d4b">validasi · backup</text>
+
+    <circle cx="1450" cy="300" r="16" fill="#4f7a52"/>
+    <text x="1396" y="360">M6</text><text x="1370" y="388" font-size="14" fill="#4f7a52">Build &amp; rilis</text>
+    <text x="1360" y="410" font-size="13" fill="#4f7a52">2 platform · tag</text>
+  </g>
+
+  <g font-size="15" fill="#6b5d4b">
+    <text x="70" y="480">Kriteria keluar tiap milestone: go test ./... hijau · guard build · PRD/README/CHANGELOG diperbarui.</text>
+    <text x="70" y="510">Setiap milestone selesai → commit + push; rilis → tag vX.Y.Z + GitHub Release + sha256sums.</text>
+  </g>
+</svg>

@@ -1,0 +1,124 @@
+{
+  "version": "0.1.0",
+  "note": "Satu sumber angka emas. Dipakai PRD, generator, dan test. Jangan menulis ulang angka ini di tempat lain.",
+  "fixture": {
+    "file": "excel/mutasi.xls",
+    "format": "OLE2/BIFF8",
+    "sheet": "BEFORE",
+    "columns": 32,
+    "period": {
+      "start": "2026-10-01",
+      "end": "2026-10-17"
+    }
+  },
+  "workbook": {
+    "data_rows": 1643,
+    "total_rows_discarded": 1,
+    "cells": 13,
+    "unique_items": 678,
+    "unique_motifs": 317,
+    "sum_saldo_awal": 1940311,
+    "sum_receipt_hasil_produksi": 1293923,
+    "sum_bpr": 96,
+    "sum_adjustment": -1247,
+    "sum_spb": -1051567,
+    "sum_tac_in": 116952,
+    "sum_tac_out": -139314,
+    "sum_saldo_akhir_computed": 2159240,
+    "sum_saldo_akhir_total_row": 2159154,
+    "mismatch_rows": [
+      {
+        "source_row": 71,
+        "cell": "PKF-FG21",
+        "item": "K OAKWOOD CREAM 40.00X40.00 (A)",
+        "lot": "42K",
+        "saldo_akhir_file": 86,
+        "saldo_akhir_computed": 0,
+        "note": "Bug ERP. Aplikasi memakai hasil hitungan (0)."
+      }
+    ]
+  },
+  "cell_fg21": {
+    "name": "PKF-FG21",
+    "rows": 150,
+    "unique_items": 70,
+    "unique_lots": 84,
+    "sum_saldo_awal": 226916,
+    "sum_receipt_hasil_produksi": 177280,
+    "sum_adjustment": -1312,
+    "sum_spb": -143247,
+    "sum_tac_in": 30478,
+    "sum_tac_out": -20662,
+    "sum_saldo_akhir": 269453,
+    "sum_total_pallet": 2279,
+    "capacity_pallet": 4341.08,
+    "available_pallet": 2062.08,
+    "days_to_full": 38.004458,
+    "net_inflow_pallet": 13.258898,
+    "used_rows": 93.48571428571428,
+    "occupancy_pct": 50.33,
+    "size_breakdown_rows": {
+      "40X40": 87,
+      "25X40": 28,
+      "20X40": 21,
+      "30X30": 13,
+      "30X60": 1
+    },
+    "avg_hp_pallet": 54.258898,
+    "avg_pickup_pallet": 41,
+    "capacity_dus": 535355.04,
+    "note_days": "dihitung dari avgHP penuh (54,258898...), bukan konstanta 54 pada sheet"
+  },
+  "parameters": {
+    "grid_total_rows": 164,
+    "dus_per_pallet": {
+      "30X30": 108,
+      "25X40": 132,
+      "40X40": 96,
+      "20X40": 120,
+      "30X60": 96
+    },
+    "pallets_per_row": {
+      "30X30": 35,
+      "25X40": 28,
+      "40X40": 15,
+      "20X40": 28,
+      "30X60": 35
+    },
+    "row_allocation_pct": {
+      "30X30": 5,
+      "25X40": 51,
+      "40X40": 15,
+      "20X40": 28,
+      "30X60": 1
+    }
+  },
+  "movement_signs": {
+    "add": [
+      "receipt_hasil_produksi",
+      "inter_org_in",
+      "hasil_produksi",
+      "koreksi_hasil_produksi",
+      "koreksi_pemakaian_produksi",
+      "transfer_hasil_produksi",
+      "bpb",
+      "bpr",
+      "adjustment",
+      "spb",
+      "tac_in",
+      "tac_out",
+      "ship_confirm",
+      "other"
+    ],
+    "subtract": [
+      "inter_org_out",
+      "issuing",
+      "pemakaian_produksi"
+    ],
+    "note": "Kolom Spb, Tac Out, Issuing, Pemakaian Produksi sudah negatif di file. Rumus netral: Saldo Akhir = Saldo Awal + sum(kolom gerakan bertanda)."
+  },
+  "corrections": {
+    "40X40_pallets_per_row": "15 (bukan 35) — dari kapasitas 4.341,08 pallet & 535.355,04 dus yang konsisten",
+    "days_to_full": "38,004458 (hitung penuh) vs 38,186666 di sheet (memakai konstanta C155=54)"
+  }
+}

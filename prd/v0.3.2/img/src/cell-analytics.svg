@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="DejaVu Sans, sans-serif">
+  <rect width="1600" height="900" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">Analitik per cell</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">Filter · seleksi cell · group-by · grafik uPlot · export — satu sumber agregat</text>
+
+  <!-- pipeline -->
+  <defs>
+    <marker id="ca" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#b4552d"/>
+    </marker>
+  </defs>
+  <g font-size="16" fill="#2b241c">
+    <rect x="70" y="170" width="210" height="90" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="92" y="205">Import BEFORE</text><text x="92" y="230" font-size="13" fill="#6b5d4b">banyak cell (kolom C)</text>
+    <rect x="310" y="170" width="210" height="90" rx="12" fill="#fff4ec" stroke="#d8cfc0"/>
+    <text x="332" y="205">Filter cell</text><text x="332" y="230" font-size="13" fill="#6b5d4b">multi-select + chips</text>
+    <rect x="550" y="170" width="210" height="90" rx="12" fill="#fbe8da" stroke="#d8cfc0"/>
+    <text x="572" y="205">Seleksi cell</text><text x="572" y="230" font-size="13" fill="#6b5d4b">persisten · hitung</text>
+    <rect x="790" y="170" width="210" height="90" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="812" y="205">Group-by</text><text x="812" y="230" font-size="13" fill="#6b5d4b">cell·ukuran·merek·unit</text>
+    <rect x="1030" y="170" width="210" height="90" rx="12" fill="#edf2e8" stroke="#b3c4a6"/>
+    <text x="1052" y="205">Grafik uPlot</text><text x="1052" y="230" font-size="13" fill="#4f5f52">user pilih jenis</text>
+    <rect x="1270" y="170" width="260" height="90" rx="12" fill="#b4552d"/>
+    <text x="1292" y="205" fill="#fffbf3">Export XLSX</text><text x="1292" y="230" font-size="13" fill="#fffbf3">combined / per-cell sheet</text>
+  </g>
+  <g stroke="#b4552d" stroke-width="3" marker-end="url(#ca)">
+    <path d="M280 215 L306 215"/><path d="M520 215 L546 215"/><path d="M760 215 L786 215"/>
+    <path d="M1000 215 L1026 215"/><path d="M1240 215 L1266 215"/>
+  </g>
+
+  <!-- chart mock: bars per cell -->
+  <rect x="70" y="310" width="720" height="330" rx="14" fill="#ffffff" stroke="#d8cfc0"/>
+  <text x="100" y="350" font-size="20" font-weight="bold" fill="#2b241c">Bar: Terisi (pallet) per cell</text>
+  <line x1="120" y1="590" x2="760" y2="590" stroke="#cbb99d" stroke-width="2"/>
+  <g fill="#b4552d">
+    <rect x="140" y="470" width="70" height="120" rx="4"/>
+    <rect x="240" y="420" width="70" height="170" rx="4"/>
+    <rect x="340" y="520" width="70" height="70" rx="4"/>
+    <rect x="440" y="380" width="70" height="210" rx="4"/>
+    <rect x="540" y="540" width="70" height="50" rx="4"/>
+    <rect x="640" y="500" width="70" height="90" rx="4"/>
+  </g>
+  <g font-size="13" fill="#6b5d4b" text-anchor="middle">
+    <text x="175" y="610">FG21</text><text x="275" y="610">FG22</text><text x="375" y="610">FG23</text>
+    <text x="475" y="610">FG24</text><text x="575" y="610">FG26</text><text x="675" y="610">FG27</text>
+  </g>
+  <text x="100" y="636" font-size="13" fill="#6b5d4b">animasi: batang tumbuh · tooltip · legend · ambang okupansi</text>
+
+  <!-- selection mock -->
+  <rect x="830" y="310" width="700" height="330" rx="14" fill="#fff4ec" stroke="#d8cfc0"/>
+  <text x="860" y="350" font-size="20" font-weight="bold" fill="#2b241c">Seleksi cell (hitung + export)</text>
+  <g font-size="15" fill="#2b241c">
+    <text x="860" y="390">☑ PKF-FG21   ☑ PKF-FG22   ☑ PKF-FG23   ☑ PKF-FG24</text>
+    <text x="860" y="420">☑ PKF-FG26   ☐ PKF-FG27   ☑ PKF-FG28   ☑ PKF-FG29</text>
+    <text x="860" y="450">☐ PKF-FG31   ☑ PKF-FG32   ☑ PKF-FG35   ☑ PKF-FG36</text>
+    <text x="860" y="480">☑ PKF-FG37</text>
+  </g>
+  <text x="860" y="520" font-size="14" fill="#4f5f52">Default kosong = semua cell diikutkan.</text>
+  <text x="860" y="546" font-size="14" fill="#b4552d">Cell terlewat: keluar dari KPI, rekap, okupansi, dan export.</text>
+  <text x="860" y="572" font-size="14" fill="#6b5d4b">Arsip terkunci → seleksi beku sampai unlock.</text>
+  <text x="860" y="598" font-size="14" fill="#6b5d4b">Filter tampilan ≠ seleksi; keduanya terpisah.</text>
+
+  <!-- group-by mock -->
+  <rect x="70" y="670" width="1460" height="170" rx="14" fill="#edf2e8" stroke="#b3c4a6"/>
+  <text x="100" y="710" font-size="20" font-weight="bold" fill="#2b241c">Group-by + subtotal (Cell × Ukuran)</text>
+  <g font-size="14" fill="#2b241c">
+    <text x="100" y="745">FG21 ▸ pallet 2.279 · dus 269.453 · okupansi 50,3%</text>
+    <text x="100" y="772">FG22 ▸ pallet ... · dus ... · okupansi ...</text>
+    <text x="100" y="799">Σ semua cell terpilih = grand total (baris subgroup konsisten)</text>
+  </g>
+  <text x="900" y="745" font-size="14" fill="#4f5f52">Grafik &amp; tabel berbagi agregat server —</text>
+  <text x="900" y="772" font-size="14" fill="#4f5f52">tidak ada hitung ganda, angka selalu sinkron.</text>
+</svg>

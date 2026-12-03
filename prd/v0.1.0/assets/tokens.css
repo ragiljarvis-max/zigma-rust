@@ -1,0 +1,161 @@
+/* ============================================================================
+ * ZIGMA — tokens.css
+ * Token bersama + default :root. Tidak ada warna mentah di komponen;
+ * komponen hanya memakai nama token di bawah.
+ * Default = tema Cream (dipakai bila data-theme belum diset / boot gagal).
+ * ==========================================================================*/
+
+:root {
+  /* ── bentuk ── */
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --border-w: 1px;
+
+  /* ── tipografi ── */
+  --font-head: Georgia, "Nimbus Roman", "Liberation Serif", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif;
+  --font-mono: "Source Code Pro", "DejaVu Sans Mono", ui-monospace, monospace;
+  --tracking-head: -0.01em;
+  --weight-head: 600;
+
+  --fs-1: 0.75rem;
+  --fs-2: 0.875rem;
+  --fs-3: 1rem;
+  --fs-4: 1.125rem;
+  --fs-5: 1.375rem;
+  --fs-6: 1.75rem;
+  --fs-7: 2.25rem;
+  --lh-body: 1.6;
+  --lh-head: 1.2;
+
+  /* ── gerak ── */
+  --dur: 600ms;
+  --dur-fast: 180ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: linear(0, 0.5, 1.1, 0.95, 1);
+  --lift: 4px;
+  --reveal-y: 14px;
+  --sheen: 0.5;
+  --aurora-speed: 40s;
+
+  /* ── tata letak ── */
+  --sidebar-w: 288px;
+  --content-max: 920px;
+  --gutter: 24px;
+  --stack: 16px;
+
+  --z-sidebar: 40;
+  --z-topbar: 50;
+  --z-overlay: 60;
+  --z-toast: 70;
+
+  /* ── warna default (Cream) ── */
+  --bg: #f7f1e6;
+  --bg-2: #efe6d5;
+  --surface: #fffbf3;
+  --surface-2: #fbf4e8;
+  --surface-3: #f3e9d8;
+  --ink: #2b241c;
+  --ink-muted: #6b5d4b;
+  --ink-faint: #9a8b76;
+  --selection: #b4552d33;
+  --line: #e3d6c1;
+  --line-strong: #cbb99d;
+  --focus: #b4552d;
+  --accent: #b4552d;
+  --accent-2: #7a6a4f;
+  --on-accent: #fffbf3;
+  --grad-hero: radial-gradient(60% 80% at 15% 10%, #e9b48e55 0%, transparent 60%),
+    radial-gradient(50% 70% at 85% 0%, #b4552d33 0%, transparent 55%),
+    linear-gradient(180deg, #fffbf3 0%, #f7f1e6 100%);
+  --grad-accent: linear-gradient(135deg, #b4552d 0%, #d98a5f 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 30%, #ffffff88 50%, transparent 70%);
+  --shadow: 0 1px 2px #2b241c14, 0 8px 24px #2b241c0f;
+  --shadow-lift: 0 10px 30px #2b241c1f, 0 2px 6px #2b241c14;
+  --glow: 0 0 0 4px #b4552d22;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  --pattern: none;
+  --pattern-opacity: 0;
+  --scrollbar: #cbb99d;
+}
+
+/* Hormati preferensi mode saat data-theme belum dipilih. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0b0b0c;
+    --bg-2: #141416;
+    --surface: #141416;
+    --surface-2: #1b1b1e;
+    --surface-3: #232327;
+    --ink: #f4f4f5;
+    --ink-muted: #a1a1aa;
+    --ink-faint: #6b6b74;
+    --selection: #a3e63533;
+    --line: #2a2a2f;
+    --line-strong: #3f3f46;
+    --focus: #a3e635;
+    --accent: #a3e635;
+    --accent-2: #22d3ee;
+    --on-accent: #0b0b0c;
+    --grad-hero: radial-gradient(60% 80% at 12% 8%, #a3e63522 0%, transparent 60%),
+      radial-gradient(50% 70% at 88% 4%, #22d3ee22 0%, transparent 55%),
+      linear-gradient(180deg, #141416 0%, #0b0b0c 100%);
+    --grad-accent: linear-gradient(135deg, #a3e635 0%, #22d3ee 100%);
+    --grad-sheen: linear-gradient(115deg, transparent 30%, #ffffff22 50%, transparent 70%);
+    --shadow: 0 1px 2px #00000066, 0 10px 30px #00000080;
+    --shadow-lift: 0 14px 40px #00000099, 0 2px 8px #00000080;
+    --glow: 0 0 0 4px #a3e63533;
+    --font-head: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --scrollbar: #3f3f46;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+html {
+  scrollbar-color: var(--scrollbar) transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-3);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-head);
+  font-weight: var(--weight-head);
+  letter-spacing: var(--tracking-head);
+  line-height: var(--lh-head);
+  color: var(--ink);
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+}

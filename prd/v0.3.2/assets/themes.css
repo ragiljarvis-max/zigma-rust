@@ -1,0 +1,364 @@
+/* ============================================================================
+ * ZIGMA — themes.css
+ * 14 preset penuh. Tiap tema wajib mendefinisikan SELURUH token kontrak.
+ * Bukan sekadar aksen: palet, gradient, tekstur, bentuk, tipografi, gerak.
+ * Validator prdgen menolak tema yang tidak lengkap atau hanya ganti --accent.
+ * ==========================================================================*/
+
+/* 1 — Cream (light) — serif, grain, radius lembut, gerak lambat */
+[data-theme="cream"] {
+  --bg: #f7f1e6; --bg-2: #efe6d5;
+  --surface: #fffbf3; --surface-2: #fbf4e8; --surface-3: #f3e9d8;
+  --ink: #2b241c; --ink-muted: #6b5d4b; --ink-faint: #9a8b76; --selection: #b4552d33;
+  --line: #e3d6c1; --line-strong: #cbb99d; --focus: #b4552d;
+  --accent: #b4552d; --accent-2: #7a6a4f; --on-accent: #fffbf3;
+  --grad-hero: radial-gradient(60% 80% at 15% 10%, #e9b48e55 0%, transparent 60%),
+    radial-gradient(50% 70% at 85% 0%, #b4552d33 0%, transparent 55%),
+    linear-gradient(180deg, #fffbf3 0%, #f7f1e6 100%);
+  --grad-accent: linear-gradient(135deg, #b4552d 0%, #d98a5f 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 30%, #ffffff88 50%, transparent 70%);
+  --shadow: 0 1px 2px #2b241c14, 0 8px 24px #2b241c0f;
+  --shadow-lift: 0 10px 30px #2b241c1f, 0 2px 6px #2b241c14;
+  --glow: 0 0 0 4px #b4552d22;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  --pattern: none; --pattern-opacity: 0;
+  --radius: 14px; --radius-sm: 8px; --border-w: 1px; --scrollbar: #cbb99d;
+  --font-head: Georgia, "Nimbus Roman", "Liberation Serif", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Source Code Pro", "DejaVu Sans Mono", monospace;
+  --tracking-head: -0.01em; --weight-head: 600;
+  --dur: 600ms; --dur-fast: 180ms; --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lift: 4px; --reveal-y: 14px; --sheen: 0.5; --aurora-speed: 40s;
+}
+
+/* 2 — Grey (light) — grotesk, tajam, tanpa grain, gerak cepat */
+[data-theme="grey"] {
+  --bg: #f4f4f5; --bg-2: #e9e9ec;
+  --surface: #ffffff; --surface-2: #fafafa; --surface-3: #f0f0f2;
+  --ink: #18181b; --ink-muted: #52525b; --ink-faint: #a1a1aa; --selection: #2563eb26;
+  --line: #e4e4e7; --line-strong: #d4d4d8; --focus: #2563eb;
+  --accent: #2563eb; --accent-2: #52525b; --on-accent: #ffffff;
+  --grad-hero: radial-gradient(70% 90% at 20% 0%, #2563eb1a 0%, transparent 60%),
+    linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
+  --grad-accent: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 40%, #ffffffcc 50%, transparent 60%);
+  --shadow: 0 1px 2px #18181b0f, 0 2px 8px #18181b0a;
+  --shadow-lift: 0 6px 18px #18181b1a, 0 1px 3px #18181b14;
+  --glow: 0 0 0 3px #2563eb26;
+  --grain: none; --pattern: none; --pattern-opacity: 0;
+  --radius: 6px; --radius-sm: 4px; --border-w: 1px; --scrollbar: #c4c4c8;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "DejaVu Sans Mono", ui-monospace, monospace;
+  --tracking-head: -0.02em; --weight-head: 650;
+  --dur: 180ms; --dur-fast: 120ms; --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --lift: 2px; --reveal-y: 6px; --sheen: 0.3; --aurora-speed: 60s;
+}
+
+/* 3 — Terracotta (light) — tanah liat, sunset, bayangan hangat */
+[data-theme="terracotta"] {
+  --bg: #f6e7dc; --bg-2: #eed7c5;
+  --surface: #fff4ec; --surface-2: #fbe8da; --surface-3: #f3d9c4;
+  --ink: #3a241b; --ink-muted: #7a5a45; --ink-faint: #a9846b; --selection: #c0562133;
+  --line: #e4c7b1; --line-strong: #cfa588; --focus: #c05621;
+  --accent: #c05621; --accent-2: #8b3a1e; --on-accent: #fff4ec;
+  --grad-hero: radial-gradient(65% 80% at 10% 15%, #f5b27a66 0%, transparent 60%),
+    radial-gradient(60% 70% at 90% 5%, #c0562140 0%, transparent 55%),
+    linear-gradient(180deg, #fff4ec 0%, #f6e7dc 100%);
+  --grad-accent: linear-gradient(135deg, #c05621 0%, #e08a4e 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 30%, #fff4eca8 50%, transparent 70%);
+  --shadow: 0 2px 4px #7a3a0f14, 0 12px 28px #7a3a0f1a;
+  --shadow-lift: 0 14px 34px #7a3a0f26, 0 3px 8px #7a3a0f1a;
+  --glow: 0 0 0 4px #c0562126;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  --pattern: none; --pattern-opacity: 0;
+  --radius: 10px; --radius-sm: 6px; --border-w: 1px; --scrollbar: #cfa588;
+  --font-head: "URW Gothic", "Nimbus Sans", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Nimbus Mono PS", monospace;
+  --tracking-head: 0; --weight-head: 600;
+  --dur: 400ms; --dur-fast: 150ms; --ease: cubic-bezier(0.33, 1, 0.68, 1);
+  --lift: 6px; --reveal-y: 16px; --sheen: 0.45; --aurora-speed: 36s;
+}
+
+/* 4 — Sage (light) — kiln green, pola grid, organik */
+[data-theme="sage"] {
+  --bg: #edf2e8; --bg-2: #e0e8d8;
+  --surface: #f8fbf4; --surface-2: #eef4e8; --surface-3: #e2ebd8;
+  --ink: #1f2a22; --ink-muted: #4f5f52; --ink-faint: #8a9a8b; --selection: #4f7a5233;
+  --line: #d3ddc9; --line-strong: #b3c4a6; --focus: #4f7a52;
+  --accent: #4f7a52; --accent-2: #8a9a5b; --on-accent: #f8fbf4;
+  --grad-hero: radial-gradient(60% 80% at 18% 8%, #8a9a5b55 0%, transparent 60%),
+    linear-gradient(180deg, #f8fbf4 0%, #edf2e8 100%);
+  --grad-accent: linear-gradient(135deg, #4f7a52 0%, #8a9a5b 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 35%, #ffffffa0 50%, transparent 65%);
+  --shadow: 0 1px 2px #1f2a221a, 0 10px 24px #1f2a2214;
+  --shadow-lift: 0 12px 32px #1f2a2226, 0 2px 6px #1f2a221a;
+  --glow: 0 0 0 4px #4f7a5226;
+  --grain: none;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 0h28v28H0z' fill='none'/%3E%3Cpath d='M0 .5h28M.5 0v28' stroke='%234f7a52' stroke-opacity='0.14'/%3E%3C/svg%3E");
+  --pattern-opacity: 1;
+  --radius: 12px; --radius-sm: 8px; --border-w: 1px; --scrollbar: #b3c4a6;
+  --font-head: "P052", "URW Bookman", Georgia, serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "DejaVu Sans Mono", monospace;
+  --tracking-head: 0.01em; --weight-head: 600;
+  --dur: 520ms; --dur-fast: 200ms; --ease: cubic-bezier(0.37, 0, 0.63, 1);
+  --lift: 5px; --reveal-y: 18px; --sheen: 0.4; --aurora-speed: 48s;
+}
+
+/* 5 — Rose (light) — porcelain blush, rounded, lift lembut */
+[data-theme="rose"] {
+  --bg: #faeef0; --bg-2: #f3dde1;
+  --surface: #fff7f8; --surface-2: #fbe9ed; --surface-3: #f4d9df;
+  --ink: #35232a; --ink-muted: #7a505c; --ink-faint: #b08894; --selection: #c2557a33;
+  --line: #eccfd6; --line-strong: #d9aeb8; --focus: #c2557a;
+  --accent: #c2557a; --accent-2: #9b6b7e; --on-accent: #fff7f8;
+  --grad-hero: radial-gradient(65% 85% at 20% 10%, #f0a7bd66 0%, transparent 60%),
+    radial-gradient(55% 70% at 88% 0%, #c2557a33 0%, transparent 55%),
+    linear-gradient(180deg, #fff7f8 0%, #faeef0 100%);
+  --grad-accent: linear-gradient(135deg, #c2557a 0%, #e8a0b8 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 30%, #fff7f8b3 50%, transparent 70%);
+  --shadow: 0 2px 6px #7a3a4d14, 0 14px 34px #7a3a4d1a;
+  --shadow-lift: 0 18px 44px #7a3a4d26, 0 4px 10px #7a3a4d1a;
+  --glow: 0 0 0 5px #c2557a26;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  --pattern: none; --pattern-opacity: 0;
+  --radius: 16px; --radius-sm: 10px; --border-w: 1px; --scrollbar: #d9aeb8;
+  --font-head: "URW Gothic", "Cantarell", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "DejaVu Sans Mono", monospace;
+  --tracking-head: 0; --weight-head: 550;
+  --dur: 480ms; --dur-fast: 200ms; --ease: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --lift: 8px; --reveal-y: 16px; --sheen: 0.6; --aurora-speed: 44s;
+}
+
+/* 6 — Arctic (light) — ice, frosted, dingin */
+[data-theme="arctic"] {
+  --bg: #edf4f7; --bg-2: #dceaf0;
+  --surface: #f8fcfd; --surface-2: #eaf4f7; --surface-3: #dbeaf0;
+  --ink: #17262d; --ink-muted: #4a6572; --ink-faint: #8aa4b0; --selection: #0e749033;
+  --line: #cfe0e8; --line-strong: #adc7d3; --focus: #0e7490;
+  --accent: #0e7490; --accent-2: #38bdf8; --on-accent: #f8fcfd;
+  --grad-hero: radial-gradient(65% 85% at 15% 5%, #38bdf855 0%, transparent 60%),
+    linear-gradient(180deg, #f8fcfd 0%, #edf4f7 100%);
+  --grad-accent: linear-gradient(135deg, #0e7490 0%, #38bdf8 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 35%, #ffffffcc 50%, transparent 65%);
+  --shadow: 0 1px 2px #17262d14, 0 10px 26px #17262d14;
+  --shadow-lift: 0 12px 34px #17262d26, 0 2px 6px #17262d14;
+  --glow: 0 0 0 4px #0e749026;
+  --grain: none; --pattern: none; --pattern-opacity: 0;
+  --radius: 8px; --radius-sm: 5px; --border-w: 1px; --scrollbar: #adc7d3;
+  --font-head: "Nimbus Sans", "Liberation Sans", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+  --tracking-head: -0.015em; --weight-head: 600;
+  --dur: 300ms; --dur-fast: 140ms; --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lift: 4px; --reveal-y: 10px; --sheen: 0.7; --aurora-speed: 32s;
+}
+
+/* 7 — Lilac (light) — porcelain violet, display serif, shimmer */
+[data-theme="lilac"] {
+  --bg: #f1edf7; --bg-2: #e4dcf0;
+  --surface: #faf8fd; --surface-2: #f0eafa; --surface-3: #e4dbf3;
+  --ink: #241d33; --ink-muted: #5b4d75; --ink-faint: #9486ad; --selection: #7c5cbf33;
+  --line: #ddd2ec; --line-strong: #bfaede; --focus: #7c5cbf;
+  --accent: #7c5cbf; --accent-2: #a78bfa; --on-accent: #faf8fd;
+  --grad-hero: radial-gradient(60% 80% at 18% 8%, #a78bfa5c 0%, transparent 60%),
+    radial-gradient(50% 70% at 88% 0%, #7c5cbf33 0%, transparent 55%),
+    linear-gradient(180deg, #faf8fd 0%, #f1edf7 100%);
+  --grad-accent: linear-gradient(135deg, #7c5cbf 0%, #a78bfa 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 28%, #ffffffcc 48%, transparent 68%);
+  --shadow: 0 2px 6px #2a1d4514, 0 14px 32px #2a1d451a;
+  --shadow-lift: 0 16px 42px #2a1d4526, 0 3px 8px #2a1d451a;
+  --glow: 0 0 0 4px #7c5cbf26;
+  --grain: none; --pattern: none; --pattern-opacity: 0;
+  --radius: 14px; --radius-sm: 9px; --border-w: 1px; --scrollbar: #bfaede;
+  --font-head: "URW Bookman", "P052", Georgia, serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "DejaVu Sans Mono", monospace;
+  --tracking-head: 0.005em; --weight-head: 600;
+  --dur: 450ms; --dur-fast: 180ms; --ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --lift: 6px; --reveal-y: 14px; --sheen: 0.8; --aurora-speed: 38s;
+}
+
+/* 8 — Editorial (light) — koran, radius 0, garis tegas, halftone */
+[data-theme="editorial"] {
+  --bg: #fbfaf7; --bg-2: #f1efe9;
+  --surface: #ffffff; --surface-2: #f7f6f2; --surface-3: #efede7;
+  --ink: #111111; --ink-muted: #444444; --ink-faint: #8a8a8a; --selection: #c0392b26;
+  --line: #111111; --line-strong: #111111; --focus: #c0392b;
+  --accent: #c0392b; --accent-2: #111111; --on-accent: #ffffff;
+  --grad-hero: linear-gradient(180deg, #ffffff 0%, #fbfaf7 100%);
+  --grad-accent: linear-gradient(90deg, #111111 0%, #c0392b 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 45%, #00000010 50%, transparent 55%);
+  --shadow: 4px 4px 0 #111111;
+  --shadow-lift: 6px 6px 0 #111111;
+  --glow: 0 0 0 2px #c0392b;
+  --grain: none;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1' cy='1' r='0.6' fill='%23111111' fill-opacity='0.12'/%3E%3C/svg%3E");
+  --pattern-opacity: 1;
+  --radius: 0px; --radius-sm: 0px; --border-w: 2px; --scrollbar: #111111;
+  --font-head: "Nimbus Roman", "Liberation Serif", Georgia, serif;
+  --font-body: "Nimbus Roman", "Liberation Serif", Georgia, serif;
+  --font-mono: "Nimbus Mono PS", monospace;
+  --tracking-head: -0.02em; --weight-head: 700;
+  --dur: 120ms; --dur-fast: 80ms; --ease: steps(2, end);
+  --lift: 0px; --reveal-y: 0px; --sheen: 0.1; --aurora-speed: 0s;
+}
+
+/* 9 — Onyx (dark) — charcoal, lime neon, grain */
+[data-theme="onyx"] {
+  --bg: #0b0b0c; --bg-2: #141416;
+  --surface: #141416; --surface-2: #1b1b1e; --surface-3: #232327;
+  --ink: #f4f4f5; --ink-muted: #a1a1aa; --ink-faint: #6b6b74; --selection: #a3e63533;
+  --line: #2a2a2f; --line-strong: #3f3f46; --focus: #a3e635;
+  --accent: #a3e635; --accent-2: #22d3ee; --on-accent: #0b0b0c;
+  --grad-hero: radial-gradient(60% 80% at 12% 8%, #a3e63522 0%, transparent 60%),
+    radial-gradient(50% 70% at 88% 4%, #22d3ee22 0%, transparent 55%),
+    linear-gradient(180deg, #141416 0%, #0b0b0c 100%);
+  --grad-accent: linear-gradient(135deg, #a3e635 0%, #22d3ee 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 30%, #ffffff22 50%, transparent 70%);
+  --shadow: 0 1px 2px #00000080, 0 12px 30px #00000099;
+  --shadow-lift: 0 16px 44px #000000cc, 0 2px 8px #00000099;
+  --glow: 0 0 0 4px #a3e63540, 0 0 24px #a3e63533;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  --pattern: none; --pattern-opacity: 0;
+  --radius: 10px; --radius-sm: 6px; --border-w: 1px; --scrollbar: #3f3f46;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+  --tracking-head: -0.02em; --weight-head: 650;
+  --dur: 350ms; --dur-fast: 150ms; --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lift: 4px; --reveal-y: 12px; --sheen: 0.7; --aurora-speed: 28s;
+}
+
+/* 10 — Cobalt (dark) — deep glaze, aurora, kaca */
+[data-theme="cobalt"] {
+  --bg: #071019; --bg-2: #0d1b26;
+  --surface: #0d1b26; --surface-2: #122433; --surface-3: #173040;
+  --ink: #e6f1f8; --ink-muted: #93b2c4; --ink-faint: #5f7d8f; --selection: #38bdf833;
+  --line: #1c3444; --line-strong: #2b4d61; --focus: #38bdf8;
+  --accent: #38bdf8; --accent-2: #6366f1; --on-accent: #071019;
+  --grad-hero: radial-gradient(60% 80% at 15% 5%, #38bdf82e 0%, transparent 60%),
+    radial-gradient(55% 75% at 85% 10%, #6366f140 0%, transparent 55%),
+    linear-gradient(180deg, #0d1b26 0%, #071019 100%);
+  --grad-accent: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 30%, #ffffff26 50%, transparent 70%);
+  --shadow: 0 1px 2px #00000080, 0 14px 34px #000000a6;
+  --shadow-lift: 0 18px 48px #000000cc, 0 2px 8px #00000099;
+  --glow: 0 0 0 4px #38bdf833, 0 0 28px #6366f140;
+  --grain: none;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 40L40 0M-10 10L10 -10M30 50L50 30' stroke='%2338bdf8' stroke-opacity='0.08'/%3E%3C/svg%3E");
+  --pattern-opacity: 1;
+  --radius: 12px; --radius-sm: 8px; --border-w: 1px; --scrollbar: #2b4d61;
+  --font-head: "Nimbus Sans", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+  --tracking-head: -0.01em; --weight-head: 600;
+  --dur: 700ms; --dur-fast: 220ms; --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lift: 6px; --reveal-y: 20px; --sheen: 0.85; --aurora-speed: 52s;
+}
+
+/* 11 — Amber (dark) — ember, slab, glow hangat */
+[data-theme="amber"] {
+  --bg: #14100a; --bg-2: #1f1810;
+  --surface: #1f1810; --surface-2: #2a2115; --surface-3: #362b1b;
+  --ink: #f7edd9; --ink-muted: #c2a877; --ink-faint: #8a744a; --selection: #f59e0b33;
+  --line: #3a2e1c; --line-strong: #57452a; --focus: #f59e0b;
+  --accent: #f59e0b; --accent-2: #fb7185; --on-accent: #14100a;
+  --grad-hero: radial-gradient(60% 80% at 15% 8%, #f59e0b2e 0%, transparent 60%),
+    radial-gradient(50% 70% at 85% 0%, #fb718526 0%, transparent 55%),
+    linear-gradient(180deg, #1f1810 0%, #14100a 100%);
+  --grad-accent: linear-gradient(135deg, #f59e0b 0%, #fb7185 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 30%, #f7edd924 50%, transparent 70%);
+  --shadow: 0 1px 2px #00000080, 0 14px 34px #000000a6;
+  --shadow-lift: 0 18px 48px #000000cc, 0 2px 8px #00000099;
+  --glow: 0 0 0 4px #f59e0b33, 0 0 26px #f59e0b40;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  --pattern: none; --pattern-opacity: 0;
+  --radius: 14px; --radius-sm: 9px; --border-w: 1px; --scrollbar: #57452a;
+  --font-head: "URW Bookman", "P052", Georgia, serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "DejaVu Sans Mono", monospace;
+  --tracking-head: 0.005em; --weight-head: 700;
+  --dur: 500ms; --dur-fast: 180ms; --ease: cubic-bezier(0.33, 1, 0.68, 1);
+  --lift: 5px; --reveal-y: 16px; --sheen: 0.75; --aurora-speed: 34s;
+}
+
+/* 12 — Forest (dark) — deep green, pola organik */
+[data-theme="forest"] {
+  --bg: #0a120d; --bg-2: #101c14;
+  --surface: #101c14; --surface-2: #16261b; --surface-3: #1e3324;
+  --ink: #e3efe6; --ink-muted: #9db8a4; --ink-faint: #62806b; --selection: #4ade8033;
+  --line: #1c3023; --line-strong: #2d4a37; --focus: #4ade80;
+  --accent: #4ade80; --accent-2: #22c55e; --on-accent: #0a120d;
+  --grad-hero: radial-gradient(60% 80% at 15% 8%, #4ade8026 0%, transparent 60%),
+    radial-gradient(50% 70% at 85% 4%, #22c55e26 0%, transparent 55%),
+    linear-gradient(180deg, #101c14 0%, #0a120d 100%);
+  --grad-accent: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 30%, #ffffff20 50%, transparent 70%);
+  --shadow: 0 1px 2px #00000080, 0 14px 34px #000000a6;
+  --shadow-lift: 0 18px 46px #000000cc, 0 2px 8px #00000099;
+  --glow: 0 0 0 4px #4ade8033, 0 0 24px #22c55e40;
+  --grain: none;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 2c4 6 4 10 0 14-4-4-4-8 0-14zM4 20c6 4 10 4 14 0-2-4-8-6-14 0z' fill='%234ade80' fill-opacity='0.1'/%3E%3C/svg%3E");
+  --pattern-opacity: 1;
+  --radius: 12px; --radius-sm: 8px; --border-w: 1px; --scrollbar: #2d4a37;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "DejaVu Sans Mono", monospace;
+  --tracking-head: -0.005em; --weight-head: 600;
+  --dur: 480ms; --dur-fast: 180ms; --ease: cubic-bezier(0.37, 0, 0.63, 1);
+  --lift: 5px; --reveal-y: 16px; --sheen: 0.5; --aurora-speed: 46s;
+}
+
+/* 13 — Plum (dark) — aubergine, serif mewah, velvet */
+[data-theme="plum"] {
+  --bg: #140b18; --bg-2: #1e1224;
+  --surface: #1e1224; --surface-2: #2a1832; --surface-3: #382041;
+  --ink: #f4e9f7; --ink-muted: #c2a3cc; --ink-faint: #8a6d97; --selection: #e879f933;
+  --line: #33203c; --line-strong: #4d3159; --focus: #e879f9;
+  --accent: #e879f9; --accent-2: #c084fc; --on-accent: #140b18;
+  --grad-hero: radial-gradient(60% 80% at 18% 6%, #e879f92e 0%, transparent 60%),
+    radial-gradient(55% 70% at 84% 0%, #c084fc33 0%, transparent 55%),
+    linear-gradient(180deg, #1e1224 0%, #140b18 100%);
+  --grad-accent: linear-gradient(135deg, #e879f9 0%, #c084fc 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 28%, #ffffff26 50%, transparent 72%);
+  --shadow: 0 1px 2px #00000080, 0 16px 40px #000000b3;
+  --shadow-lift: 0 20px 54px #000000cc, 0 2px 10px #00000099;
+  --glow: 0 0 0 5px #e879f933, 0 0 30px #c084fc40;
+  --grain: none; --pattern: none; --pattern-opacity: 0;
+  --radius: 16px; --radius-sm: 10px; --border-w: 1px; --scrollbar: #4d3159;
+  --font-head: "URW Bookman", "P052", Georgia, serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+  --tracking-head: 0.01em; --weight-head: 600;
+  --dur: 650ms; --dur-fast: 220ms; --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lift: 8px; --reveal-y: 20px; --sheen: 0.9; --aurora-speed: 56s;
+}
+
+/* 14 — Carbon (dark) — graphite, condensed, garis teknis, instan */
+[data-theme="carbon"] {
+  --bg: #101113; --bg-2: #17181b;
+  --surface: #17181b; --surface-2: #1e2024; --surface-3: #26292e;
+  --ink: #e7e7e9; --ink-muted: #9b9ba3; --ink-faint: #63636b; --selection: #f9731633;
+  --line: #26292e; --line-strong: #3a3e46; --focus: #f97316;
+  --accent: #f97316; --accent-2: #eab308; --on-accent: #101113;
+  --grad-hero: linear-gradient(180deg, #17181b 0%, #101113 100%);
+  --grad-accent: linear-gradient(90deg, #f97316 0%, #eab308 100%);
+  --grad-sheen: linear-gradient(115deg, transparent 40%, #ffffff1f 50%, transparent 60%);
+  --shadow: 0 1px 0 #00000099, 0 10px 22px #00000099;
+  --shadow-lift: 0 14px 34px #000000cc, 0 2px 6px #00000099;
+  --glow: 0 0 0 3px #f9731633;
+  --grain: none;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 .5h24M.5 0v24' stroke='%23f97316' stroke-opacity='0.07'/%3E%3C/svg%3E");
+  --pattern-opacity: 1;
+  --radius: 4px; --radius-sm: 3px; --border-w: 1px; --scrollbar: #3a3e46;
+  --font-head: "Nimbus Sans Narrow", "Liberation Sans Narrow", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "DejaVu Sans Mono", monospace;
+  --tracking-head: 0.02em; --weight-head: 700;
+  --dur: 150ms; --dur-fast: 90ms; --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --lift: 2px; --reveal-y: 4px; --sheen: 0.35; --aurora-speed: 0s;
+}

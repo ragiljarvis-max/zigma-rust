@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="DejaVu Sans, sans-serif">
+  <rect width="1600" height="900" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">Entity Relationship — SQLite</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">Waktu UTC · user_version · backup sebelum migrasi</text>
+
+  <g font-family="DejaVu Sans, sans-serif">
+    <!-- imports -->
+    <rect x="70" y="170" width="320" height="210" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <rect x="70" y="170" width="320" height="44" rx="12" fill="#f3e9d8"/>
+    <text x="90" y="200" font-size="20" font-weight="bold" fill="#2b241c">imports</text>
+    <text x="90" y="244" font-size="15" fill="#2b241c">id (PK) · file · sha256</text>
+    <text x="90" y="268" font-size="15" fill="#2b241c">sheet · period_start/end</text>
+    <text x="90" y="292" font-size="15" fill="#2b241c">row_count · imported_at</text>
+    <text x="90" y="316" font-size="15" fill="#6b5d4b">created_at</text>
+
+    <!-- stock_rows -->
+    <rect x="470" y="170" width="360" height="280" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <rect x="470" y="170" width="360" height="44" rx="12" fill="#fbe8da"/>
+    <text x="490" y="200" font-size="20" font-weight="bold" fill="#2b241c">stock_rows</text>
+    <text x="490" y="244" font-size="15" fill="#2b241c">id (PK) · import_id (FK)</text>
+    <text x="490" y="268" font-size="15" fill="#2b241c">cell · source_row · at_id</text>
+    <text x="490" y="292" font-size="15" fill="#2b241c">item_code · item_name · brand</text>
+    <text x="490" y="316" font-size="15" fill="#2b241c">size_raw · size_key · lot</text>
+    <text x="490" y="340" font-size="15" fill="#2b241c">saldo_awal · saldo_akhir_file</text>
+    <text x="490" y="364" font-size="15" fill="#2b241c">movement_* (17 kolom)</text>
+    <text x="490" y="388" font-size="15" fill="#2b241c">saldo_akhir_calc · total_pallet</text>
+    <text x="490" y="412" font-size="15" fill="#b4552d">mismatch</text>
+
+    <!-- cells -->
+    <rect x="910" y="170" width="280" height="150" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <rect x="910" y="170" width="280" height="44" rx="12" fill="#edf2e8"/>
+    <text x="930" y="200" font-size="20" font-weight="bold" fill="#2b241c">cells</text>
+    <text x="930" y="244" font-size="15" fill="#2b241c">id (PK)</text>
+    <text x="930" y="268" font-size="15" fill="#2b241c">name (FG21…) · sub_io_id</text>
+
+    <!-- size_params -->
+    <rect x="910" y="360" width="280" height="170" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <rect x="910" y="360" width="280" height="44" rx="12" fill="#edf2e8"/>
+    <text x="930" y="390" font-size="20" font-weight="bold" fill="#2b241c">size_params</text>
+    <text x="930" y="434" font-size="15" fill="#2b241c">size_key (PK)</text>
+    <text x="930" y="458" font-size="15" fill="#2b241c">dus_per_pallet</text>
+    <text x="930" y="482" font-size="15" fill="#2b241c">pallets_per_row</text>
+    <text x="930" y="506" font-size="15" fill="#2b241c">row_allocation_pct</text>
+
+    <!-- parameters -->
+    <rect x="70" y="430" width="320" height="150" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <rect x="70" y="430" width="320" height="44" rx="12" fill="#f3e9d8"/>
+    <text x="90" y="460" font-size="20" font-weight="bold" fill="#2b241c">parameters</text>
+    <text x="90" y="504" font-size="15" fill="#2b241c">key (PK) · value · unit</text>
+    <text x="90" y="528" font-size="15" fill="#2b241c">updated_at</text>
+
+    <!-- audit_log -->
+    <rect x="470" y="510" width="360" height="190" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <rect x="470" y="510" width="360" height="44" rx="12" fill="#fbe8da"/>
+    <text x="490" y="540" font-size="20" font-weight="bold" fill="#2b241c">audit_log</text>
+    <text x="490" y="584" font-size="15" fill="#2b241c">id (PK) · entity · entity_id</text>
+    <text x="490" y="608" font-size="15" fill="#2b241c">field · old_value · new_value</text>
+    <text x="490" y="632" font-size="15" fill="#2b241c">actor · created_at (UTC)</text>
+
+    <!-- exports -->
+    <rect x="910" y="590" width="280" height="150" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <rect x="910" y="590" width="280" height="44" rx="12" fill="#f3e9d8"/>
+    <text x="930" y="620" font-size="20" font-weight="bold" fill="#2b241c">exports</text>
+    <text x="930" y="664" font-size="15" fill="#2b241c">id (PK) · import_id (FK)</text>
+    <text x="930" y="688" font-size="15" fill="#2b241c">cell · format · created_at</text>
+  </g>
+
+  <g stroke="#b4552d" stroke-width="2.5" fill="none">
+    <path d="M390 275 L470 300"/>
+    <path d="M830 300 L910 245"/>
+    <path d="M830 360 L910 430"/>
+    <path d="M830 600 L910 640"/>
+  </g>
+  <g font-size="14" fill="#b4552d">
+    <text x="400" y="292">1..n</text>
+    <text x="842" y="270">n..1</text>
+  </g>
+  <text x="1240" y="200" font-size="16" fill="#6b5d4b">Indeks: import_id, cell,</text>
+  <text x="1240" y="226" font-size="16" fill="#6b5d4b">size_key, item_name,</text>
+  <text x="1240" y="252" font-size="16" fill="#6b5d4b">audit.created_at</text>
+  <text x="1240" y="330" font-size="16" fill="#6b5d4b">Data default di samping</text>
+  <text x="1240" y="356" font-size="16" fill="#6b5d4b">binary; fallback folder OS.</text>
+</svg>

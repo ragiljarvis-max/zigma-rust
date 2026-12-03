@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" font-family="DejaVu Sans, sans-serif">
+  <defs>
+    <marker id="a2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#b4552d"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="500" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">Alur data: BEFORE → AFTER</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">Dari ekspor ERP mentah sampai ekspor formula hidup</text>
+
+  <g font-size="17" fill="#2b241c">
+    <rect x="70" y="180" width="160" height="110" rx="12" fill="#fff4ec" stroke="#d8cfc0"/>
+    <text x="92" y="225">BEFORE</text><text x="92" y="252" font-size="14" fill="#6b5d4b">sheet ERP</text>
+    <rect x="260" y="180" width="160" height="110" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="282" y="225">detect</text><text x="282" y="252" font-size="14" fill="#6b5d4b">magic bytes</text>
+    <rect x="450" y="180" width="160" height="110" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="472" y="225">parse</text><text x="472" y="252" font-size="14" fill="#6b5d4b">xls/xlsx</text>
+    <rect x="640" y="180" width="160" height="110" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="662" y="225">clean</text><text x="662" y="252" font-size="14" fill="#6b5d4b">drop Total</text>
+    <rect x="830" y="180" width="160" height="110" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="852" y="225">validate</text><text x="852" y="252" font-size="14" fill="#6b5d4b">kolom · saldo</text>
+    <rect x="1020" y="180" width="160" height="110" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="1042" y="225">store</text><text x="1042" y="252" font-size="14" fill="#6b5d4b">SQLite</text>
+    <rect x="1210" y="180" width="160" height="110" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="1232" y="225">compute</text><text x="1232" y="252" font-size="14" fill="#6b5d4b">Total P · rekap</text>
+    <rect x="1400" y="180" width="130" height="110" rx="12" fill="#b4552d"/>
+    <text x="1422" y="225" fill="#fffbf3">export</text><text x="1422" y="252" font-size="14" fill="#fffbf3">CSV/XLSX</text>
+  </g>
+  <g stroke="#b4552d" stroke-width="3" marker-end="url(#a2)">
+    <path d="M230 235 L256 235"/><path d="M420 235 L446 235"/><path d="M610 235 L636 235"/>
+    <path d="M800 235 L826 235"/><path d="M990 235 L1016 235"/><path d="M1180 235 L1206 235"/>
+    <path d="M1370 235 L1396 235"/>
+  </g>
+  <g font-size="16" fill="#6b5d4b">
+    <text x="70" y="360">Setiap langkah punya kode error stabil (BAD_FORMAT, NO_BEFORE, TOO_LARGE, UNKNOWN_SIZE).</text>
+    <text x="70" y="392">UI HTMX merender hasil dari endpoint yang sama dengan export; tidak ada perhitungan ganda.</text>
+    <text x="70" y="424">Angka emas dirujuk dari testdata/golden.json dan diuji pada setiap build.</text>
+  </g>
+</svg>

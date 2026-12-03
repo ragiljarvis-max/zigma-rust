@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="DejaVu Sans, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffbf3"/>
+      <stop offset="1" stop-color="#f3e9d8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b4552d"/>
+      <stop offset="1" stop-color="#d98a5f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="1330" cy="180" r="230" fill="#b4552d" opacity="0.10"/>
+  <circle cx="1520" cy="70" r="140" fill="#7a6a4f" opacity="0.10"/>
+  <text x="120" y="120" font-size="26" letter-spacing="8" fill="#b4552d">PRODUCT REQUIREMENTS DOCUMENT</text>
+  <text x="120" y="330" font-size="200" font-weight="bold" fill="#2b241c">ZIGMA</text>
+  <text x="124" y="400" font-size="36" fill="#6b5d4b">Zona Inventori Gudang — Mutasi &amp; Analitik</text>
+  <rect x="120" y="470" width="620" height="6" rx="3" fill="url(#accent)"/>
+  <text x="120" y="560" font-size="30" fill="#2b241c">Import BEFORE, jadi AFTER.</text>
+  <text x="120" y="610" font-size="24" fill="#6b5d4b">Laporan stok &amp; mutasi gudang keramik — offline, satu binary, glibc-free.</text>
+  <g font-size="22" fill="#2b241c">
+    <rect x="120" y="680" width="240" height="56" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="150" y="716">Platforms: 2</text>
+    <rect x="380" y="680" width="240" height="56" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="410" y="716">Themes: 14</text>
+    <rect x="640" y="680" width="240" height="56" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="670" y="716">Go 1.27</text>
+  </g>
+  <g font-size="22" fill="#6b5d4b">
+    <text x="120" y="820">Version v0.1.0 · Draft · 2026-10-21</text>
+    <text x="120" y="856">github.com/ragiljarvis-max/zigma</text>
+  </g>
+  <g transform="translate(1080,470)">
+    <rect x="0" y="0" width="360" height="330" rx="18" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="28" y="52" font-size="22" fill="#6b5d4b">Presets</text>
+    <g>
+      <rect x="28" y="76" width="72" height="44" rx="8" fill="#f7f1e6" stroke="#d8cfc0"/>
+      <rect x="112" y="76" width="72" height="44" rx="8" fill="#f4f4f5" stroke="#d8cfc0"/>
+      <rect x="196" y="76" width="72" height="44" rx="8" fill="#f6e7dc" stroke="#d8cfc0"/>
+      <rect x="280" y="76" width="52" height="44" rx="8" fill="#edf2e8" stroke="#d8cfc0"/>
+      <rect x="28" y="132" width="72" height="44" rx="8" fill="#faeef0" stroke="#d8cfc0"/>
+      <rect x="112" y="132" width="72" height="44" rx="8" fill="#edf4f7" stroke="#d8cfc0"/>
+      <rect x="196" y="132" width="72" height="44" rx="8" fill="#f1edf7" stroke="#d8cfc0"/>
+      <rect x="280" y="132" width="52" height="44" rx="8" fill="#fbfaf7" stroke="#111111"/>
+      <rect x="28" y="188" width="72" height="44" rx="8" fill="#0b0b0c"/>
+      <rect x="112" y="188" width="72" height="44" rx="8" fill="#071019"/>
+      <rect x="196" y="188" width="72" height="44" rx="8" fill="#14100a"/>
+      <rect x="280" y="188" width="52" height="44" rx="8" fill="#0a120d"/>
+      <rect x="28" y="244" width="72" height="44" rx="8" fill="#140b18"/>
+      <rect x="112" y="244" width="72" height="44" rx="8" fill="#101113"/>
+      <rect x="196" y="244" width="72" height="44" rx="8" fill="url(#accent)"/>
+    </g>
+  </g>
+</svg>

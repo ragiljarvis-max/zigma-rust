@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="700" viewBox="0 0 1500 700" font-family="DejaVu Sans, sans-serif">
+  <defs>
+    <marker id="a5" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#4f7a52"/>
+    </marker>
+  </defs>
+  <rect width="1500" height="700" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">Import state machine</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">Manual import selalu; status jelas; error tidak merusak data lama</text>
+
+  <g font-size="18" fill="#2b241c">
+    <circle cx="180" cy="300" r="70" fill="#f3e9d8" stroke="#d8cfc0"/>
+    <text x="140" y="308">idle</text>
+
+    <ellipse cx="480" cy="300" rx="110" ry="70" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="420" y="295">uploading</text>
+    <text x="418" y="322" font-size="14" fill="#6b5d4b">periode wajib</text>
+
+    <ellipse cx="820" cy="300" rx="110" ry="70" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="770" y="295">parsing</text>
+    <text x="762" y="322" font-size="14" fill="#6b5d4b">magic bytes</text>
+
+    <ellipse cx="1160" cy="300" rx="110" ry="70" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="1106" y="295">validating</text>
+    <text x="1098" y="322" font-size="14" fill="#6b5d4b">kolom · saldo</text>
+
+    <ellipse cx="1160" cy="540" rx="130" ry="72" fill="#edf2e8" stroke="#b3c4a6"/>
+    <text x="1110" y="535">done / warning</text>
+    <text x="1102" y="562" font-size="14" fill="#4f5f52">mismatch ditandai</text>
+
+    <ellipse cx="480" cy="540" rx="120" ry="72" fill="#fbe8da" stroke="#d8cfc0"/>
+    <text x="430" y="535">error</text>
+    <text x="418" y="562" font-size="14" fill="#b4552d">kode stabil</text>
+  </g>
+
+  <g stroke="#4f7a52" stroke-width="3" marker-end="url(#a5)">
+    <path d="M250 300 L366 300"/>
+    <path d="M590 300 L706 300"/>
+    <path d="M930 300 L1046 300"/>
+    <path d="M1160 370 L1160 464"/>
+  </g>
+  <g font-size="14" fill="#4f7a52">
+    <text x="278" y="290">pilih file</text>
+    <text x="600" y="290">baca sheet</text>
+    <text x="942" y="290">cek aturan</text>
+    <text x="1172" y="450">sukses</text>
+  </g>
+  <g stroke="#b4552d" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#a5)">
+    <path d="M1160 370 C1080 470 700 470 560 496"/>
+    <path d="M480 470 L480 368"/>
+    <path d="M480 612 C480 660 180 640 180 372"/>
+  </g>
+  <g font-size="14" fill="#b4552d">
+    <text x="640" y="466">BAD_FORMAT / TOO_LARGE</text>
+    <text x="492" y="430">NO_BEFORE</text>
+    <text x="196" y="500">coba lagi</text>
+  </g>
+  <text x="70" y="660" font-size="16" fill="#6b5d4b">Periode wajib (PERIOD_REQUIRED). Data lama tidak dihapus sampai import baru sukses.</text>
+</svg>

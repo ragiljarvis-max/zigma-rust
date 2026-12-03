@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="DejaVu Sans, sans-serif">
+  <rect width="1600" height="900" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">Anatomi export XLSX</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">Sheet AFTER · PARAMETER · RINGKASAN · KUALITAS — formula hidup, interaktif</text>
+
+  <!-- sheets -->
+  <rect x="70" y="160" width="300" height="640" rx="14" fill="#ffffff" stroke="#d8cfc0"/>
+  <text x="100" y="205" font-size="22" font-weight="bold" fill="#2b241c">Sheets</text>
+  <g font-size="17" fill="#2b241c">
+    <rect x="100" y="230" width="240" height="64" rx="10" fill="#fff4ec" stroke="#d8cfc0"/>
+    <text x="120" y="260">AFTER</text><text x="120" y="282" font-size="13" fill="#6b5d4b">data + Total P</text>
+    <rect x="100" y="308" width="240" height="64" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="120" y="338">PARAMETER</text><text x="120" y="360" font-size="13" fill="#6b5d4b">isi/pallet · alokasi · total baris</text>
+    <rect x="100" y="386" width="240" height="64" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="120" y="416">RINGKASAN</text><text x="120" y="438" font-size="13" fill="#6b5d4b">KPI · rekap ukuran</text>
+    <rect x="100" y="464" width="240" height="64" rx="10" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="120" y="494">KUALITAS</text><text x="120" y="516" font-size="13" fill="#6b5d4b">mismatch · selisih</text>
+  </g>
+  <g font-size="15" fill="#b4552d">
+    <text x="100" y="570">Hyperlink navigasi antar sheet</text>
+    <text x="100" y="600">Baris metadata: cell · periode</text>
+    <text x="100" y="630">waktu generate · versi</text>
+    <text x="100" y="676" fill="#6b5d4b">Prinsip: angka input = value,</text>
+    <text x="100" y="702" fill="#6b5d4b">hasil hitung = formula.</text>
+    <text x="100" y="742" fill="#6b5d4b">fullCalcOnLoad = TRUE.</text>
+  </g>
+
+  <!-- table mock -->
+  <rect x="410" y="160" width="620" height="330" rx="14" fill="#ffffff" stroke="#d8cfc0"/>
+  <text x="440" y="200" font-size="20" font-weight="bold" fill="#2b241c">Sheet AFTER (cuplikan)</text>
+  <g font-size="14">
+    <rect x="440" y="220" width="560" height="34" fill="#b4552d"/>
+    <text x="452" y="242" fill="#fffbf3">Item Name</text>
+    <text x="700" y="242" fill="#fffbf3">M</text>
+    <text x="724" y="242" fill="#fffbf3">Lot</text>
+    <text x="760" y="242" fill="#fffbf3">Saldo Akhir</text>
+    <text x="880" y="242" fill="#fffbf3">Total P</text>
+    <rect x="440" y="254" width="560" height="30" fill="#ffffff"/>
+    <text x="452" y="274" fill="#2b241c">K ZIGMA GREY 40.00X40.00</text>
+    <text x="700" y="274" fill="#2b241c">P</text><text x="724" y="274" fill="#2b241c">412M</text>
+    <text x="760" y="274" fill="#2b241c">329</text>
+    <text x="880" y="274" fill="#2563eb">=ROUNDUP(329/96,0)</text>
+    <rect x="440" y="284" width="560" height="30" fill="#fbf4e8"/>
+    <text x="452" y="304" fill="#2b241c">K OAKWOOD CREAM 40.00X40.00</text>
+    <text x="700" y="304" fill="#2b241c">A</text><text x="724" y="304" fill="#2b241c">42K</text>
+    <text x="760" y="304" fill="#c0392b">0</text>
+    <text x="880" y="304" fill="#2563eb">=ROUNDUP(...)</text>
+    <rect x="440" y="314" width="560" height="34" fill="#f3e9d8"/>
+    <text x="452" y="336" fill="#2b241c">TOTAL</text>
+    <text x="760" y="336" fill="#2b241c">269.453</text>
+    <text x="880" y="336" fill="#2563eb">=SUM(J2:J151)</text>
+  </g>
+  <g font-size="14" fill="#6b5d4b">
+    <text x="440" y="386">Banded rows · border · angka negatif merah · mismatch disorot</text>
+    <text x="440" y="414">Freeze panes di baris header + kolom Item Name</text>
+    <text x="440" y="442">Autofilter / ListObject aktif</text>
+    <text x="440" y="470">Total P = formula (bukan angka ketikan)</text>
+  </g>
+
+  <!-- interactive -->
+  <rect x="1050" y="160" width="480" height="640" rx="14" fill="#edf2e8" stroke="#b3c4a6"/>
+  <text x="1080" y="205" font-size="22" font-weight="bold" fill="#2b241c">Interaktif</text>
+  <g font-size="17" fill="#2b241c">
+    <text x="1080" y="250">Data validation (dropdown)</text>
+    <text x="1100" y="276" font-size="14" fill="#4f5f52">ukuran · isi/pallet · alokasi</text>
+    <text x="1080" y="312">Conditional formatting</text>
+    <text x="1100" y="338" font-size="14" fill="#4f5f52">negatif, mismatch, okupansi</text>
+    <text x="1080" y="374">Defined names → blok PARAMETER</text>
+    <text x="1100" y="400" font-size="14" fill="#4f5f52">SUMIF · AVERAGEIF · VLOOKUP</text>
+    <text x="1080" y="436">Freeze panes + autofilter</text>
+    <text x="1080" y="472">Hyperlink navigasi + komentar sel</text>
+    <text x="1080" y="508">Proteksi sheet, sel parameter dibuka</text>
+    <text x="1080" y="544">Banding: mode formula ↔ mode nilai</text>
+  </g>
+  <rect x="1080" y="580" width="420" height="80" rx="10" fill="#ffffff" stroke="#b3c4a6"/>
+  <text x="1104" y="612" font-size="16" fill="#2b241c">Validasi pasca-export: baca ulang,</text>
+  <text x="1104" y="638" font-size="16" fill="#2b241c">hitung ulang, banding angka emas.</text>
+  <g font-size="15" fill="#4f7a52">
+    <text x="1080" y="710">Nama file:</text>
+    <text x="1080" y="736">AFTER_&lt;arsip&gt;_&lt;periode&gt;.xlsx</text>
+    <text x="1080" y="772">Export folder → .zip berisi XLSX per arsip</text>
+  </g>
+
+  <text x="70" y="850" font-size="16" fill="#6b5d4b">Backup/restore data memakai .zgb (zip) terpisah; XLSX hanya untuk dibaca/dikirim.</text>
+</svg>

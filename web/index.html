@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="nimbus-soft">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="zigma-version" content="__VERSION__">
+<title>ZIGMA</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/themes.css?v=__VERSION__">
+<link rel="stylesheet" href="/css/app.css?v=__VERSION__">
+<script src="/js/kv.js?v=__VERSION__"></script>
+<script src="/js/themes.js?v=__VERSION__"></script>
+<script>
+/* anti-flash: terapkan tema tersimpan sebelum body dirender */
+try { var t = localStorage.getItem('zigma-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch(e){}
+</script>
+<script>
+/* ZIGMA error overlay — tampilkan error (bukan layar kosong). */
+(function () {
+  function show(kind, msg, stack) {
+    try {
+      var el = document.getElementById('zigma-err');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'zigma-err';
+        el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#B03527;color:#fff;' +
+          'font:12px/1.5 ui-monospace,monospace;padding:10px 14px;max-height:45vh;overflow:auto;white-space:pre-wrap;';
+        el.innerHTML = '<b>Terjadi error — halaman mungkin tidak tampil.</b>' +
+          '<div style="opacity:.85;margin:4px 0 8px">Salin pesan ini lalu laporkan.</div>' +
+          '<div id="zigma-err-body"></div>' +
+          '<button id="zigma-err-x" style="margin-top:8px;background:#fff;color:#B03527;border:0;border-radius:6px;padding:4px 10px;cursor:pointer">Tutup</button>';
+        (document.body || document.documentElement).appendChild(el);
+        el.querySelector('#zigma-err-x').onclick = function () { el.style.display = 'none'; };
+      }
+      el.style.display = 'block';
+      el.querySelector('#zigma-err-body').textContent += '[' + kind + '] ' + msg + (stack ? ('\n' + stack) : '') + '\n';
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) { show('error', (e.message || 'unknown') + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''), e.error && e.error.stack); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason || {}; show('promise', (r && (r.message || r)) + '', r && r.stack); });
+  window.__zigmaError = show;
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand" id="side-brand">
+      <span class="brand-mark">Z</span>
+      <span class="side-brand-txt">ZIGMA</span>
+      <span class="brand-toggle ico" id="brand-toggle"></span>
+    </div>
+    <div class="side-search" id="side-search-wrap">
+      <input type="search" id="side-search" class="input" placeholder="Cari menu…" aria-label="Cari menu">
+    </div>
+    <nav class="side-nav" id="side-nav" aria-label="Navigasi utama"></nav>
+    <div class="side-foot" id="side-foot">
+      <button class="side-about" id="side-about" data-tip="Tentang" aria-haspopup="dialog">
+        <span class="side-ico" id="side-about-ico"></span>
+        <span class="side-label">Tentang</span>
+        <span class="about-dot" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="side-resize" id="side-resize" title="Atur lebar" aria-hidden="true"></div>
+  </aside>
+  <div class="side-overlay" id="side-overlay" hidden></div>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="btn icon ghost only-mobile" id="btn-menu" title="Menu" aria-label="Menu" aria-expanded="false"></button>
+      <button class="btn icon ghost only-desktop" id="btn-collapse" title="Ciutkan/lebarkan sidebar" aria-label="Ciutkan sidebar"></button>
+      <div class="crumb" id="crumb"><b>Dashboard</b></div>
+      <span class="badge ver" id="app-ver" title="versi aplikasi">v__VERSION__</span>
+      <div class="right" id="topbar-right"></div>
+    </header>
+    <main class="wrap" id="view" tabindex="-1">
+      <noscript><div class="empty">Aplikasi ini butuh JavaScript. Aktifkan JavaScript lalu muat ulang.</div></noscript>
+      <div class="card"><div class="card-b"><div class="skeleton" style="width:35%"></div><div class="skeleton" style="width:60%;margin-top:8px"></div><div class="skeleton" style="width:45%;margin-top:8px"></div></div></div>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-bg" id="modal-bg"><div class="modal" id="modal"></div></div>
+
+<script src="/js/icons.js?v=__VERSION__"></script>
+<script src="/js/ui.js?v=__VERSION__"></script>
+<script src="/js/presets.js?v=__VERSION__"></script>
+<script src="/js/api.js?v=__VERSION__"></script>
+<script src="/js/sidebar.js?v=__VERSION__"></script>
+<script src="/js/router.js?v=__VERSION__"></script>
+<script src="/js/about.js?v=__VERSION__"></script>
+<script src="/js/wiki-tab.js?v=__VERSION__"></script>
+<script src="/js/chart-types.js?v=__VERSION__"></script>
+<script src="/js/chart.js?v=__VERSION__"></script>
+<script src="/js/debug.js?v=__VERSION__"></script>
+<script src="/js/arsip-params.js?v=__VERSION__"></script>
+<script src="/js/views/database.js?v=__VERSION__"></script>
+<script src="/js/views/dashboard.js?v=__VERSION__"></script>
+<script src="/js/views/archives.js?v=__VERSION__"></script>
+<script src="/js/views/import.js?v=__VERSION__"></script>
+<script src="/js/views/data.js?v=__VERSION__"></script>
+<script src="/js/views/trash.js?v=__VERSION__"></script>
+<script src="/js/views/summary.js?v=__VERSION__"></script>
+<script src="/js/views/report.js?v=__VERSION__"></script>
+<script src="/js/views/explorer.js?v=__VERSION__"></script>
+<script src="/js/views/charts.js?v=__VERSION__"></script>
+<script src="/js/views/workspace.js?v=__VERSION__"></script>
+<script src="/js/views/params.js?v=__VERSION__"></script>
+<script src="/js/views/audit.js?v=__VERSION__"></script>
+<script src="/js/views/backup.js?v=__VERSION__"></script>
+<script src="/js/views/wiki.js?v=__VERSION__"></script>
+<script src="/js/app.js?v=__VERSION__"></script>
+</body>
+</html>

@@ -1,0 +1,3551 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cream">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZIGMA — Product Requirements Document v0.3.1</title>
+<meta name="description" content="Stock &amp; mutation reporting for ceramic warehouses — import BEFORE, get AFTER.">
+<link rel="alternate" hreflang="id" href="PRD-v0.3.1.id.html">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/themes.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/motion.css">
+<link rel="stylesheet" href="assets/print.css">
+<script src="assets/prd-data.js"></script>
+<script>
+(function () {
+  try {
+    var z = window.ZIGMA_THEMES || { themes: [], default_light: "cream", default_dark: "onyx" };
+    var q = new URLSearchParams(location.search).get("theme");
+    var t = q || localStorage.getItem("zigma-theme");
+    if (!t || t === "system") {
+      t = matchMedia("(prefers-color-scheme: dark)").matches ? z.default_dark : z.default_light;
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+
+<header class="prd-topbar">
+  <button class="prd-menu" type="button" aria-label="Menu" aria-expanded="false" data-menu>☰</button>
+  <a class="prd-brand" href="#top">ZIGMA <span>PRD 0.3.1</span></a>
+  <div class="prd-topbar-actions">
+    <a class="prd-lang" href="PRD-v0.3.1.id.html" hreflang="id">Indonesia</a>
+    <button class="theme-picker-btn" type="button" data-theme-picker aria-haspopup="dialog" aria-expanded="false">
+      <span class="theme-dot" aria-hidden="true"></span> Theme
+    </button>
+  </div>
+</header>
+
+<div class="prd-layout">
+  <aside class="prd-sidebar" data-sidebar>
+    <label class="prd-toc-filter">
+      <span class="visually-hidden">Filter sections…</span>
+      <input type="search" placeholder="Filter sections…" data-toc-filter>
+    </label>
+    <nav class="prd-toc" aria-label="Contents">
+      <nav aria-label="toc"><div class="prd-toc"><a href="#s1" data-level="2">1 Document Control</a><a href="#s1-1" data-level="3">1.1 Status &amp; version</a><a href="#s1-2" data-level="3">1.2 PRD vs app version</a><a href="#s1-3" data-level="3">1.3 Document scope</a><a href="#s1-4" data-level="3">1.4 Writing conventions</a><a href="#s1-5" data-level="3">1.5 Audience</a><a href="#s1-7" data-level="3">1.7 Implementation status</a><a href="#s1-6" data-level="3">1.6 Revision history &amp; change rules</a><a href="#s2" data-level="2">2 Product Summary</a><a href="#s2-1" data-level="3">2.1 Name &amp; acronym</a><a href="#s2-2" data-level="3">2.2 Problem</a><a href="#s2-3" data-level="3">2.3 Solution</a><a href="#s2-4" data-level="3">2.4 Unique value</a><a href="#s2-5" data-level="3">2.5 Tagline</a><a href="#s3" data-level="2">3 Background &amp; Evidence</a><a href="#s3-1" data-level="3">3.1 Fixture &amp; source</a><a href="#s3-2" data-level="3">3.2 Workbook structure</a><a href="#s3-3" data-level="3">3.3 Key fixture numbers</a><a href="#s3-4" data-level="3">3.4 Old Excel problems</a><a href="#s3-5" data-level="3">3.5 Lessons adopted</a><a href="#s4" data-level="2">4 Personas &amp; Workflow</a><a href="#s4-1" data-level="3">4.1 Warehouse operator</a><a href="#s4-2" data-level="3">4.2 Admin / supervisor</a><a href="#s4-3" data-level="3">4.3 Main flow</a><a href="#s4-4" data-level="3">4.4 Re-import flow</a><a href="#s4-5" data-level="3">4.5 Correction &amp; audit flow</a><a href="#s5" data-level="2">5 Scope</a><a href="#s5-1" data-level="3">5.1 In scope v1</a><a href="#s5-2" data-level="3">5.2 Out of scope</a><a href="#s5-3" data-level="3">5.3 Non-goals</a><a href="#s5-4" data-level="3">5.4 Platform</a><a href="#s5-5" data-level="3">5.5 Phases / roadmap</a><a href="#s6" data-level="2">6 Functional Requirements</a><a href="#s6-1" data-level="3">6.1 Import</a><a href="#s6-2" data-level="3">6.2 Calculation</a><a href="#s6-3" data-level="3">6.3 Table &amp; search</a><a href="#s6-4" data-level="3">6.4 Summary &amp; KPI</a><a href="#s6-5" data-level="3">6.5 Data quality</a><a href="#s6-6" data-level="3">6.6 Parameters</a><a href="#s6-7" data-level="3">6.7 Export</a><a href="#s6-8" data-level="3">6.8 API</a><a href="#s6-9" data-level="3">6.9 Port &amp; lifecycle</a><a href="#s6-10" data-level="3">6.10 Themes</a><a href="#s6-11" data-level="3">6.11 Motion</a><a href="#s6-12" data-level="3">6.12 Local HTTP security</a><a href="#s6-13" data-level="3">6.13 Import limits</a><a href="#s6-14" data-level="3">6.14 Errors &amp; messages</a><a href="#s6-15" data-level="3">6.15 Autosave &amp; audit</a><a href="#s6-16" data-level="3">6.16 Archive tree</a><a href="#s6-17" data-level="3">6.17 Backup &amp; restore</a><a href="#s6-18" data-level="3">6.18 Multi-cell analytics</a><a href="#s6-19" data-level="3">6.19 Cell selection (compute &amp; export)</a><a href="#s6-20" data-level="3">6.20 Charts (uPlot)</a><a href="#s6-21" data-level="3">6.21 Multi-view workspace</a><a href="#s6-22" data-level="3">6.22 KPI summary (AFTER block 153–160)</a><a href="#s7" data-level="2">7 Business Rules &amp; Formulas</a><a href="#s7-1" data-level="3">7.1 Balance identity</a><a href="#s7-2" data-level="3">7.2 Total P</a><a href="#s7-3" data-level="3">7.3 Fill standards &amp; allocation</a><a href="#s7-4" data-level="3">7.4 Capacity &amp; occupancy</a><a href="#s7-5" data-level="3">7.5 Period vs daily averages</a><a href="#s7-6" data-level="3">7.6 Row 71 exception</a><a href="#s7-7" data-level="3">7.7 Size &amp; brand normalization</a><a href="#s7-8" data-level="3">7.8 Rounding</a><a href="#s7-9" data-level="3">7.9 KPI summary block (rows 153–160)</a><a href="#s7-10" data-level="3">7.10 Avg HP &amp; Pickup (block 161–168)</a><a href="#s8" data-level="2">8 Non-Functional Requirements</a><a href="#s8-1" data-level="3">8.1 Offline &amp; portability</a><a href="#s8-2" data-level="3">8.2 Build &amp; binary</a><a href="#s8-3" data-level="3">8.3 Performance</a><a href="#s8-4" data-level="3">8.4 Accessibility</a><a href="#s8-5" data-level="3">8.5 Contrast &amp; themes</a><a href="#s8-6" data-level="3">8.6 Security</a><a href="#s8-7" data-level="3">8.7 Resource limits</a><a href="#s8-8" data-level="3">8.8 Migration &amp; data safety</a><a href="#s8-9" data-level="3">8.9 Compatibility</a><a href="#s8-10" data-level="3">8.10 Logging &amp; diagnostics</a><a href="#s8-11" data-level="3">8.11 Client &amp; chart budget</a><a href="#s8-12" data-level="3">8.12 Workspace &amp; unrender</a><a href="#s9" data-level="2">9 Architecture &amp; Stack</a><a href="#s9-1" data-level="3">9.1 Principles</a><a href="#s9-2" data-level="3">9.2 Components</a><a href="#s9-3" data-level="3">9.3 Folder structure</a><a href="#s9-4" data-level="3">9.4 Dependencies &amp; versions</a><a href="#s9-5" data-level="3">9.5 templ rules</a><a href="#s9-6" data-level="3">9.6 Theme single source</a><a href="#s9-7" data-level="3">9.7 Data flow import → AFTER</a><a href="#s9-8" data-level="3">9.8 Error handling</a><a href="#s10" data-level="2">10 Data Model</a><a href="#s10-1" data-level="3">10.1 Conventions</a><a href="#s10-2" data-level="3">10.2 Table schema</a><a href="#s10-3" data-level="3">10.3 Indexes</a><a href="#s10-4" data-level="3">10.4 Migration</a><a href="#s10-5" data-level="3">10.5 Retention &amp; cleanup</a><a href="#s10-6" data-level="3">10.6 Backup &amp; restore</a><a href="#s10-7" data-level="3">10.7 Default parameter seed</a><a href="#s11" data-level="2">11 API</a><a href="#s11-1" data-level="3">11.1 Conventions</a><a href="#s11-2" data-level="3">11.2 Endpoint list</a><a href="#s11-3" data-level="3">11.3 Request/response example</a><a href="#s11-4" data-level="3">11.4 Auth slot</a><a href="#s11-5" data-level="3">11.5 HTMX partials</a><a href="#s11-6" data-level="3">11.6 Error codes</a><a href="#s11-7" data-level="3">11.7 Versioning &amp; deprecation</a><a href="#s12" data-level="2">12 UI/UX</a><a href="#s12-1" data-level="3">12.1 Design principles</a><a href="#s12-2" data-level="3">12.2 Layout &amp; navigation</a><a href="#s12-3" data-level="3">12.3 Components</a><a href="#s12-4" data-level="3">12.4 Empty / loading / error states</a><a href="#s12-5" data-level="3">12.5 Table interaction</a><a href="#s12-6" data-level="3">12.6 Detail drawer</a><a href="#s12-7" data-level="3">12.7 Print</a><a href="#s12-8" data-level="3">12.8 Responsive</a><a href="#s12-9" data-level="3">12.9 Language &amp; number format</a><a href="#s12-10" data-level="3">12.10 Visual assets</a><a href="#s12-11" data-level="3">12.11 KPI board</a><a href="#s12-12" data-level="3">12.12 Multi-view workspace</a><a href="#s12-13" data-level="3">12.13 Chart board</a><a href="#s12-14" data-level="3">12.14 Cell selection</a><a href="#s13" data-level="2">13 Theme Presets</a><a href="#s13-1" data-level="3">13.1 Manifest &amp; 6-axis rule</a><a href="#s13-2" data-level="3">13.2 The 14 themes</a><a href="#s13-3" data-level="3">13.3 Token contract</a><a href="#s13-4" data-level="3">13.4 Pico mapping</a><a href="#s13-5" data-level="3">13.5 Picker &amp; persistence</a><a href="#s13-6" data-level="3">13.6 Validation</a><a href="#s13-7" data-level="3">13.7 Theme Gallery</a><a href="#s14" data-level="2">14 Motion System</a><a href="#s14-1" data-level="3">14.1 Layers &amp; libraries</a><a href="#s14-2" data-level="3">14.2 Motion tokens</a><a href="#s14-3" data-level="3">14.3 Animation catalog</a><a href="#s14-4" data-level="3">14.4 Guardrails</a><a href="#s14-5" data-level="3">14.5 Degradation &amp; reduced-motion</a><a href="#s14-6" data-level="3">14.6 Performance budget</a><a href="#s15" data-level="2">15 Security &amp; Limits</a><a href="#s15-1" data-level="3">15.1 Local threat model</a><a href="#s15-2" data-level="3">15.2 Host / Origin / session token</a><a href="#s15-3" data-level="3">15.3 Import safety</a><a href="#s15-4" data-level="3">15.4 Export safety</a><a href="#s15-5" data-level="3">15.5 Resource limits</a><a href="#s15-6" data-level="3">15.6 Corrupt file handling</a><a href="#s16" data-level="2">16 Build &amp; Release</a><a href="#s16-1" data-level="3">16.1 Artifacts</a><a href="#s16-2" data-level="3">16.2 Build commands</a><a href="#s16-3" data-level="3">16.3 glibc guard</a><a href="#s16-4" data-level="3">16.4 Checksum</a><a href="#s16-5" data-level="3">16.5 CI guard</a><a href="#s16-6" data-level="3">16.6 No container</a><a href="#s16-7" data-level="3">16.7 Version numbering</a><a href="#s17" data-level="2">17 Acceptance &amp; Testing</a><a href="#s17-1" data-level="3">17.1 Golden fixture</a><a href="#s17-2" data-level="3">17.2 Unit &amp; table-driven</a><a href="#s17-3" data-level="3">17.3 API contract</a><a href="#s17-4" data-level="3">17.4 UI end-to-end</a><a href="#s17-5" data-level="3">17.5 Visual regression</a><a href="#s17-6" data-level="3">17.6 Non-functional check</a><a href="#s17-7" data-level="3">17.7 Definition of done</a><a href="#s17-8" data-level="3">17.8 v0.3.1 acceptance</a><a href="#s17-9" data-level="3">17.9 Multi-cell, selection &amp; charts acceptance</a><a href="#s17-10" data-level="3">17.10 Workspace acceptance</a><a href="#s18" data-level="2">18 Milestones</a><a href="#s18-1" data-level="3">18.1 M0 Foundation</a><a href="#s18-2" data-level="3">18.2 M1 Importer</a><a href="#s18-3" data-level="3">18.3 M2 Calculation &amp; store</a><a href="#s18-4" data-level="3">18.4 M3 API &amp; UI</a><a href="#s18-5" data-level="3">18.5 M4 Summary &amp; export</a><a href="#s18-6" data-level="3">18.6 M5 Parameters &amp; audit</a><a href="#s18-7" data-level="3">18.7 M6 Build &amp; release</a><a href="#s18-8" data-level="3">18.8 Exit criteria per milestone</a><a href="#s18-9" data-level="3">18.9 Dependency graph</a><a href="#s18-10" data-level="3">18.10 M2.5 Archive tree</a><a href="#s18-11" data-level="3">18.11 M3.5 Multi-cell, cell selection &amp; charts</a><a href="#s18-12" data-level="3">18.12 M4.5 Formatted XLSX export &amp; backup/restore</a><a href="#s19" data-level="2">19 Risks</a><a href="#s19-1" data-level="3">19.1 Technical</a><a href="#s19-2" data-level="3">19.2 Data</a><a href="#s19-3" data-level="3">19.3 UX</a><a href="#s19-4" data-level="3">19.4 Build &amp; distribution</a><a href="#s19-5" data-level="3">19.5 Mitigation table</a><a href="#s20" data-level="2">20 Deferred Decisions</a><a href="#s20-1" data-level="3">20.1 Android</a><a href="#s20-2" data-level="3">20.2 Server &amp; ERP Vue</a><a href="#s20-3" data-level="3">20.3 Trend charts</a><a href="#s20-4" data-level="3">20.4 Fonts</a><a href="#s20-5" data-level="3">20.5 App language</a><a href="#s20-6" data-level="3">20.6 Multi-tenant</a><a href="#s20-7" data-level="3">20.7 Layout v2</a><a href="#s20-8" data-level="3">20.8 Charts &amp; trends</a><a href="#s20-9" data-level="3">20.9 Row date column</a><a href="#a" data-level="2">Appendix A — 100-Improvement Map</a><a href="#a-1" data-level="3">A.1 Prioritization method</a><a href="#a-2" data-level="3">A.2 P0</a><a href="#a-3" data-level="3">A.3 P1</a><a href="#a-4" data-level="3">A.4 P2</a><a href="#a-5" data-level="3">A.5 Milestone matrix</a><a href="#b" data-level="2">Appendix B — Golden Numbers</a><a href="#b-1" data-level="3">B.1 Whole file</a><a href="#b-2" data-level="3">B.2 Cell FG21</a><a href="#b-3" data-level="3">B.3 Tolerance</a><a href="#b-4" data-level="3">B.4 Exception</a><a href="#b-5" data-level="3">B.5 AFTER target + 8 KPIs + derived</a><a href="#c" data-level="2">Appendix C — BEFORE 32-Column Data Dictionary</a><a href="#c-1" data-level="3">C.1 Identity</a><a href="#c-2" data-level="3">C.2 Master</a><a href="#c-3" data-level="3">C.3 Numbers</a><a href="#c-4" data-level="3">C.4 Signs &amp; always-zero columns</a><a href="#d" data-level="2">Appendix D — Glossary</a><a href="#e" data-level="2">Appendix E — Theme Gallery</a><a href="#f" data-level="2">Appendix F — ERP Vue Integration</a><a href="#f-1" data-level="3">F.1 Integration models</a><a href="#f-2" data-level="3">F.2 Prerequisites if enabled</a><a href="#f-3" data-level="3">F.3 Technical notes</a><a href="#g" data-level="2">Appendix G — Motion Catalogue</a><a href="#g-1" data-level="3">G.1 Animation table</a><a href="#g-2" data-level="3">G.2 Duration/easing per theme</a><a href="#g-3" data-level="3">G.3 Fallbacks</a><a href="#h" data-level="2">Appendix H — ADR Summary</a><a href="#h-1" data-level="3">H.1 Pico + HTMX + templ</a><a href="#h-2" data-level="3">H.2 No Docker/Podman</a><a href="#h-3" data-level="3">H.3 No Mojo</a><a href="#h-4" data-level="3">H.4 No shadcn</a><a href="#i" data-level="2">Appendix I — Diagram Index</a><a href="#i-1" data-level="3">I.1 List</a><a href="#i-2" data-level="3">I.2 Format</a></div></nav>
+    </nav>
+  </aside>
+
+  <main class="prd-main" id="content">
+    <header class="z-hero prd-hero">
+      <p class="prd-hero-kicker">Product Requirements Document</p>
+      <h1 id="top">ZIGMA — Product Requirements Document v0.3.1</h1>
+      <p class="prd-hero-sub">Stock &amp; mutation reporting for ceramic warehouses — import BEFORE, get AFTER.</p>
+      <p class="prd-hero-meta">Version v0.3.1 · Draft · 2026-10-21 · Documents: ID / EN</p>
+    </header>
+    <h1 id="top">ZIGMA — Product Requirements Document v0.3.1</h1>
+<blockquote>
+<p><strong>ZIGMA</strong> — <strong>Z</strong>one <strong>I</strong>nventory <strong>G</strong>udang (warehouse): <strong>M</strong>utation &amp;
+<strong>A</strong>nalytics. Ceramic warehouse stock &amp; mutation reporting app. Import the
+<code>BEFORE</code> sheet from the ERP export, produce <code>AFTER</code> + capacity summary. This
+document is the product source of truth for the rebuild from scratch; the old
+version (v0.5.0) is not used.</p>
+</blockquote>
+<hr>
+<h2 id="s1">1 Document Control</h2>
+<blockquote>
+<p>Summary: document identity, relationship to the app version, conventions, and
+binding change rules.</p>
+</blockquote>
+<h3 id="s1-1">1.1 Status &amp; version</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Document</td>
+<td>ZIGMA PRD</td>
+</tr>
+<tr>
+<td>PRD version</td>
+<td><code>v0.3.1</code> (Draft)</td>
+</tr>
+<tr>
+<td>Date</td>
+<td>2026-10-21</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft for review</td>
+</tr>
+<tr>
+<td>Related app version</td>
+<td><code>0.1.0</code> (unreleased)</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>Ragil Satrio</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s1-2">1.2 PRD vs app version</h3>
+<p>PRD and app versions are independent. The PRD version bumps whenever the document
+changes; the app version bumps whenever the software changes. PRD may be <code>v0.1.1</code>
+while the app is still <code>0.1.0</code>, and vice versa.</p>
+<h3 id="s1-3">1.3 Document scope</h3>
+<p>This document merges product requirements and technical specification into one
+thick document (not a split PRD + SPEC): business rules, data model, API contract,
+theme system, motion, security, build, and acceptance.</p>
+<h3 id="s1-4">1.4 Writing conventions</h3>
+<ul>
+<li>Indonesian is the primary document language; technical terms may be English.</li>
+<li>The English version <code>PRD-v0.3.1.en.*</code> uses identical anchors.</li>
+<li>Decimal numbers use Indonesian format (comma), e.g. <code>4.341,08</code>.</li>
+<li>Heading anchors are explicit <code>{#sX-Y}</code> so they stay stable across languages.</li>
+<li>Requirements carry IDs <code>FR-...</code> and <code>NFR-...</code>.</li>
+<li>Golden numbers always reference <code>testdata/golden.json</code>.</li>
+</ul>
+<h3 id="s1-5">1.5 Audience</h3>
+<p>Developers (Go/HTMX/templ), warehouse operators (acceptance testing), warehouse
+admins, and decision makers who approve scope.</p>
+<h3 id="s1-7">1.7 Implementation status</h3>
+<p>M0 skeleton, M1 importer, M2 calculation+store, M3 API+UI, M4 XLSX export,
+M5 parameters+audit exist in the repo (vertical slice). Missing: <code>templ</code> (UI uses
+HTML/JS), uPlot charts, multi-view workspace, extended archive tree, and <code>.zgb</code>
+backup/restore. See CHANGELOG.</p>
+<h3 id="s1-6">1.6 Revision history &amp; change rules</h3>
+<p>Every change must update three things:</p>
+<ol>
+<li><strong>PRD</strong> — bump version (<code>prd/vX.Y.Z/</code>); old versions are never deleted.</li>
+<li><strong>README</strong> — when the change touches features, repo structure, build, or badges.</li>
+<li><strong>CHANGELOG.md</strong> — add an entry under <code>[Unreleased]</code>, move it on release.</li>
+</ol>
+<p>Classification: bug/hotfix → patch; feature → minor; breaking behavior change →
+minor + migration note. Each completed milestone → commit, push, and (on release)
+tag + GitHub Release.</p>
+<hr>
+<h2 id="s2">2 Product Summary</h2>
+<blockquote>
+<p>Summary: what ZIGMA does, the problem it removes, and its core value.</p>
+</blockquote>
+<h3 id="s2-1">2.1 Name &amp; acronym</h3>
+<pre><code>Z  Zone
+I  Inventory
+G  Gudang (warehouse)
+M  Mutation
+A  Analytics
+</code></pre>
+<p>The name comes from a ceramic motif inside the Excel file (<code>K ZIGMA CREAM</code>,
+<code>K ZIGMA GREY</code>). Binary: <code>zigma-go</code>. Module: <code>github.com/ragiljarvis-max/zigma-go</code>.</p>
+<h3 id="s2-2">2.2 Problem</h3>
+<ul>
+<li>Reports are built manually in Excel: 377 formulas, per-size hardcoded row ranges.</li>
+<li>Pasted constants (<code>54</code>, <code>41</code>, <code>164</code>, <code>31</code>) do not change when data changes.</li>
+<li>Dirty ERP data: the <code>Total</code> row is counted, some rows are inconsistent, duplicates.</li>
+<li>No audit: who changed a parameter, when, from which file.</li>
+<li>No fast way to filter one cell or assess warehouse occupancy.</li>
+</ul>
+<h3 id="s2-3">2.3 Solution</h3>
+<p>The operator imports a single ERP export file. The app reads the <code>BEFORE</code> sheet,
+cleans the data, computes mutation and <code>Total P</code>, shows a capacity/occupancy
+summary, then exports <code>AFTER</code> with live formulas.</p>
+<h3 id="s2-4">2.4 Unique value</h3>
+<ul>
+<li><strong>Single source of numbers</strong> for every calculation; no pasted constants.</li>
+<li><strong>Live-formula export</strong> (not typed values) following <code>AFTER</code>.</li>
+<li><strong>Offline &amp; portable</strong> — one binary, no cloud, no CDN.</li>
+<li><strong>Built-in audit &amp; data quality</strong>: bad rows are flagged, not hidden.</li>
+<li><strong>14 full preset themes</strong>, one source for app and PRD.</li>
+</ul>
+<h3 id="s2-5">2.5 Tagline</h3>
+<blockquote>
+<p>Import <code>BEFORE</code>, get <code>AFTER</code>.</p>
+</blockquote>
+<hr>
+<h2 id="s3">3 Background &amp; Evidence</h2>
+<blockquote>
+<p>Summary: facts recomputed from the fixture; the basis for every rule.</p>
+</blockquote>
+<h3 id="s3-1">3.1 Fixture &amp; source</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File</td>
+<td><code>excel/mutasi.xls</code> (never modify/rename)</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>OLE2 / BIFF8 (old <code>.xls</code>), code page 1252</td>
+</tr>
+<tr>
+<td>Source sheet</td>
+<td><code>BEFORE</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td>32</td>
+</tr>
+<tr>
+<td>Data rows</td>
+<td>1,643 (+ 1 <code>Total</code> row discarded)</td>
+</tr>
+<tr>
+<td>Cells</td>
+<td>13 (FG21…FG37)</td>
+</tr>
+<tr>
+<td>Unique items</td>
+<td>678 (317 motif variants)</td>
+</tr>
+<tr>
+<td>Period</td>
+<td>1–17 October 2026</td>
+</tr>
+</tbody>
+</table>
+<p>The app finds data via the <strong><code>BEFORE</code> sheet name</strong>, not the file name. Format is
+detected from magic bytes (<code>D0 CF 11 E0</code> = OLE2, <code>PK</code> = ZIP).</p>
+<h3 id="s3-2">3.2 Workbook structure</h3>
+<table>
+<thead>
+<tr>
+<th>Sheet</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BEFORE</code></td>
+<td>Raw stock/mutation export for all cells — <strong>input</strong></td>
+</tr>
+<tr>
+<td><code>PERHITUNGAN</code></td>
+<td><strong>Explanation</strong> of column mapping + origin of the 8 KPIs + average block 161–168 (not a test target)</td>
+</tr>
+<tr>
+<td><code>AFTER</code></td>
+<td><strong>Mandatory output target</strong> (A1:J160) — compared value-by-value</td>
+</tr>
+</tbody>
+</table>
+<p>Flow: <code>BEFORE</code> → map columns → compute <code>Total P</code> → summary → <code>AFTER</code>.
+Importing <code>BEFORE</code> <strong>must produce an identical <code>AFTER</code></strong>: 150 rows × 10 columns +
+the 8-KPI block (rows 153–160). <code>PERHITUNGAN</code> is a human illustration, not the app
+reference. The average block <code>161–168</code> exists only in <code>PERHITUNGAN</code>; the app
+computes it to fill the <code>Rata-Rata HP</code>/<code>Rata-Rata Pengambilan</code> KPIs.</p>
+<h3 id="s3-3">3.3 Key fixture numbers</h3>
+<p>Whole file: Σ <code>Saldo Akhir</code> data = <strong>2,159,240</strong>; the <code>Total</code> row writes
+2,159,154 (86 difference from one ERP-bug row). Cell <code>PKF-FG21</code>: 150 rows,
+Σ <code>Saldo Akhir</code> <strong>269,453</strong> dus, Σ <code>Total P</code> <strong>2,279</strong> pallets. Full numbers in
+<code>testdata/golden.json</code>.</p>
+<h3 id="s3-4">3.4 Old Excel problems</h3>
+<ol>
+<li><code>IF(0,0,...)</code> — condition always false, a leftover switch.</li>
+<li><code>ABS(J163:J167)</code> — range, relying on implicit intersection.</li>
+<li><code>L167</code> uses the wrong divisor (<code>132</code> for 30X60, should be <code>96</code>).</li>
+<li>Pasted constants <code>C155</code>, <code>C156</code>, <code>C160</code>, <code>F157</code> are not formulas.</li>
+<li>Hardcoded row ranges per size → stale as soon as order changes.</li>
+<li><code>Total P</code> rounds per row → pallet sum slightly exceeds real capacity.</li>
+</ol>
+<h3 id="s3-5">3.5 Lessons adopted</h3>
+<ul>
+<li>Group by <strong>size value</strong>, not row position.</li>
+<li>Compute every indicator from data + parameters; no pasted numbers.</li>
+<li>Flag rows whose balance identity fails; never stay silent.</li>
+<li>Export must contain formulas, not dead values.</li>
+</ul>
+<hr>
+<h2 id="s4">4 Personas &amp; Workflow</h2>
+<blockquote>
+<p>Summary: who uses it, for what, and the main/alternate flows.</p>
+</blockquote>
+<h3 id="s4-1">4.1 Warehouse operator</h3>
+<p>Imports daily/weekly files, checks the quality report, filters by cell/size, and
+sends the <code>AFTER</code> result. Needs speed, clarity, few clicks.</p>
+<h3 id="s4-2">4.2 Admin / supervisor</h3>
+<p>Reads per-cell/size/brand recaps: occupancy, remaining capacity, time-to-full,
+and pickup trends. Needs a printable/exportable summary.</p>
+<h3 id="s4-3">4.3 Main flow</h3>
+<ol>
+<li>Open the app → empty page offers an import dropzone.</li>
+<li>Pick a file, enter the period (manual), confirm.</li>
+<li>The app parses, validates, and shows a summary + quality warnings.</li>
+<li>The operator filters by cell/size, inspects the detail drawer, adjusts parameters.</li>
+<li>Export CSV/XLSX; the result follows the <code>AFTER</code> layout.</li>
+</ol>
+<h3 id="s4-4">4.4 Re-import flow</h3>
+<p>Importing a new file for the same period → offer <strong>replace</strong> (that period's data
+is replaced) or <strong>append</strong> (new period). Import history is never deleted.</p>
+<h3 id="s4-5">4.5 Correction &amp; audit flow</h3>
+<p>Every parameter change is recorded in <code>audit_log</code> (who/what/when/old/new).
+Recalculation is automatic; summary and export always stay in sync.</p>
+<hr>
+<h2 id="s5">5 Scope</h2>
+<blockquote>
+<p>Summary: what v1 does, what it does not, and why.</p>
+</blockquote>
+<h3 id="s5-1">5.1 In scope v1</h3>
+<p>Windows portable + Linux static (glibc-free), offline, import <code>.xls</code>/<code>.xlsx</code>
+(any file name), calculation, table + filters, summary, data quality, parameters,
+formatted CSV/XLSX export, audit, autosave, <strong>archive tree</strong> (folders + archives,
+lock/unlock, duplicate, soft delete), <strong><code>.zgb</code> backup/restore</strong>, <strong>multi-cell +
+cell selection (compute &amp; export)</strong>, <strong>uPlot charts (user-chosen)</strong>, <strong>BEFORE+AFTER
+workspace (optional PERHITUNGAN)</strong>, 14 themes, motion system, PRD ID/EN + HTML.</p>
+<h3 id="s5-2">5.2 Out of scope</h3>
+<ul>
+<li>Server/domain deployment, reverse proxy, TLS.</li>
+<li>Multi-user, login, roles, multi-tenant.</li>
+<li>ERP (Vue) integration — see Appendix F (informational).</li>
+<li>Native Android app (separate phase).</li>
+<li>Editing <code>BEFORE</code> data inside the app (read + parameters only).</li>
+</ul>
+<h3 id="s5-3">5.3 Non-goals</h3>
+<p>ZIGMA is not an ERP, not an Excel replacement for editing, not a real-time
+collaboration tool, not cloud storage. It is one step: import → compute → export.</p>
+<h3 id="s5-4">5.4 Platform</h3>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Artifact</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux amd64</td>
+<td><code>zigma-go_V&lt;v&gt;_linux-amd64</code></td>
+<td>static, glibc-free, runs on Ubuntu 20.04</td>
+</tr>
+<tr>
+<td>Windows amd64</td>
+<td><code>zigma-go_V&lt;v&gt;_portable.exe</code></td>
+<td><code>-H=windowsgui</code>, no cmd window</td>
+</tr>
+</tbody>
+</table>
+<p>The desktop window uses Chrome/Edge <code>--app</code>; falls back to the default browser.</p>
+<h3 id="s5-5">5.5 Phases / roadmap</h3>
+<p>Phase 1 desktop (v1) → phase 2 Android (PWA/WebView/native) → phase 3 server &amp; ERP
+(only on an official request). Trend charts (<code>uPlot</code>) deferred to v1.1.</p>
+<hr>
+<h2 id="s6">6 Functional Requirements</h2>
+<blockquote>
+<p>Summary: functional requirements with IDs, priority, acceptance.
+Priority: P0 required for v1, P1 after core, P2 backlog.</p>
+</blockquote>
+<h3 id="s6-1">6.1 Import</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-101</td>
+<td>Manual import via UI/dropzone and <code>-import</code> flag</td>
+<td>P0</td>
+<td>No automatic import at start</td>
+</tr>
+<tr>
+<td>FR-102</td>
+<td>Support <code>.xls</code> OLE2/BIFF8 and <code>.xlsx</code> ZIP</td>
+<td>P0</td>
+<td>Both formats give identical results</td>
+</tr>
+<tr>
+<td>FR-103</td>
+<td>Detect format from magic bytes, not extension</td>
+<td>P0</td>
+<td>Wrong extension still correct</td>
+</tr>
+<tr>
+<td>FR-104</td>
+<td>Find data via the <code>BEFORE</code> sheet; if absent, scan all sheets</td>
+<td>P0</td>
+<td>File &amp; sheet names free</td>
+</tr>
+<tr>
+<td>FR-105</td>
+<td>Discard <code>Total</code>/empty rows</td>
+<td>P0</td>
+<td>1,643 data rows from fixture</td>
+</tr>
+<tr>
+<td>FR-106</td>
+<td>Period entered manually, saved as metadata</td>
+<td>P0</td>
+<td>Shown in summary &amp; export</td>
+</tr>
+<tr>
+<td>FR-107</td>
+<td>File hash (SHA-256) + import time</td>
+<td>P1</td>
+<td>Stored in <code>archives</code></td>
+</tr>
+<tr>
+<td>FR-108</td>
+<td>Replace/append mode for the same period</td>
+<td>P1</td>
+<td>No duplicate data</td>
+</tr>
+<tr>
+<td>FR-109</td>
+<td>Message when <code>BEFORE</code> is missing; list available sheets</td>
+<td>P0</td>
+<td>Clear message</td>
+</tr>
+<tr>
+<td>FR-110</td>
+<td>Report rows with column count ≠ 32</td>
+<td>P1</td>
+<td>Rows enter the quality report</td>
+</tr>
+<tr>
+<td>FR-111</td>
+<td>Any file/folder name (random ERP download)</td>
+<td>P0</td>
+<td>Import succeeds without inspecting the name</td>
+</tr>
+<tr>
+<td>FR-112</td>
+<td>Structural detection: 32 columns + correct key column order</td>
+<td>P0</td>
+<td>Correct layout accepted</td>
+</tr>
+<tr>
+<td>FR-113</td>
+<td>Layout registry: <code>v1</code> = current 32 columns; <code>v2</code> later without core changes</td>
+<td>P0</td>
+<td><code>layout_version</code> stored</td>
+</tr>
+<tr>
+<td>FR-114</td>
+<td>Reject unknown layout + show diff (missing/extra/order) and sheet list</td>
+<td>P0</td>
+<td>Message guides the user</td>
+</tr>
+<tr>
+<td>FR-115</td>
+<td>Manual column mapping (fallback) for deviating files</td>
+<td>P2</td>
+<td>Can be mapped</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-2">6.2 Calculation</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-201</td>
+<td>Full balance identity (all signed columns)</td>
+<td>P0</td>
+<td>1,642/1,643 match; row 71 flagged</td>
+</tr>
+<tr>
+<td>FR-202</td>
+<td><code>Total P = ceil(Saldo Akhir / pallet fill)</code></td>
+<td>P0</td>
+<td>Σ 2,279 pallets for FG21</td>
+</tr>
+<tr>
+<td>FR-203</td>
+<td>Size normalization (<code>30.00X30.00</code>→<code>30X30</code>)</td>
+<td>P0</td>
+<td>5 canonical sizes</td>
+</tr>
+<tr>
+<td>FR-204</td>
+<td>Brand derivation from code/<code>M</code> column (<code>A</code>/<code>P</code>)</td>
+<td>P1</td>
+<td>Per-brand recap</td>
+</tr>
+<tr>
+<td>FR-205</td>
+<td>Also show balance/fill without rounding</td>
+<td>P1</td>
+<td>Extra info in drawer</td>
+</tr>
+<tr>
+<td>FR-206</td>
+<td>Averages per period and per day</td>
+<td>P0</td>
+<td>Does not mimic the Excel ambiguity</td>
+</tr>
+<tr>
+<td>FR-207</td>
+<td>Total P = 0 for balance ≤ 0</td>
+<td>P0</td>
+<td>No negative pallets</td>
+</tr>
+<tr>
+<td>FR-208</td>
+<td>Flag unknown sizes, never silently yield 0</td>
+<td>P0</td>
+<td>Clear error</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-3">6.3 Table &amp; search</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-301</td>
+<td>Per-column filter (incl. <code>!=</code>, range)</td>
+<td>P0</td>
+<td>Results &amp; aggregates follow filter</td>
+</tr>
+<tr>
+<td>FR-302</td>
+<td>Multi-column sort (Shift+click)</td>
+<td>P1</td>
+<td>Order persists after reload</td>
+</tr>
+<tr>
+<td>FR-303</td>
+<td>Omni wildcard <code>*</code> search (e.g. <code>*GREY*40.00X40*</code>)</td>
+<td>P0</td>
+<td>Matches across columns</td>
+</tr>
+<tr>
+<td>FR-304</td>
+<td>Paging/segmented so the DOM stays light at 1,643 rows</td>
+<td>P0</td>
+<td>Stays responsive</td>
+</tr>
+<tr>
+<td>FR-305</td>
+<td>Active filter chips, removable one by one</td>
+<td>P1</td>
+<td>Clear state</td>
+</tr>
+<tr>
+<td>FR-306</td>
+<td>Detail drawer + source row number</td>
+<td>P0</td>
+<td>Audit back to the file</td>
+</tr>
+<tr>
+<td>FR-307</td>
+<td>Copy cell/row as TSV</td>
+<td>P1</td>
+<td>Clean paste into Excel</td>
+</tr>
+<tr>
+<td>FR-308</td>
+<td>Table keyboard navigation</td>
+<td>P1</td>
+<td>Arrow + Enter</td>
+</tr>
+<tr>
+<td>FR-309</td>
+<td>Highlight search results</td>
+<td>P2</td>
+<td>Mark in results</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-4">6.4 Summary &amp; KPI</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-401</td>
+<td>KPI: filled, capacity, available, time-to-full, occupancy</td>
+<td>P0</td>
+<td>Matches golden numbers</td>
+</tr>
+<tr>
+<td>FR-402</td>
+<td>Per-size recap (pallets, dus, share, row allocation)</td>
+<td>P0</td>
+<td>Matches <code>golden.json</code></td>
+</tr>
+<tr>
+<td>FR-403</td>
+<td>Per-brand recap (A/P)</td>
+<td>P1</td>
+<td>Separate table</td>
+</tr>
+<tr>
+<td>FR-404</td>
+<td>KPIs follow the table filter</td>
+<td>P0</td>
+<td>Consistent</td>
+</tr>
+<tr>
+<td>FR-405</td>
+<td>Configurable occupancy threshold + warning strip</td>
+<td>P2</td>
+<td>Color + text</td>
+</tr>
+<tr>
+<td>FR-406</td>
+<td>What-if slider (avg HP / pickup)</td>
+<td>P2</td>
+<td>Estimate updates live</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-5">6.5 Data quality</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-501</td>
+<td>List of balance-identity mismatches + difference</td>
+<td>P0</td>
+<td>Row 71 appears</td>
+</tr>
+<tr>
+<td>FR-502</td>
+<td>Detect <code>Item+Lot</code> duplicates (within &amp; across cells)</td>
+<td>P1</td>
+<td>Warning</td>
+</tr>
+<tr>
+<td>FR-503</td>
+<td>Warn on negative computed balance</td>
+<td>P1</td>
+<td>Flagged</td>
+</tr>
+<tr>
+<td>FR-504</td>
+<td>Impact summary: &quot;N rows differ, total difference X dus&quot;</td>
+<td>P0</td>
+<td>One sentence</td>
+</tr>
+<tr>
+<td>FR-505</td>
+<td>Export quality report (CSV)</td>
+<td>P1</td>
+<td>Attachable to reports</td>
+</tr>
+<tr>
+<td>FR-506</td>
+<td>&quot;Show only mismatches&quot; button</td>
+<td>P1</td>
+<td>Quick filter</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-6">6.6 Parameters</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-601</td>
+<td>Parameters in DB: fill/pallet, pallets/row, allocation %, total rows</td>
+<td>P0</td>
+<td>Not hardcoded</td>
+</tr>
+<tr>
+<td>FR-602</td>
+<td>Edit via UI, validate Σ allocation = 100%</td>
+<td>P0</td>
+<td>Warning otherwise</td>
+</tr>
+<tr>
+<td>FR-603</td>
+<td>Parameter presets (e.g. 164 rows, expansion 200)</td>
+<td>P2</td>
+<td>Selectable</td>
+</tr>
+<tr>
+<td>FR-604</td>
+<td>Reset to default; changes recorded in audit</td>
+<td>P1</td>
+<td>Full history</td>
+</tr>
+<tr>
+<td>FR-605</td>
+<td>Division-by-zero guard</td>
+<td>P0</td>
+<td>No crash</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-7">6.7 Export</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-701</td>
+<td>CSV follows the <code>AFTER</code> layout</td>
+<td>P0</td>
+<td>Correct header &amp; column order</td>
+</tr>
+<tr>
+<td>FR-702</td>
+<td>XLSX with live formulas (<code>ROUNDUP</code>, <code>SUMIF</code>, <code>AVERAGEIF</code>)</td>
+<td>P0</td>
+<td>Formulas visible in Excel</td>
+</tr>
+<tr>
+<td>FR-703</td>
+<td><code>fullCalcOnLoad</code> + &quot;formula&quot;/&quot;value&quot; mode</td>
+<td>P0</td>
+<td>Selectable</td>
+</tr>
+<tr>
+<td>FR-704</td>
+<td>Metadata: cell, period, generated time, version</td>
+<td>P1</td>
+<td>Top rows of <code>AFTER</code></td>
+</tr>
+<tr>
+<td>FR-705</td>
+<td>Re-read validation of the export before saving</td>
+<td>P0</td>
+<td>Numbers match</td>
+</tr>
+<tr>
+<td>FR-706</td>
+<td>Period-based file name <code>AFTER_FG21_2026-10-01_2026-10-17.xlsx</code></td>
+<td>P1</td>
+<td>Consistent pattern</td>
+</tr>
+<tr>
+<td>FR-707</td>
+<td>Export all cells at once (zip)</td>
+<td>P2</td>
+<td>Monthly archive</td>
+</tr>
+<tr>
+<td>FR-708</td>
+<td>Print/PDF summary via <code>@media print</code></td>
+<td>P2</td>
+<td>Clean layout</td>
+</tr>
+<tr>
+<td>FR-709</td>
+<td>Formatted XLSX: sheets <code>AFTER</code>/<code>PARAMETER</code>/<code>RINGKASAN</code>/<code>KUALITAS</code></td>
+<td>P0</td>
+<td>4 sheets present</td>
+</tr>
+<tr>
+<td>FR-710</td>
+<td>Coloring: header, borders, banded rows, negative numbers red, mismatch highlighted</td>
+<td>P0</td>
+<td>Mirrors <code>AFTER</code> look</td>
+</tr>
+<tr>
+<td>FR-711</td>
+<td>Interactive: freeze panes, autofilter/table, data-validation dropdowns, conditional formatting, hyperlinks, formula-cell comments, sheet protection with parameter cells unlocked</td>
+<td>P0</td>
+<td>Works in Excel/WPS</td>
+</tr>
+<tr>
+<td>FR-712</td>
+<td>Defined names pointing at the <code>PARAMETER</code> block for <code>SUMIF</code>/<code>AVERAGEIF</code>/<code>ROUNDUP</code></td>
+<td>P0</td>
+<td>Live, in-sync formulas</td>
+</tr>
+<tr>
+<td>FR-713</td>
+<td>Total row at the bottom + per-size recap on the <code>RINGKASAN</code> sheet</td>
+<td>P1</td>
+<td>Numbers consistent</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-8">6.8 API</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-801</td>
+<td>Every UI action has a JSON endpoint <code>/api/v1/*</code></td>
+<td>P0</td>
+<td>UI can be split off</td>
+</tr>
+<tr>
+<td>FR-802</td>
+<td>HTML partials for HTMX</td>
+<td>P0</td>
+<td>No manual JSON→DOM</td>
+</tr>
+<tr>
+<td>FR-803</td>
+<td>Versioned, consistent error codes</td>
+<td>P0</td>
+<td>§11</td>
+</tr>
+<tr>
+<td>FR-804</td>
+<td>Empty auth slot (desktop = no-auth)</td>
+<td>P1</td>
+<td>Pluggable middleware</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-9">6.9 Port &amp; lifecycle</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-901</td>
+<td>Default port <code>40110</code>, <code>-port</code> flag, must be 5 digits (10000–65535)</td>
+<td>P0</td>
+<td>Illegal port rejected</td>
+</tr>
+<tr>
+<td>FR-902</td>
+<td>Reuse a healthy ZIGMA instance (<code>/healthz</code> token match)</td>
+<td>P0</td>
+<td>Second process opens the old window then exits</td>
+</tr>
+<tr>
+<td>FR-903</td>
+<td>Kill stale ZIGMA process: PID + executable path + start time</td>
+<td>P0</td>
+<td>Other processes never killed</td>
+</tr>
+<tr>
+<td>FR-904</td>
+<td>5-digit port fallback (<code>40111…40199</code>, then random)</td>
+<td>P0</td>
+<td>Still runs</td>
+</tr>
+<tr>
+<td>FR-905</td>
+<td><code>data/zigma.port</code> + <code>data/zigma.lock</code> (flock)</td>
+<td>P1</td>
+<td>Reuse &amp; audit</td>
+</tr>
+<tr>
+<td>FR-906</td>
+<td>Default bind <code>127.0.0.1</code>; <code>-host</code> explicit</td>
+<td>P0</td>
+<td>Never binds 0.0.0.0 without a flag</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-10">6.10 Themes</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1001</td>
+<td>Picker with 14 presets + <code>System</code>, keyboard, <code>aria-pressed</code>, persist</td>
+<td>P0</td>
+<td>Per §13</td>
+</tr>
+<tr>
+<td>FR-1002</td>
+<td>Deep link <code>?theme=&lt;slug&gt;</code> + anti-flash boot script</td>
+<td>P0</td>
+<td>No flash</td>
+</tr>
+<tr>
+<td>FR-1003</td>
+<td>Single <code>theme/</code> source for PRD and app</td>
+<td>P0</td>
+<td>No manual duplication</td>
+</tr>
+<tr>
+<td>FR-1004</td>
+<td><code>Paper</code> forced on print, not in picker</td>
+<td>P0</td>
+<td>Clean print</td>
+</tr>
+<tr>
+<td>FR-1005</td>
+<td>Theme Gallery in the PRD (Appendix E)</td>
+<td>P1</td>
+<td>14 live cards</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-11">6.11 Motion</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1101</td>
+<td>12-animation catalog per §14</td>
+<td>P1</td>
+<td>Works &amp; smooth</td>
+</tr>
+<tr>
+<td>FR-1102</td>
+<td>KPI count-up (rAF), <code>id-ID</code> format</td>
+<td>P2</td>
+<td>Final number still correct</td>
+</tr>
+<tr>
+<td>FR-1103</td>
+<td>HTMX morph swap (idiomorph) preserves focus/scroll</td>
+<td>P1</td>
+<td>Focus not lost</td>
+</tr>
+<tr>
+<td>FR-1104</td>
+<td>View Transitions for theme/page, crossfade fallback</td>
+<td>P2</td>
+<td>No jumps</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-12">6.12 Local HTTP security</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1201</td>
+<td>Check <code>Host</code> header (anti DNS rebinding)</td>
+<td>P0</td>
+<td>Foreign host rejected</td>
+</tr>
+<tr>
+<td>FR-1202</td>
+<td>Session token for <code>POST/PUT/DELETE</code></td>
+<td>P0</td>
+<td>Mutation without token rejected</td>
+</tr>
+<tr>
+<td>FR-1203</td>
+<td>Reject foreign <code>Origin</code></td>
+<td>P0</td>
+<td>403</td>
+</tr>
+<tr>
+<td>FR-1204</td>
+<td>Request body size limit</td>
+<td>P0</td>
+<td>413 when exceeded</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-13">6.13 Import limits</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1301</td>
+<td>File size limit (e.g. 64 MB) &amp; row limit (e.g. 200,000)</td>
+<td>P0</td>
+<td>Rejected with a message</td>
+</tr>
+<tr>
+<td>FR-1302</td>
+<td><code>.xlsx</code> zip-bomb protection (decompression ratio)</td>
+<td>P0</td>
+<td>Rejected</td>
+</tr>
+<tr>
+<td>FR-1303</td>
+<td>CSV injection sanitization (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>) on export</td>
+<td>P0</td>
+<td><code>'</code> prefix</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-14">6.14 Errors &amp; messages</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1401</td>
+<td>Indonesian, names the file &amp; next step</td>
+<td>P0</td>
+<td>No raw messages</td>
+</tr>
+<tr>
+<td>FR-1402</td>
+<td>Stable error codes for the API</td>
+<td>P0</td>
+<td>§11.6</td>
+</tr>
+<tr>
+<td>FR-1403</td>
+<td>No internal paths leaked to the UI</td>
+<td>P1</td>
+<td>Safe</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-15">6.15 Autosave &amp; audit</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1501</td>
+<td>Computed results + parameters persisted; reopen without re-import</td>
+<td>P0</td>
+<td>Data shown</td>
+</tr>
+<tr>
+<td>FR-1502</td>
+<td>Parameter edit audit log (who/what/when/old/new)</td>
+<td>P1</td>
+<td><code>audit_log</code> table</td>
+</tr>
+<tr>
+<td>FR-1503</td>
+<td>DB backup before migration/large import</td>
+<td>P1</td>
+<td>Backup file exists</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-16">6.16 Archive tree</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1601</td>
+<td>Hybrid archive tree: automatic <code>YYYY/MM</code> groups + manual folders</td>
+<td>P0</td>
+<td>Shown in the archive panel</td>
+</tr>
+<tr>
+<td>FR-1602</td>
+<td>Two node kinds: <code>folder</code> (auto/manual) and <code>archive</code></td>
+<td>P0</td>
+<td>Clear structure</td>
+</tr>
+<tr>
+<td>FR-1603</td>
+<td>Create, rename, move nodes (<code>parent_id</code>)</td>
+<td>P0</td>
+<td>Changes persisted</td>
+</tr>
+<tr>
+<td>FR-1604</td>
+<td>Lock archive/folder; folders inherit to children</td>
+<td>P0</td>
+<td>Children locked too</td>
+</tr>
+<tr>
+<td>FR-1605</td>
+<td>Unlock requires confirmation + audit entry</td>
+<td>P0</td>
+<td>History exists</td>
+</tr>
+<tr>
+<td>FR-1606</td>
+<td>Duplicate = deep copy of rows + parameter snapshot; result unlocked</td>
+<td>P0</td>
+<td>Duplicate is independent</td>
+</tr>
+<tr>
+<td>FR-1607</td>
+<td>Soft delete to Trash</td>
+<td>P0</td>
+<td>Lands in Trash</td>
+</tr>
+<tr>
+<td>FR-1608</td>
+<td>Restore from Trash; hard delete separate</td>
+<td>P0</td>
+<td>Recoverable</td>
+</tr>
+<tr>
+<td>FR-1609</td>
+<td>Locked cannot be changed/deleted/moved</td>
+<td>P0</td>
+<td>Rejected with a message</td>
+</tr>
+<tr>
+<td>FR-1610</td>
+<td>Cell stored as a field + filter, not a folder</td>
+<td>P0</td>
+<td>No per-cell folders</td>
+</tr>
+<tr>
+<td>FR-1611</td>
+<td>New archives auto-placed in the <code>YYYY/MM</code> group from the period</td>
+<td>P0</td>
+<td>Automatic placement</td>
+</tr>
+<tr>
+<td>FR-1612</td>
+<td>Archive search/filter (name, period, cell, hash)</td>
+<td>P1</td>
+<td>Accurate results</td>
+</tr>
+<tr>
+<td>FR-1613</td>
+<td>All archive operations recorded in <code>audit_log</code></td>
+<td>P1</td>
+<td>Full history</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-17">6.17 Backup &amp; restore</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1901</td>
+<td>Formatted <code>.xlsx</code> report export (per archive/folder)</td>
+<td>P0</td>
+<td>Per §6.7</td>
+</tr>
+<tr>
+<td>FR-1902</td>
+<td>Archive/folder backup <code>.zgb</code> (zip: <code>archive.json</code> + <code>rows.csv</code> + sha256)</td>
+<td>P0</td>
+<td>File created</td>
+</tr>
+<tr>
+<td>FR-1903</td>
+<td>Full DB backup + manifest (schema version, time)</td>
+<td>P0</td>
+<td>Stored in <code>backups/</code></td>
+</tr>
+<tr>
+<td>FR-1904</td>
+<td>Restore from <code>.zgb</code>; conflicts → rename/skip/overwrite</td>
+<td>P0</td>
+<td>Choice honored</td>
+</tr>
+<tr>
+<td>FR-1905</td>
+<td>Full DB restore requires restart + safety backup first</td>
+<td>P0</td>
+<td>Safe</td>
+</tr>
+<tr>
+<td>FR-1906</td>
+<td>Verify sha256 on restore; corrupt checksum rejected</td>
+<td>P0</td>
+<td>Rejected</td>
+</tr>
+<tr>
+<td>FR-1907</td>
+<td>Locked archives may be exported/backed up (read-only)</td>
+<td>P0</td>
+<td>Succeeds</td>
+</tr>
+<tr>
+<td>FR-1908</td>
+<td>Audit all backup/restore operations</td>
+<td>P1</td>
+<td>History exists</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-18">6.18 Multi-cell analytics</h3>
+<p>Nama Cell (column <code>C</code> of <code>BEFORE</code>) is a first-class dimension. The fixture contains
+only one cell (<code>PKF-FG21</code>); real imports carry many cells and must be filtered,
+charted, and grouped.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2001</td>
+<td>Multi-select cell filter (checkbox, search, select all/none/invert)</td>
+<td>P0</td>
+<td>Table &amp; aggregates follow</td>
+</tr>
+<tr>
+<td>FR-2002</td>
+<td>Group-by `Cell</td>
+<td>Size</td>
+<td>Brand</td>
+</tr>
+<tr>
+<td>FR-2003</td>
+<td>Collapsible group rows</td>
+<td>P1</td>
+<td>Tidy at 13+ cells</td>
+</tr>
+<tr>
+<td>FR-2004</td>
+<td>Per-cell recap (pallets, dus, rows, share)</td>
+<td>P0</td>
+<td>Matches data</td>
+</tr>
+<tr>
+<td>FR-2005</td>
+<td>Cell × size matrix (pallets/dus/share)</td>
+<td>P0</td>
+<td>Totals consistent</td>
+</tr>
+<tr>
+<td>FR-2006</td>
+<td>Cell list + row counts + &quot;new cell&quot; marker</td>
+<td>P0</td>
+<td>New cells accepted</td>
+</tr>
+<tr>
+<td>FR-2007</td>
+<td>Normalize <code>PKF-FG21</code> → unit <code>PKF</code>, cell <code>FG21</code></td>
+<td>P1</td>
+<td>Unit grouping correct</td>
+</tr>
+<tr>
+<td>FR-2008</td>
+<td><code>cells</code> master feeds the dropdown (not a rejecting whitelist)</td>
+<td>P0</td>
+<td>Unknown cells still accepted</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-19">6.19 Cell selection (compute &amp; export)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2010</td>
+<td>Cell selection persisted per archive (<code>cell_selection</code>)</td>
+<td>P0</td>
+<td>Stored</td>
+</tr>
+<tr>
+<td>FR-2011</td>
+<td>Default: when empty → <strong>all cells</strong> included</td>
+<td>P0</td>
+<td>Correct default</td>
+</tr>
+<tr>
+<td>FR-2012</td>
+<td>Skipped cells removed from KPI/recap/occupancy/estimate/export</td>
+<td>P0</td>
+<td>Server recomputes</td>
+</tr>
+<tr>
+<td>FR-2013</td>
+<td>Selection is separate from the view filter (two layers)</td>
+<td>P0</td>
+<td>No interference</td>
+</tr>
+<tr>
+<td>FR-2014</td>
+<td>Locked archive → selection frozen until unlock</td>
+<td>P0</td>
+<td>Rejected while locked</td>
+</tr>
+<tr>
+<td>FR-2015</td>
+<td>Selection changes recorded in audit</td>
+<td>P1</td>
+<td>History exists</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-20">6.20 Charts (uPlot)</h3>
+<p>All charts use <code>uPlot</code> (vendored, offline). The user picks the type via the chart
+picker. Charts follow the filter + cell selection and share one aggregate source
+with the table.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2101</td>
+<td>Types: line, area, stepped, bar, grouped bar, stacked bar, 100% stacked, scatter, heatmap (plugin)</td>
+<td>P0</td>
+<td>Selectable</td>
+</tr>
+<tr>
+<td>FR-2102</td>
+<td>No donut/gauge → replaced by 100% stacked + occupancy threshold bar</td>
+<td>P0</td>
+<td>Clear alternative</td>
+</tr>
+<tr>
+<td>FR-2103</td>
+<td>Entrance animation (rAF: bars grow, line draws)</td>
+<td>P0</td>
+<td>Smooth, no jank</td>
+</tr>
+<tr>
+<td>FR-2104</td>
+<td><code>prefers-reduced-motion</code> → final values immediately</td>
+<td>P0</td>
+<td>Animation off</td>
+</tr>
+<tr>
+<td>FR-2105</td>
+<td>Colors from the 14 theme tokens</td>
+<td>P0</td>
+<td>Follows theme</td>
+</tr>
+<tr>
+<td>FR-2106</td>
+<td>Legend, tooltip, labeled axes + units, occupancy threshold, mismatch annotation</td>
+<td>P0</td>
+<td>Informative</td>
+</tr>
+<tr>
+<td>FR-2107</td>
+<td>Data-table fallback + <code>aria-label</code> + keyboard focus</td>
+<td>P0</td>
+<td>A11y passes</td>
+</tr>
+<tr>
+<td>FR-2108</td>
+<td>Responsive <code>ResizeObserver</code>; <code>destroy()</code> on HTMX swap (no leak)</td>
+<td>P0</td>
+<td>No leak after ≥10 swaps</td>
+</tr>
+<tr>
+<td>FR-2109</td>
+<td>Trend across cells within one archive</td>
+<td>P0</td>
+<td>Correct</td>
+</tr>
+<tr>
+<td>FR-2110</td>
+<td>Trend across periods/archives</td>
+<td>P1</td>
+<td>Needs ≥2 archives</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-21">6.21 Multi-view workspace</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2201</td>
+<td><code>BEFORE</code> + <code>AFTER</code> panels active; <code>PERHITUNGAN</code> optional (hidden by default)</td>
+<td>P0</td>
+<td>Toggle available</td>
+</tr>
+<tr>
+<td>FR-2202</td>
+<td>View modes: snippet all (default), focus one, tiled, sheet tabs</td>
+<td>P0</td>
+<td>Switchable</td>
+</tr>
+<tr>
+<td>FR-2203</td>
+<td>Snippet = compact card with no row DOM</td>
+<td>P0</td>
+<td>DOM ~0</td>
+</tr>
+<tr>
+<td>FR-2204</td>
+<td>Virtual scroll on full panels</td>
+<td>P0</td>
+<td>60 fps</td>
+</tr>
+<tr>
+<td>FR-2205</td>
+<td>Linked filter across panels (default on)</td>
+<td>P0</td>
+<td>Consistent</td>
+</tr>
+<tr>
+<td>FR-2206</td>
+<td>Linked scroll + cross-highlight rows via <code>source_row</code> (default on)</td>
+<td>P0</td>
+<td>Accurate highlight</td>
+</tr>
+<tr>
+<td>FR-2207</td>
+<td><code>saldo_akhir_file</code> ↔ <code>saldo_akhir_calc</code> diff highlighted</td>
+<td>P1</td>
+<td>Visible</td>
+</tr>
+<tr>
+<td>FR-2208</td>
+<td>Layout persisted (localStorage + archive)</td>
+<td>P1</td>
+<td>Restored after reload</td>
+</tr>
+<tr>
+<td>FR-2210</td>
+<td><code>Ringankan</code>/<code>Tampilkan</code> per panel + all</td>
+<td>P0</td>
+<td>Manual</td>
+</tr>
+<tr>
+<td>FR-2211</td>
+<td><strong>No auto-unmount</strong>; user action only</td>
+<td>P0</td>
+<td>No automatic unmount</td>
+</tr>
+<tr>
+<td>FR-2212</td>
+<td>DOM indicator: nodes per panel, total nodes, mounted panels, memory estimate</td>
+<td>P0</td>
+<td>Measurable</td>
+</tr>
+<tr>
+<td>FR-2213</td>
+<td>Render scope: <code>Visible · Per period · Per cell · All</code></td>
+<td>P1</td>
+<td>Works</td>
+</tr>
+<tr>
+<td>FR-2214</td>
+<td>Re-render restores state (scroll, sort, filter, columns, open rows)</td>
+<td>P0</td>
+<td>State restored</td>
+</tr>
+<tr>
+<td>FR-2215</td>
+<td>Unrender never deletes data; export still works</td>
+<td>P0</td>
+<td>Data intact</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-22">6.22 KPI summary (<code>AFTER</code> block 153–160)</h3>
+<p>Eight KPIs with the exact sheet labels. All <strong>computed</strong> from data + parameters (no
+pasted constants). Cards show the rounded value like <code>AFTER</code>; tooltips show the
+full value + formula.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>KPI</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-407a</td>
+<td>Total Capacity (Pallet)</td>
+<td>P0</td>
+<td>4,341.08 for FG21</td>
+</tr>
+<tr>
+<td>FR-407b</td>
+<td>Filled (Pallet)</td>
+<td>P0</td>
+<td>2,279 for FG21</td>
+</tr>
+<tr>
+<td>FR-407c</td>
+<td>Avg HP (Pallet)</td>
+<td>P0</td>
+<td>54.2589… (card 54)</td>
+</tr>
+<tr>
+<td>FR-407d</td>
+<td>Avg Pickup (P)</td>
+<td>P0</td>
+<td>41</td>
+</tr>
+<tr>
+<td>FR-407e</td>
+<td>Available Capacity (P)</td>
+<td>P0</td>
+<td>2,062.08</td>
+</tr>
+<tr>
+<td>FR-407f</td>
+<td>Days-to-full</td>
+<td>P0</td>
+<td>38.186666…</td>
+</tr>
+<tr>
+<td>FR-407g</td>
+<td>Net Inflow (P)</td>
+<td>P0</td>
+<td>13.2589… (card 13)</td>
+</tr>
+<tr>
+<td>FR-407h</td>
+<td>Total Rows</td>
+<td>P0</td>
+<td>Parameter (164), adjustable</td>
+</tr>
+<tr>
+<td>FR-407i</td>
+<td>KPI per cell + aggregate; follows selection + filter; formula tooltip</td>
+<td>P0</td>
+<td>Consistent</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="s7">7 Business Rules &amp; Formulas</h2>
+<blockquote>
+<p>Summary: the source of truth for calculation. If it conflicts with the file,
+the file wins, then the document is fixed.</p>
+</blockquote>
+<h3 id="s7-1">7.1 Balance identity</h3>
+<pre><code>Saldo Akhir = Saldo Awal
+            + Receipt Hasil Produksi + Inter Org In − Inter Org Out − Issuing
+            + Hasil Produksi + Koreksi Hasil Produksi
+            − Pemakaian Produksi + Koreksi Pemakaian Produksi
+            + Transfer Hasil Produksi + Bpb + Bpr + Adjustment
+            + Spb + Tac In + Tac Out + Ship Confirm + Other
+</code></pre>
+<p>Columns <code>Spb</code>, <code>Tac Out</code>, <code>Issuing</code>, <code>Pemakaian Produksi</code> are already negative in
+the file. <code>Bpr</code> is signed <strong>+</strong> (v0.4.0 correction). Holds in 1,642/1,643 rows.</p>
+<h3 id="s7-2">7.2 Total P</h3>
+<pre><code>Total P = ceil( Saldo Akhir / pallet_fill(size) )
+</code></pre>
+<p>Excel <code>ROUNDUP</code> = away-from-zero. Balance ≤ 0 → 0 pallets. Rounding is per row
+(kept as a working habit); the unrounded value is also shown.</p>
+<h3 id="s7-3">7.3 Fill standards &amp; allocation</h3>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Dus/pallet</th>
+<th>Pallets/row</th>
+<th>Row allocation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30X30</td>
+<td>108</td>
+<td>35</td>
+<td>5%</td>
+</tr>
+<tr>
+<td>25X40</td>
+<td>132</td>
+<td>28</td>
+<td>51%</td>
+</tr>
+<tr>
+<td>40X40</td>
+<td>96</td>
+<td>15</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>20X40</td>
+<td>120</td>
+<td>28</td>
+<td>28%</td>
+</tr>
+<tr>
+<td>30X60</td>
+<td>96</td>
+<td>35</td>
+<td>1%</td>
+</tr>
+</tbody>
+</table>
+<p>Total warehouse rows: <strong>164</strong>. Σ allocation must be 100%.</p>
+<h3 id="s7-4">7.4 Capacity &amp; occupancy</h3>
+<pre><code>capacity_pallets(size)  = row_allocation × pallets_per_row
+capacity_dus(size)      = capacity_pallets × dus_per_pallet
+occupancy_dus           = Σ saldo_akhir / Σ capacity_dus
+filled_pallets          = Σ Total P
+days_to_full            = (capacity_pallets − filled_pallets) / avg_HP_per_day
+</code></pre>
+<p>FG21: capacity 4,341.08 pallets / 535,355.04 dus; occupancy 50.33%.</p>
+<h3 id="s7-5">7.5 Period vs daily averages</h3>
+<p>The old Excel computed averages per item row, not per day, then used that for
+&quot;time-to-full&quot; — ambiguous. ZIGMA shows both: per-period and per-day average
+(divisor = number of days in the period).</p>
+<h3 id="s7-6">7.6 Row 71 exception</h3>
+<p><code>K OAKWOOD CREAM 40.00X40.00 (A)</code> lot <code>42K</code>, FG21: <code>BEFORE</code> writes Saldo Akhir
+86, correct computation 0 (transfer out). The app uses the computed value (0) and
+flags this row as a mismatch.</p>
+<h3 id="s7-7">7.7 Size &amp; brand normalization</h3>
+<ul>
+<li>Size: <code>30.00X30.00</code> / <code>30X30</code> / <code>30 x 30</code> → <code>30X30</code>.</li>
+<li>Brand: <code>ASIA TILE *</code> → <code>A</code>, <code>PLATINUM *</code> → <code>P</code>. When available, deriving from the
+item code (<code>F1A</code>/<code>F1P</code>/<code>F2B</code>/<code>F2Q</code>/<code>F2S</code>) is more reliable than the <code>T</code> column.</li>
+</ul>
+<h3 id="s7-8">7.8 Rounding</h3>
+<ul>
+<li><code>Total P</code> = ceil (away-from-zero), per row.</li>
+<li>Averages shown at 2 decimals.</li>
+<li>No currency; all values are dus/pallets (integer) + decimal averages.</li>
+<li>Display formatting via <code>Intl.NumberFormat('id-ID')</code>.</li>
+</ul>
+<h3 id="s7-9">7.9 KPI summary block (rows 153–160)</h3>
+<p>The source of truth is the <code>AFTER</code> sheet rows 153–160. All values are computed:</p>
+<pre><code>Total Capacity (Pallet) = Σ size (row_allocation × pallets_per_row)
+Filled (Pallet)         = Σ Total P over selected cells
+Available Capacity (P)  = Total Capacity − Filled
+Days-to-full            = Available Capacity / Avg HP
+Net Inflow (P)          = Avg HP − Avg Pickup
+Total Rows              = warehouse parameter (default 164)
+</code></pre>
+<p>Compare with the sheet: <code>C153=4,341.08</code>, <code>C154=2,279</code>, <code>C155=54</code> (computed
+54.2589…), <code>C156=41</code>, <code>C157=2,062.08</code>, <code>C158=38.186666…</code> (sheet uses constant 54; the app computes 38.004458 from avgHP 54.258898), <code>C159=13</code> (computed
+13.2589…), <code>C160=164</code>. Three sheet values are pasted constants; the app computes
+them.</p>
+<h3 id="s7-10">7.10 Avg HP &amp; Pickup (block 161–168)</h3>
+<p>This block exists only in <code>PERHITUNGAN</code> (illustration). Verbatim formulas:</p>
+<pre><code>F163..F167 = AVERAGE(Hasil Produksi) per size   ' dus
+G163..G167 = F/fill(size)                       ' pallets
+G168       = SUM(...)                           ' Avg HP = 54.2589…
+
+J163..J167 = AVERAGE(Spb) per size              ' negative dus
+K163..K167 = ABS(...)                           ' BUG: ABS(range)
+L163..L167 = ROUNDUP(K/fill,0)                  ' BUG: L167 divisor 132 (should be 96)
+L168       = SUM(...)                           ' Avg Pickup = 41
+</code></pre>
+<p>Neutral specification:</p>
+<pre><code>rows(size)            = valued rows with that size_key
+avg_HP_dus(size)      = AVERAGE(Hasil Produksi) over rows(size)
+avg_HP_pallet(size)   = avg_HP_dus(size) / fill(size)
+AvgHP                 = Σ size avg_HP_pallet(size)
+
+avg_Pickup_dus(size)    = ABS(AVERAGE(Spb)) over rows(size)
+avg_Pickup_pallet(size) = ROUNDUP(avg_Pickup_dus/fill, 0)
+AvgPickup               = Σ size avg_Pickup_pallet(size)
+</code></pre>
+<p>Rules: default basis is <strong>per item</strong> (as in the file); an optional <strong>per day</strong> basis
+(divisor = number of days) is an extra view. <code>AVERAGE</code> skips empty cells but counts
+0; a size with no rows contributes 0 (not an error). Bug fixes: <code>ABS</code> per value,
+divisor <code>30X60 = 96</code>.</p>
+<hr>
+<h2 id="s8">8 Non-Functional Requirements</h2>
+<blockquote>
+<p>Summary: offline, build, performance, a11y, contrast, security, limits,
+migration, compatibility, diagnostics.</p>
+</blockquote>
+<h3 id="s8-1">8.1 Offline &amp; portability</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-101</td>
+<td>Fully functional without internet; no telemetry/CDN</td>
+</tr>
+<tr>
+<td>NFR-102</td>
+<td>UI assets embedded (<code>go:embed</code>); one self-contained binary</td>
+</tr>
+<tr>
+<td>NFR-103</td>
+<td>Data defaults beside the binary when writable; falls back to an OS folder</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-2">8.2 Build &amp; binary</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-201</td>
+<td><code>CGO_ENABLED=0</code>; static, glibc-free; Windows portable without DLLs</td>
+</tr>
+<tr>
+<td>NFR-202</td>
+<td>Every build produces both platforms</td>
+</tr>
+<tr>
+<td>NFR-203</td>
+<td>Build does not require Docker/Podman</td>
+</tr>
+<tr>
+<td>NFR-204</td>
+<td>Release build does not require <code>templ</code> (generated committed)</td>
+</tr>
+<tr>
+<td>NFR-205</td>
+<td>Mandatory guards: <code>statically linked</code>, <code>ldd</code> not dynamic, <code>CGO_ENABLED=0</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-3">8.3 Performance</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-301</td>
+<td>First paint 150 rows &lt; 1 s; 1,643 rows &lt; 2 s</td>
+</tr>
+<tr>
+<td>NFR-302</td>
+<td>Long task during filter/sort &lt; 50 ms</td>
+</tr>
+<tr>
+<td>NFR-303</td>
+<td>CLS &lt; 0.1</td>
+</tr>
+<tr>
+<td>NFR-304</td>
+<td>JS ≤ 30 KB gzip; CSS ≤ 18 KB gzip</td>
+</tr>
+<tr>
+<td>NFR-305</td>
+<td>Animations use only <code>transform</code>/<code>opacity</code>/<code>filter</code>; no layout thrash</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-4">8.4 Accessibility</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-401</td>
+<td>Visible focus, <code>focus-visible</code>, skip link, <code>aria-current</code> on TOC</td>
+</tr>
+<tr>
+<td>NFR-402</td>
+<td>Focus trap on drawer/dialog; focus returns to the trigger</td>
+</tr>
+<tr>
+<td>NFR-403</td>
+<td><code>aria-live</code> for toasts &amp; row counts</td>
+</tr>
+<tr>
+<td>NFR-404</td>
+<td>Table navigation via keyboard</td>
+</tr>
+<tr>
+<td>NFR-405</td>
+<td>Semantic tables (<code>scope</code>, <code>aria-sort</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-5">8.5 Contrast &amp; themes</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-501</td>
+<td>Text/background contrast ≥ 4.5:1; accent ≥ 3:1; visible focus</td>
+</tr>
+<tr>
+<td>NFR-502</td>
+<td>Each theme differs ≥ 4 of 6 axes (palette, gradient, texture, typography, shape, motion)</td>
+</tr>
+<tr>
+<td>NFR-503</td>
+<td><code>prefers-reduced-motion</code> disables all animation</td>
+</tr>
+<tr>
+<td>NFR-504</td>
+<td>No external fonts; system stack per theme</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-6">8.6 Security</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-601</td>
+<td>Loopback bind by default; no public bind without a flag</td>
+</tr>
+<tr>
+<td>NFR-602</td>
+<td>Check <code>Host</code>/<code>Origin</code>; token for mutations</td>
+</tr>
+<tr>
+<td>NFR-603</td>
+<td>No secrets in logs; no internal paths in the UI</td>
+</tr>
+<tr>
+<td>NFR-604</td>
+<td>Input sanitization &amp; body limits</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-7">8.7 Resource limits</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-701</td>
+<td>Limits on file size, rows, and import memory</td>
+</tr>
+<tr>
+<td>NFR-702</td>
+<td>Large imports streamed where possible</td>
+</tr>
+<tr>
+<td>NFR-703</td>
+<td>DB WAL + <code>busy_timeout</code>; single writer</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-8">8.8 Migration &amp; data safety</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-801</td>
+<td><code>PRAGMA user_version</code>; idempotent migrations</td>
+</tr>
+<tr>
+<td>NFR-802</td>
+<td>Automatic backup before migration; no destructive operations</td>
+</tr>
+<tr>
+<td>NFR-803</td>
+<td>Restore test must pass</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-9">8.9 Compatibility</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-901</td>
+<td>Runs on Ubuntu 20.04 (glibc 2.31) and Windows 10/11</td>
+</tr>
+<tr>
+<td>NFR-902</td>
+<td>Window <code>--app</code> Chrome/Edge; default-browser fallback</td>
+</tr>
+<tr>
+<td>NFR-903</td>
+<td>Times stored in UTC; localized only for display</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-10">8.10 Logging &amp; diagnostics</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-1001</td>
+<td><code>log/slog</code>; level via flag; rotation into the data folder</td>
+</tr>
+<tr>
+<td>NFR-1002</td>
+<td><code>/healthz</code> returns version, pid, token</td>
+</tr>
+<tr>
+<td>NFR-1003</td>
+<td><code>-version</code> prints version + build stamp</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-11">8.11 Client &amp; chart budget</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-1101</td>
+<td>JS ≤ 60 KB gzip (htmx + idiomorph + auto-animate + uPlot + app)</td>
+</tr>
+<tr>
+<td>NFR-1102</td>
+<td>CSS ≤ 20 KB gzip</td>
+</tr>
+<tr>
+<td>NFR-1103</td>
+<td>uPlot vendored locally; no CDN; works offline</td>
+</tr>
+<tr>
+<td>NFR-1104</td>
+<td><code>uPlot.destroy()</code> on HTMX swap; no leak after ≥10 swaps</td>
+</tr>
+<tr>
+<td>NFR-1105</td>
+<td>Chart aggregation server-side; render-point cap; <code>transform/opacity</code> animation</td>
+</tr>
+<tr>
+<td>NFR-1106</td>
+<td>Chart animation off under <code>prefers-reduced-motion</code>; paused when tab hidden</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-12">8.12 Workspace &amp; unrender</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-1201</td>
+<td>Snippet panels hold 0 row nodes</td>
+</tr>
+<tr>
+<td>NFR-1202</td>
+<td>Only visible panels are rendered (IntersectionObserver + <code>content-visibility</code>)</td>
+</tr>
+<tr>
+<td>NFR-1203</td>
+<td>Virtual scroll on full panels; 60 fps</td>
+</tr>
+<tr>
+<td>NFR-1204</td>
+<td>3 full panels open &lt; 2 s</td>
+</tr>
+<tr>
+<td>NFR-1205</td>
+<td>Unrender &lt; 50 ms; re-render &lt; 300 ms</td>
+</tr>
+<tr>
+<td>NFR-1206</td>
+<td><strong>No auto-unmount</strong>; user action only</td>
+</tr>
+<tr>
+<td>NFR-1207</td>
+<td>DOM indicator accurate (nodes per panel + total)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="s9">9 Architecture &amp; Stack</h2>
+<blockquote>
+<p>Summary: principles, components, folders, dependencies, templ &amp; theme rules,
+data flow.</p>
+</blockquote>
+<h3 id="s9-1">9.1 Principles</h3>
+<ul>
+<li>One binary; no extra runtime.</li>
+<li>API-first: the HTMX UI uses the same JSON endpoints as future consumers.</li>
+<li>All numbers computed; no pasted constants.</li>
+<li>Theme = single source, used by PRD + app.</li>
+</ul>
+<h3 id="s9-2">9.2 Components</h3>
+<p><code>importer</code> (read &amp; validate), <code>calc</code> (compute), <code>store</code> (SQLite), <code>server</code> (API +
+HTMX render), <code>web</code> (templ + assets), <code>theme</code> (CSS/JSON).</p>
+<h3 id="s9-3">9.3 Folder structure</h3>
+<pre><code>main.go version.go paths.go assets.go db.go routes.go
+importer/   xls.go xlsx.go import.go
+calc/       calc.go rekap.go
+store.go
+web/        layout.templ components/ partials/ *_templ.go assets/
+theme/      tokens.css themes.css print.css motion.css themes.json
+prd/        v0.3.1/ tools/prdgen/
+testdata/   golden.json
+docs/       adr/
+</code></pre>
+<h3 id="s9-4">9.4 Dependencies &amp; versions</h3>
+<table>
+<thead>
+<tr>
+<th>Dependency</th>
+<th>Version</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go</td>
+<td>1.27</td>
+<td>language &amp; toolchain</td>
+</tr>
+<tr>
+<td><code>modernc.org/sqlite</code></td>
+<td>latest</td>
+<td>pure-Go SQLite (no cgo)</td>
+</tr>
+<tr>
+<td><code>github.com/xuri/excelize/v2</code></td>
+<td>v2.11</td>
+<td><code>.xlsx</code> + formula writing</td>
+</tr>
+<tr>
+<td><code>github.com/shakinm/xlsReader</code></td>
+<td>v0.9.12</td>
+<td><code>.xls</code> BIFF8</td>
+</tr>
+<tr>
+<td><code>github.com/a-h/templ</code></td>
+<td>v0.3.1070</td>
+<td>UI templating</td>
+</tr>
+<tr>
+<td>Pico CSS</td>
+<td>v2</td>
+<td>base CSS (vendored)</td>
+</tr>
+<tr>
+<td>HTMX</td>
+<td>v2</td>
+<td>server-driven UI (vendored)</td>
+</tr>
+<tr>
+<td>idiomorph</td>
+<td>0.8.0</td>
+<td>morph swap (vendored)</td>
+</tr>
+<tr>
+<td>auto-animate</td>
+<td>0.10.0</td>
+<td>list animation (vendored)</td>
+</tr>
+<tr>
+<td>uPlot</td>
+<td>1.6.32</td>
+<td>charts (vendored) + own chart controller</td>
+</tr>
+</tbody>
+</table>
+<p>Not used: ORM, web framework, YAML, Mojo, Docker, cgo.</p>
+<h3 id="s9-5">9.5 templ rules</h3>
+<ul>
+<li><code>templ</code> is only for the app UI; the PRD generator stays on <code>html/template</code>.</li>
+<li><code>*_templ.go</code> is committed; the release build never calls <code>templ</code>.</li>
+<li><code>templ fmt</code> is mandatory; CI checks <code>templ generate</code> + <code>git diff --exit-code</code>.</li>
+<li>The templ version is pinned; never <code>@latest</code>.</li>
+</ul>
+<h3 id="s9-6">9.6 Theme single source</h3>
+<p><code>theme/</code> is copied by <code>prd/build.sh</code> into <code>prd/vX/assets/</code>; the app <code>go:embed</code>s the
+same files. No manual duplication.</p>
+<h3 id="s9-7">9.7 Data flow import → AFTER</h3>
+<p><code>BEFORE</code> → format detection → parse → drop <code>Total</code> rows → validate (columns, size,
+balance identity) → store <code>stock_rows</code> → compute <code>Total P</code> &amp; recaps → render UI →
+export CSV/XLSX.</p>
+<h3 id="s9-8">9.8 Error handling</h3>
+<p>Importer/calc errors carry stable codes; the UI shows an Indonesian message + next
+step; detailed logs go to <code>slog</code> without leaking paths to the UI.</p>
+<hr>
+<h2 id="s10">10 Data Model</h2>
+<blockquote>
+<p>Summary: SQLite schema, conventions, migration, backup, retention.</p>
+</blockquote>
+<h3 id="s10-1">10.1 Conventions</h3>
+<p>UTC times (<code>created_at</code>, <code>updated_at</code>); integer autoincrement IDs; dus/pallet
+values as integers; canonical <code>size_key</code>; <code>source_row</code> keeps the original row.</p>
+<h3 id="s10-2">10.2 Table schema</h3>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Main content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>archives</code></td>
+<td>folder/archive, <code>parent_id</code>, name, <code>auto</code>, <code>locked</code>, <code>locked_at/by</code>, <code>deleted_at</code>, source_file, sha256, sheet, <code>layout_version</code>, period, row_count, note, <code>params_snapshot</code>, <code>cell_selection</code></td>
+</tr>
+<tr>
+<td><code>cells</code></td>
+<td>cell name, sub_io_id</td>
+</tr>
+<tr>
+<td><code>stock_rows</code></td>
+<td>32 <code>BEFORE</code> columns + <code>size_key</code>, <code>total_pallet</code>, <code>saldo_akhir_calc</code>, <code>mismatch</code>; <code>archive_id</code></td>
+</tr>
+<tr>
+<td><code>parameters</code></td>
+<td>key/value/unit (global)</td>
+</tr>
+<tr>
+<td><code>size_params</code></td>
+<td>size → dus/pallet, pallets/row, allocation %</td>
+</tr>
+<tr>
+<td><code>audit_log</code></td>
+<td>entity, field, old, new, actor, time</td>
+</tr>
+<tr>
+<td><code>exports</code></td>
+<td>import_id, cell, format, time</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s10-3">10.3 Indexes</h3>
+<p>Indexes on <code>stock_rows(import_id)</code>, <code>stock_rows(cell)</code>, <code>stock_rows(size_key)</code>,
+<code>stock_rows(item_name)</code>, <code>audit_log(created_at)</code>.</p>
+<h3 id="s10-4">10.4 Migration</h3>
+<p>Based on <code>PRAGMA user_version</code>; each step idempotent; backup before version bumps.</p>
+<h3 id="s10-5">10.5 Retention &amp; cleanup</h3>
+<p>Import history is not auto-deleted. A manual &quot;delete import&quot; action also deletes
+related <code>stock_rows</code> (transactional).</p>
+<h3 id="s10-6">10.6 Backup &amp; restore</h3>
+<p>Backup to <code>backups/</code> before migration &amp; large imports; restore is tested and must
+pass.</p>
+<h3 id="s10-7">10.7 Default parameter seed</h3>
+<p>Initial seed from §7.3; editable via the UI; recorded in audit.</p>
+<hr>
+<h2 id="s11">11 API</h2>
+<blockquote>
+<p>Summary: <code>/api/v1</code> contract, HTMX partials, errors, auth slot.</p>
+</blockquote>
+<h3 id="s11-1">11.1 Conventions</h3>
+<p>JSON UTF-8; ISO-8601 UTC times; integer dus/pallet values; error
+<code>{ &quot;error&quot;: { &quot;code&quot;, &quot;message&quot; } }</code>.</p>
+<h3 id="s11-2">11.2 Endpoint list</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/state</code></td>
+<td>status, version, has-data</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/import</code></td>
+<td>multipart import (period, mode)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/rows</code></td>
+<td>filter/sort/page</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/summary</code></td>
+<td>KPI + per-size recap</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/quality</code></td>
+<td>quality report</td>
+</tr>
+<tr>
+<td>GET/PUT</td>
+<td><code>/api/v1/params</code></td>
+<td>parameters</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/export.csv</code></td>
+<td><code>AFTER</code> CSV</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/export.xlsx</code></td>
+<td>formula XLSX</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/audit</code></td>
+<td>audit log</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/cells</code></td>
+<td>cell list + row counts</td>
+</tr>
+<tr>
+<td>GET/PUT</td>
+<td><code>/api/v1/archives/{id}/cells</code></td>
+<td>cell selection (compute &amp; export)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/summary?group=cell</code></td>
+<td>recap + group-by (cell/size/brand/unit)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/series</code></td>
+<td>chart data (server aggregate)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/rows</code></td>
+<td>panel rows (BEFORE/PERHITUNGAN/AFTER, virtual)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/archives</code></td>
+<td>archive tree</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/archives</code></td>
+<td>create folder</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/archives/{id}</code></td>
+<td>rename / move</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/archives/{id}/lock</code></td>
+<td>lock</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/archives/{id}/unlock</code></td>
+<td>unlock</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/archives/{id}/duplicate</code></td>
+<td>duplicate (deep copy)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/archives/{id}/restore</code></td>
+<td>restore from Trash</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/archives/{id}</code></td>
+<td>soft delete</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/archives/{id}/export.xlsx</code></td>
+<td>formatted XLSX export</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/archives/{id}/backup.zgb</code></td>
+<td><code>.zgb</code> backup</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/v1/backups</code></td>
+<td>list / create DB backup</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/restore</code></td>
+<td>restore <code>.zgb</code> / DB backup</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/healthz</code></td>
+<td>version, pid, token</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s11-3">11.3 Request/response example</h3>
+<pre><code>GET /api/v1/rows?cell=PKF-FG21&amp;q=*GREY*40*&amp;sort=total_pallet&amp;dir=desc&amp;page=1
+→ { &quot;total&quot;: 12, &quot;rows&quot;: [ { &quot;item_name&quot;: &quot;...&quot;, &quot;saldo_akhir&quot;: 329, &quot;total_pallet&quot;: 4 } ] }
+</code></pre>
+<h3 id="s11-4">11.4 Auth slot</h3>
+<p>Desktop: no auth. A middleware slot is provided so a future server mode can add
+token/OIDC without changing handlers.</p>
+<h3 id="s11-5">11.5 HTMX partials</h3>
+<p><code>/partials/rows</code>, <code>/partials/summary</code>, <code>/partials/quality</code>, <code>/partials/params</code>
+return HTML; used by HTMX with <code>hx-get</code> and idiomorph.</p>
+<h3 id="s11-6">11.6 Error codes</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BAD_FORMAT</code></td>
+<td>file is not <code>.xls</code>/<code>.xlsx</code></td>
+</tr>
+<tr>
+<td><code>NO_BEFORE</code></td>
+<td><code>BEFORE</code> sheet missing</td>
+</tr>
+<tr>
+<td><code>TOO_LARGE</code></td>
+<td>exceeds file/row limit</td>
+</tr>
+<tr>
+<td><code>UNKNOWN_SIZE</code></td>
+<td>unknown size</td>
+</tr>
+<tr>
+<td><code>PERIOD_REQUIRED</code></td>
+<td>period not filled</td>
+</tr>
+<tr>
+<td><code>FORBIDDEN</code></td>
+<td>invalid Host/Origin/token</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s11-7">11.7 Versioning &amp; deprecation</h3>
+<p>Breaking changes → <code>/api/v2</code>; the old path is kept for at least one minor version.</p>
+<hr>
+<h2 id="s12">12 UI/UX</h2>
+<blockquote>
+<p>Summary: design principles, layout, components, states, interaction, print,
+responsive.</p>
+</blockquote>
+<h3 id="s12-1">12.1 Design principles</h3>
+<p>Clear before pretty; numbers easy to compare; themes never sacrifice legibility.
+Style: Pico CSS + our own tokens, not imitating shadcn.</p>
+<h3 id="s12-2">12.2 Layout &amp; navigation</h3>
+<p>Topbar (active cell, search, theme), sidebar (Archives, Dashboard, Data, Summary,
+Quality, Parameters, Export, Trash, Audit), content area.</p>
+<h3 id="s12-3">12.3 Components</h3>
+<p>KPI card, table (paging/virtual), filter bar + chips, detail drawer, quality
+banner, parameter form, toast, empty state, theme picker, <strong>archive tree</strong>
+(lock/trash badges, context menu, breadcrumb, search).</p>
+<h3 id="s12-4">12.4 Empty / loading / error states</h3>
+<ul>
+<li>Empty: dropzone + format example.</li>
+<li>Loading: skeleton shimmer + progress bar (not a spinner).</li>
+<li>Error: Indonesian message + next step + retry button.</li>
+</ul>
+<h3 id="s12-5">12.5 Table interaction</h3>
+<p>Header click = sort; Shift+click = secondary sort; row click = drawer; right click
+= context (detail, filter motif, copy TSV). Sticky header + total footer.</p>
+<h3 id="s12-6">12.6 Detail drawer</h3>
+<p>All movement columns (zeros hidden by default), the <code>Total P</code> formula
+(e.g. <code>ROUNDUP(96/96)=1</code>), and the source row number in <code>BEFORE</code>.</p>
+<h3 id="s12-7">12.7 Print</h3>
+<p><code>@media print</code>: <code>paper</code> theme, sidebar/TOC/picker hidden, only KPI + recap +
+quality warnings.</p>
+<h3 id="s12-8">12.8 Responsive</h3>
+<p>Desktop 3 columns; tablet 2; mobile 1 with a drawer. The PRD TOC becomes a drawer
+on mobile.</p>
+<h3 id="s12-9">12.9 Language &amp; number format</h3>
+<p>Indonesian UI; numbers via <code>Intl.NumberFormat('id-ID')</code>; units (dus/pallet) in the
+column headers.</p>
+<h3 id="s12-10">12.10 Visual assets</h3>
+<p>PNG @2x diagrams (SVG source): architecture, data-flow, port-lifecycle, erd,
+layer-stack, import-states, milestone, theme-grid, cover, archive-tree,
+xlsx-anatomy, cell-analytics, workspace-layout. Alt text mandatory;
+total &lt; 1.5 MB; no external URLs.</p>
+<h3 id="s12-11">12.11 KPI board</h3>
+<p>Eight cards with the exact sheet labels (<code>Total Kapasitas (Pallet)</code> … <code>Total Baris</code>),
+grouped visually: Capacity · Averages · Estimate. Cards show the rounded value; a
+<code>dihitung</code> badge; tooltips carry the formula + full value. KPIs follow the cell
+selection and filter; a per-cell table sits below the board.</p>
+<h3 id="s12-12">12.12 Multi-view workspace</h3>
+<p><code>BEFORE</code> + <code>AFTER</code> panels active; <code>PERHITUNGAN</code> optional (hidden by default, toggle).
+Modes: <strong>snippet all (default)</strong> · focus one · tiled · sheet tabs (minimize/
+maximize/close/reorder). Per-panel controls: <code>Ringankan</code>/<code>Tampilkan</code>, maximize,
+split. Toolbar: <code>Ringankan semua</code>, <code>Tampilkan semua</code>, <code>Mode tampil</code>.
+Apply per-panel DOM indicators + a status bar.</p>
+<h3 id="s12-13">12.13 Chart board</h3>
+<p>Per-panel chart picker; uPlot types (line/area/stepped/bar/grouped/stacked/100%
+stacked/scatter/heatmap). Charts follow the filter + selection; legend, tooltip,
+occupancy threshold; data-table fallback.</p>
+<h3 id="s12-14">12.14 Cell selection</h3>
+<p>Cell checkbox panel (search, select all/none/invert); &quot;skipped&quot; badge; impact
+summary (&quot;N cells counted, M skipped&quot;); <code>Save selection</code> button. Separate from the
+(transient) view filter.</p>
+<hr>
+<h2 id="s13">13 Theme Presets</h2>
+<blockquote>
+<p>Summary: 14 full presets, the 6-axis rule, tokens, picker, validation, gallery.</p>
+</blockquote>
+<h3 id="s13-1">13.1 Manifest &amp; 6-axis rule</h3>
+<p>Each theme must differ in ≥ 4 of 6 axes: palette, gradient, texture, typography,
+shape, motion. The validator rejects themes that only change the accent.
+Manifest: <code>theme/themes.json</code>.</p>
+<h3 id="s13-2">13.2 The 14 themes</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Theme</th>
+<th>Mode</th>
+<th>Character</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Cream</td>
+<td>light</td>
+<td>ivory + terracotta, serif, grain</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Grey</td>
+<td>light</td>
+<td>zinc + cobalt, thin lines, sharp</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Terracotta</td>
+<td>light</td>
+<td>clay, sunset, warm</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sage</td>
+<td>light</td>
+<td>kiln green, grid pattern</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Rose</td>
+<td>light</td>
+<td>porcelain blush, rounded, soft lift</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Arctic</td>
+<td>light</td>
+<td>ice, frosted, cool</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Lilac</td>
+<td>light</td>
+<td>porcelain violet, display serif, shimmer</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Editorial</td>
+<td>light</td>
+<td>newspaper, radius 0, halftone</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Onyx</td>
+<td>dark</td>
+<td>charcoal + lime neon, grain</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Cobalt</td>
+<td>dark</td>
+<td>deep glaze, aurora, glass</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Amber</td>
+<td>dark</td>
+<td>ember, slab, warm glow</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Forest</td>
+<td>dark</td>
+<td>deep green, organic pattern</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Plum</td>
+<td>dark</td>
+<td>aubergine, luxury serif</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Carbon</td>
+<td>dark</td>
+<td>graphite, condensed, technical</td>
+</tr>
+</tbody>
+</table>
+<p><code>System</code> = Cream (light) / Onyx (dark). <code>Paper</code> is print-only.</p>
+<h3 id="s13-3">13.3 Token contract</h3>
+<pre><code>color     --bg --bg-2 --surface --surface-2 --surface-3
+text      --ink --ink-muted --ink-faint --selection
+line      --line --line-strong --focus
+action    --accent --accent-2 --on-accent
+gradient  --grad-hero --grad-accent --grad-sheen
+shadow    --shadow --shadow-lift --glow
+texture   --grain --pattern --pattern-opacity
+shape     --radius --radius-sm --border-w --scrollbar
+type      --font-head --font-body --font-mono --tracking-head --weight-head
+motion    --dur --dur-fast --ease --lift --reveal-y --sheen --aurora-speed
+</code></pre>
+<p>Components must never use raw colors. Pico is mapped to tokens in each theme.</p>
+<h3 id="s13-4">13.4 Pico mapping</h3>
+<p><code>--pico-primary</code> ← <code>--accent</code>, <code>--pico-background-color</code> ← <code>--bg</code>,
+<code>--pico-color</code> ← <code>--ink</code>, <code>--pico-card-background-color</code> ← <code>--surface</code>,
+<code>--pico-border-color</code> ← <code>--line</code>, etc.</p>
+<h3 id="s13-5">13.5 Picker &amp; persistence</h3>
+<p>Topbar button → popover with 14 swatches + <code>System</code>; keyboard, <code>aria-pressed</code>,
+Esc, focus returns; persist <code>localStorage('zigma-theme')</code>; <code>?theme=</code> override;
+inline anti-flash boot script.</p>
+<h3 id="s13-6">13.6 Validation</h3>
+<p><code>prdgen</code> checks complete tokens, contrast (ink/bg ≥ 4.5, on-accent/accent ≥ 3,
+focus/bg ≥ 3), and the 6-axis rule. Failure → build failure.</p>
+<h3 id="s13-7">13.7 Theme Gallery</h3>
+<p>Appendix E renders 14 live cards (colors, gradient, button, description) with a
+&quot;Use this theme&quot; button.</p>
+<hr>
+<h2 id="s14">14 Motion System</h2>
+<blockquote>
+<p>Summary: animation layers, tokens, catalog, guardrails, degradation, budget.</p>
+</blockquote>
+<h3 id="s14-1">14.1 Layers &amp; libraries</h3>
+<p>Native CSS + the View Transitions API as the base; <code>idiomorph</code> (morph swap) and
+auto-animate (lists) for HTMX interaction. No Motion/GSAP/anime/Lottie.</p>
+<h3 id="s14-2">14.2 Motion tokens</h3>
+<p><code>--dur</code>, <code>--dur-fast</code>, <code>--ease</code>, <code>--ease-spring</code>, <code>--lift</code>, <code>--reveal-y</code>,
+<code>--sheen</code>, <code>--aurora-speed</code>. Values differ per theme.</p>
+<h3 id="s14-3">14.3 Animation catalog</h3>
+<p>1 theme switch, 2 hero aurora, 3 section reveal, 4 KPI count-up, 5 table rows,
+6 filter chips, 7 drawer, 8 skeleton, 9 hover sheen, 10 number change,
+11 TOC indicator, 12 toast, 13 chart entrance (bars grow/line draws),
+14 panel open/close (ringankan/tampilkan), 15 HTMX morph swap. Details in Appendix G.</p>
+<h3 id="s14-4">14.4 Guardrails</h3>
+<p>Only <code>transform</code>/<code>opacity</code>/<code>filter</code>; at most 2 animations at once; no parallax,
+particles, cursor trail; tables &gt; 200 rows skip per-row stagger.</p>
+<h3 id="s14-5">14.5 Degradation &amp; reduced-motion</h3>
+<p><code>prefers-reduced-motion</code> disables everything; pause when the tab is hidden; weak
+devices disable aurora &amp; sheen; no View Transitions → crossfade.</p>
+<h3 id="s14-6">14.6 Performance budget</h3>
+<p>JS ≤ 30 KB gzip, CSS ≤ 18 KB gzip, paint &lt; 1 s / &lt; 2 s, CLS &lt; 0.1, long task &lt; 50 ms.</p>
+<hr>
+<h2 id="s15">15 Security &amp; Limits</h2>
+<blockquote>
+<p>Summary: local threat model, request protection, import/export limits.</p>
+</blockquote>
+<h3 id="s15-1">15.1 Local threat model</h3>
+<p>The app serves HTTP on loopback. Threats: a foreign web page hitting local
+endpoints (CSRF/DNS rebinding), malicious import files, exports executed by a
+spreadsheet.</p>
+<h3 id="s15-2">15.2 Host / Origin / session token</h3>
+<p>Only allow <code>Host</code> <code>127.0.0.1</code>/<code>localhost</code>; reject foreign <code>Origin</code>; a random
+session token (from <code>zigma.port</code>) is required for mutations.</p>
+<h3 id="s15-3">15.3 Import safety</h3>
+<p>Size/row/decompression-ratio limits; cell type validation; never execute formulas
+from the file; read values only.</p>
+<h3 id="s15-4">15.4 Export safety</h3>
+<p>CSV injection sanitized (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code> get a <code>'</code> prefix); XLSX carries no
+macros; file names are sanitized.</p>
+<h3 id="s15-5">15.5 Resource limits</h3>
+<p>See NFR-701..703.</p>
+<h3 id="s15-6">15.6 Corrupt file handling</h3>
+<p>Corrupt/truncated file → <code>BAD_FORMAT</code> message; never create half-written rows.</p>
+<hr>
+<h2 id="s16">16 Build &amp; Release</h2>
+<blockquote>
+<p>Summary: artifacts, commands, glibc guard, checksum, CI, no container.</p>
+</blockquote>
+<h3 id="s16-1">16.1 Artifacts</h3>
+<p><code>bin/V&lt;version&gt;/zigma-go_V&lt;version&gt;_linux-amd64</code>, <code>…_portable.exe</code>, <code>sha256sums.txt</code>.</p>
+<h3 id="s16-2">16.2 Build commands</h3>
+<pre><code class="language-sh">CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false \
+  -ldflags '-s -w -X main.BuildStamp=&lt;stamp&gt;' -o bin/...linux-amd64 .
+
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false \
+  -ldflags '-H=windowsgui -s -w -X main.BuildStamp=&lt;stamp&gt;' -o bin/...portable.exe .
+</code></pre>
+<h3 id="s16-3">16.3 glibc guard</h3>
+<p><code>file</code> → statically linked; <code>ldd</code> → not a dynamic executable; <code>go version -m</code> →
+<code>CGO_ENABLED=0</code>. Failure → build aborted.</p>
+<h3 id="s16-4">16.4 Checksum</h3>
+<p><code>sha256sum</code> for each artifact; included in releases.</p>
+<h3 id="s16-5">16.5 CI guard</h3>
+<p><code>templ generate</code> + <code>git diff --exit-code</code>; <code>go vet</code>; <code>go test ./...</code>; build both
+platforms; verify the glibc guard.</p>
+<h3 id="s16-6">16.6 No container</h3>
+<p>No Docker/Podman for the desktop build (ADR 0002).</p>
+<h3 id="s16-7">16.7 Version numbering</h3>
+<p><code>version.go</code> is the single source; any meaningful change bumps the version; tag +
+GitHub Release.</p>
+<hr>
+<h2 id="s17">17 Acceptance &amp; Testing</h2>
+<blockquote>
+<p>Summary: mandatory matching numbers, test types, visual regression,
+non-functional, DoD.</p>
+</blockquote>
+<h3 id="s17-1">17.1 Golden fixture</h3>
+<p>Test target = the <strong><code>AFTER</code></strong> sheet. Importing <code>excel/mutasi.xls</code>: the result is
+compared value-by-value with <code>AFTER</code> — 150 rows × 10 columns + the 8-KPI block
+(153–160). Σ <code>Saldo Akhir</code> 269,453 dus, Σ <code>Total P</code> 2,279 pallets, capacity
+4,341.08, days-to-full 38.004458… days (full computation). <code>PERHITUNGAN</code> is only an illustration, not
+the target. Whole file: 1,643 data rows, Σ <code>Saldo Akhir</code> 2,159,240.</p>
+<h3 id="s17-2">17.2 Unit &amp; table-driven</h3>
+<p>Parser (<code>Total</code> row, empty, missing columns, decimal comma, unicode); <code>ceil</code>; size
+normalization; balance identity; division-by-zero guard.</p>
+<h3 id="s17-3">17.3 API contract</h3>
+<p>Every endpoint has a test; error codes stable; pagination &amp; filters correct.</p>
+<h3 id="s17-4">17.4 UI end-to-end</h3>
+<p>Import → table → filter → drawer → parameters → export; basic keyboard &amp; screen
+reader.</p>
+<h3 id="s17-5">17.5 Visual regression</h3>
+<p>5 key themes (Cream, Grey, Onyx, Cobalt, Editorial) × 2 languages × 3 viewports.</p>
+<h3 id="s17-6">17.6 Non-functional check</h3>
+<p>JS/CSS sizes; theme contrast; static <code>ldd</code>; offline (no external requests);
+clean reduced-motion.</p>
+<h3 id="s17-7">17.7 Definition of done</h3>
+<p>All P0 FRs pass; golden matches exactly; both import formats identical; XLSX export
+matches after recalc; both platforms build; PRD/README/CHANGELOG updated.</p>
+<h3 id="s17-8">17.8 v0.3.1 acceptance</h3>
+<ul>
+<li>Importing a randomly named file succeeds; a different layout is rejected with a column diff + sheet list.</li>
+<li>Layout registry <code>v1</code> matches golden numbers exactly; adding <code>v2</code> does not change the core.</li>
+<li>Locked archives cannot be changed/deleted/moved; unlock is recorded in audit.</li>
+<li>Deep-copy duplicates are independent; soft delete is recoverable; hard delete only from Trash.</li>
+<li>XLSX export: 4 sheets, live formulas, parameter dropdowns work, recalc matches golden numbers.</li>
+<li><code>.zgb</code> backup → restore is identical (rows, Σ Saldo Akhir, Σ Total P); corrupt checksum rejected.</li>
+</ul>
+<h3 id="s17-9">17.9 Multi-cell, selection &amp; charts acceptance</h3>
+<ul>
+<li>Synthetic fixture <code>testdata/multicell.xlsx</code>: Σ per cell == grand total; group-by subtotals consistent.</li>
+<li>Importing <code>BEFORE</code> yields an identical <code>AFTER</code> (150×10 + 8 KPIs), compared by value.</li>
+<li>The three sheet constants (<code>54</code>, <code>41</code>, <code>164</code>) are computed; <code>G168</code>/<code>L168</code> match; Days-to-full 38.186666…; Net Inflow 13.2589… (card 13).</li>
+<li>Changing <code>fill</code>/allocation/<code>total rows</code> changes the 8 KPIs; reverting restores them.</li>
+<li>Empty selection default = all cells; skipped cells vanish from KPI and export.</li>
+<li>Charts match table numbers; follow filter + selection; 100% stacked correct; animation off under reduced-motion.</li>
+</ul>
+<h3 id="s17-10">17.10 Workspace acceptance</h3>
+<ul>
+<li>Three full panels open &lt; 2 s; virtual scroll 60 fps.</li>
+<li>Snippet = 0 row nodes (measurable); manual <code>Ringankan</code>/<code>Tampilkan</code>; <strong>no auto-unmount</strong>.</li>
+<li>DOM indicator accurate (nodes per panel + total).</li>
+<li>Linked filter &amp; scroll accurate; cross-highlight corresponding rows via <code>source_row</code>.</li>
+<li>Re-render restores state (scroll, sort, filter, columns, open rows).</li>
+<li><code>PERHITUNGAN</code> hidden by default; toggle works.</li>
+</ul>
+<hr>
+<h2 id="s18">18 Milestones</h2>
+<blockquote>
+<p>Summary: work order and exit criteria per milestone.</p>
+</blockquote>
+<h3 id="s18-1">18.1 M0 Foundation</h3>
+<p>Repo, README + badges, <code>.gitignore</code>, <code>theme/</code>, <code>testdata/golden.json</code>, ADRs, <code>prd/</code></p>
+<ul>
+<li><code>prdgen</code> skeleton, pin templ. Exit: repo pushed, themes validated, PRD v0.3.1
+published.</li>
+</ul>
+<h3 id="s18-2">18.2 M1 Importer</h3>
+<p><code>importer</code> for <code>.xls</code>/<code>.xlsx</code>, magic-byte detection, drop <code>Total</code> rows. Exit: both
+formats give identical 1,643 rows.</p>
+<h3 id="s18-3">18.3 M2 Calculation &amp; store</h3>
+<p><code>calc</code> + <code>store</code> + DB schema + golden test. Exit: FG21 matches exactly.</p>
+<h3 id="s18-4">18.4 M3 API &amp; UI</h3>
+<p>API <code>/api/v1</code>, HTMX partials, layout + table (templ), themes + motion. Exit:
+filtering 1,643 rows is smooth.</p>
+<h3 id="s18-5">18.5 M4 Summary &amp; export</h3>
+<p>KPI, per-size recap, quality report, CSV/XLSX export. Exit: valid export.</p>
+<h3 id="s18-6">18.6 M5 Parameters &amp; audit</h3>
+<p>Parameter UI, allocation validation, audit log, backup. Exit: changes recorded.</p>
+<h3 id="s18-7">18.7 M6 Build &amp; release</h3>
+<p><code>build.sh</code> for both platforms + guard + checksum; CI; tag <code>v0.3.1</code>. Exit: static
+binary runs on Ubuntu 20.04.</p>
+<h3 id="s18-8">18.8 Exit criteria per milestone</h3>
+<p>Each milestone: <code>go test ./...</code> green, build guard (when touching build), PRD/
+README/CHANGELOG updated.</p>
+<h3 id="s18-9">18.9 Dependency graph</h3>
+<p>M0 → M1 → M2 → M2.5 → (M3, M3.5, M4) → M4.5 → M5 → M6. M7 (Android) is separate.</p>
+<h3 id="s18-10">18.10 M2.5 Archive tree</h3>
+<p><code>archives</code> schema + migration, folder/archive CRUD, lock/unlock, soft delete,
+deep-copy duplicate. Exit: locked archives cannot be changed; duplicates are
+independent.</p>
+<h3 id="s18-11">18.11 M3.5 Multi-cell, cell selection &amp; charts</h3>
+<p>Cell filter/group-by, cell × size matrix, cell selection (compute + export), uPlot
+chart system + chart picker, BEFORE+AFTER workspace with snippet/focus/tiled/tabs,
+manual <code>Ringankan</code>/<code>Tampilkan</code> + DOM indicator. Exit: Σ selected cells == grand
+total; charts == table numbers; 3 full panels &lt; 2 s; manual unrender measurable.</p>
+<h3 id="s18-12">18.12 M4.5 Formatted XLSX export &amp; backup/restore</h3>
+<p>XLSX export (4 sheets, formulas, coloring, interactive), <code>.zgb</code> + DB backup,
+restore with sha256 verification. Exit: export recalc matches golden numbers;
+restore is identical.</p>
+<hr>
+<h2 id="s19">19 Risks</h2>
+<blockquote>
+<p>Summary: technical, data, UX, build risks and their mitigations.</p>
+</blockquote>
+<h3 id="s19-1">19.1 Technical</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Old <code>xlsReader</code> (<code>go 1.13</code>)</td>
+<td>Pin version; golden test; BIFF parser fallback over <code>mscfb</code></td>
+</tr>
+<tr>
+<td>XLSX formulas do not recalc</td>
+<td><code>fullCalcOnLoad</code>; value mode; state it in the UI</td>
+</tr>
+<tr>
+<td>Stale generated <code>_templ.go</code></td>
+<td>CI <code>git diff --exit-code</code></td>
+</tr>
+<tr>
+<td>Large binary (~20–25 MB)</td>
+<td>Fine for offline; monitor the budget</td>
+</tr>
+<tr>
+<td>ERP layout changes (<code>mutasiv2</code>)</td>
+<td>Layout registry; reject with a diff; add a layout without core changes</td>
+</tr>
+<tr>
+<td>uPlot has no built-in animation</td>
+<td>Entry animation via rAF + <code>setData(..., false)</code>; off under reduced-motion</td>
+</tr>
+<tr>
+<td>Virtual scroll miscalculates row height</td>
+<td>Measure row height at render; paging fallback if it fails</td>
+</tr>
+<tr>
+<td>uPlot leaks after swap</td>
+<td>Explicit <code>destroy()</code> on <code>htmx:beforeSwap</code>; test ≥10 swaps</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s19-2">19.2 Data</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inconsistent row (row 71)</td>
+<td>Flag it, never stay silent</td>
+</tr>
+<tr>
+<td>Dirty ERP file</td>
+<td>Quality report + limits + clear messages</td>
+</tr>
+<tr>
+<td>Duplicate item+lot</td>
+<td>Detect &amp; flag</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s19-3">19.3 UX</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Large table feels slow</td>
+<td>Paging + virtual; no stagger above 200 rows</td>
+</tr>
+<tr>
+<td>14 themes confusing</td>
+<td>Default <code>System</code>; picker grouped light/dark</td>
+</tr>
+<tr>
+<td>Animation distracting</td>
+<td>Reduced-motion; budget guardrails</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s19-4">19.4 Build &amp; distribution</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binary touches glibc</td>
+<td>Mandatory guard in <code>build.sh</code></td>
+</tr>
+<tr>
+<td>WebView2 missing on Windows</td>
+<td>Default-browser fallback</td>
+</tr>
+<tr>
+<td><code>templ</code> toolchain missing at build</td>
+<td>Generated files committed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s19-5">19.5 Mitigation table</h3>
+<p>All risks above are tracked; high risks must have a test or automated guard before
+release.</p>
+<hr>
+<h2 id="s20">20 Deferred Decisions</h2>
+<blockquote>
+<p>Summary: intentionally unlocked items; opened only on real need.</p>
+</blockquote>
+<h3 id="s20-1">20.1 Android</h3>
+<p>Options: PWA, Go→WASM PWA, WebView shell + Go core, or native. Separate phase.</p>
+<h3 id="s20-2">20.2 Server &amp; ERP Vue</h3>
+<p>Knowledge only; see Appendix F. Not built in v1.</p>
+<h3 id="s20-3">20.3 Trend charts</h3>
+<p><code>uPlot</code> deferred to v1.1; v1 uses inline SVG sparklines.</p>
+<h3 id="s20-4">20.4 Fonts</h3>
+<p>Staying on the system stack. Custom fonts revisited if theme identity demands it.</p>
+<h3 id="s20-5">20.5 App language</h3>
+<p>Indonesian UI in v1; English later if needed.</p>
+<h3 id="s20-6">20.6 Multi-tenant</h3>
+<p>Not considered until there is a real SaaS need.</p>
+<h3 id="s20-7">20.7 Layout <code>v2</code></h3>
+<p>Extra columns in <code>mutasiv2.xls/xlsx</code> are registered as a new layout in the
+registry; the core stays unchanged. Alternative automatic grouping formats beyond
+<code>YYYY/MM</code> are also deferred.</p>
+<h3 id="s20-8">20.8 Charts &amp; trends</h3>
+<p>Cross-period trend (needs ≥2 archives) = P1. uPlot has no donut/gauge; replaced by
+100% stacked + threshold bar. The heatmap plugin is validated in M3.5.</p>
+<h3 id="s20-9">20.9 Row date column</h3>
+<p>Per-row date filtering is deferred until layout <code>v2</code> adds a date column; currently
+the period is archive metadata only.</p>
+<hr>
+<h2 id="a">Appendix A — 100-Improvement Map</h2>
+<blockquote>
+<p>Summary: the 100 old suggestions mapped to priority and milestone.</p>
+</blockquote>
+<h3 id="a-1">A.1 Prioritization method</h3>
+<p>P0 = required for v1; P1 = after core; P2 = backlog. Each item maps to an <code>FR</code>/<code>NFR</code>.</p>
+<h3 id="a-2">A.2 P0</h3>
+<p>Correct import (format, <code>Total</code> row, period), golden computation, table + filter +
+wildcard + paging, drawer, KPI + recap, data quality, parameters + validation,
+formatted XLSX export, port lifecycle, themes + contrast, request security, import
+limits, dual-platform build, PRD/README/CHANGELOG, <strong>archive tree + lock + soft
+delete + duplicate</strong>, <strong><code>.zgb</code> backup/restore</strong>, <strong>multi-cell filter/group-by +
+cell selection</strong>, <strong>user-chosen uPlot charts</strong>, <strong>BEFORE+AFTER workspace + manual
+ringankan + DOM indicator</strong>.</p>
+<h3 id="a-3">A.3 P1</h3>
+<p>File hash, replace/append, brand recap, chips, copy TSV, keyboard nav,
+negative/duplicate balance flags, quality report export, parameter presets, export
+metadata, audit log, backup, morph swap, theme deep link.</p>
+<h3 id="a-4">A.4 P2</h3>
+<p>Search highlight, occupancy threshold, what-if slider, zip all cells, print/PDF,
+count-up, warning threshold, extra parameter presets.</p>
+<h3 id="a-5">A.5 Milestone matrix</h3>
+<p>M0→foundation, M1→import, M2→calculation, M3→API/UI/themes, M4→summary/export,
+M5→parameters/audit, M6→build/release.</p>
+<hr>
+<h2 id="b">Appendix B — Golden Numbers</h2>
+<blockquote>
+<p>Summary: mandatory matching numbers. Single source <code>testdata/golden.json</code>.</p>
+</blockquote>
+<h3 id="b-1">B.1 Whole file</h3>
+<p>1,643 data rows; Σ <code>Saldo Akhir</code> 2,159,240; file <code>Total</code> row 2,159,154.</p>
+<h3 id="b-2">B.2 Cell FG21</h3>
+<p>150 rows, Σ 269,453 dus, Σ 2,279 pallets, capacity 4,341.08, time-to-full
+38.004458… days (full computation).</p>
+<h3 id="b-3">B.3 Tolerance</h3>
+<p>Default 0; no rounding tolerance.</p>
+<h3 id="b-4">B.4 Exception</h3>
+<p>Row 71 (<code>K OAKWOOD CREAM</code>, lot <code>42K</code>): file writes 86, computation 0; the app uses
+0 and flags it.</p>
+<h3 id="b-5">B.5 <code>AFTER</code> target + 8 KPIs + derived</h3>
+<p>Test target = the <code>AFTER</code> sheet (150 rows × 10 columns + KPI block 153–160). Golden
+values: Σ <code>Saldo Akhir</code> 269,453 dus · Σ <code>Total P</code> 2,279 pallets.</p>
+<table>
+<thead>
+<tr>
+<th>KPI</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total Capacity (Pallet)</td>
+<td>4,341.08</td>
+</tr>
+<tr>
+<td>Filled (Pallet)</td>
+<td>2,279</td>
+</tr>
+<tr>
+<td>Avg HP (Pallet)</td>
+<td>54.2589… (card 54)</td>
+</tr>
+<tr>
+<td>Avg Pickup (P)</td>
+<td>41</td>
+</tr>
+<tr>
+<td>Available Capacity (P)</td>
+<td>2,062.08</td>
+</tr>
+<tr>
+<td>Days-to-full</td>
+<td>38.004458…</td>
+</tr>
+<tr>
+<td>Net Inflow (P)</td>
+<td>13.2589… (card 13)</td>
+</tr>
+<tr>
+<td>Total Rows</td>
+<td>164 (parameter)</td>
+</tr>
+</tbody>
+</table>
+<p>Derived block 161–168 (illustration): <code>G168 = 54.2589…</code>, <code>L168 = 41</code>.</p>
+<hr>
+<h2 id="c">Appendix C — BEFORE 32-Column Data Dictionary</h2>
+<blockquote>
+<p>Summary: meaning of each column and its sign in the balance identity.</p>
+</blockquote>
+<h3 id="c-1">C.1 Identity</h3>
+<p><code>Io Id</code>, <code>Nama Unit</code>, <code>Nama Cell</code>, <code>Io Value</code>, <code>Sub Io Id</code>, <code>At Id</code>, <code>Item Code</code>,
+<code>Item Name</code>.</p>
+<h3 id="c-2">C.2 Master</h3>
+<p><code>M</code> (brand), <code>T</code> (tile type), <code>Ukuran</code> (size), <code>Lot Number</code>.</p>
+<h3 id="c-3">C.3 Numbers</h3>
+<p><code>Saldo Awal</code>, <code>Receipt Hasil Produksi</code>, <code>Inter Org In</code>, <code>Inter Org Out</code>, <code>Issuing</code>,
+<code>Hasil Produksi</code>, <code>Koreksi Hasil Produksi</code>, <code>Pemakaian Produksi</code>,
+<code>Koreksi Pemakaian Produksi</code>, <code>Transfer Hasil Produksi</code>, <code>Bpb</code>, <code>Bpr</code>, <code>Adjustment</code>,
+<code>Spb</code>, <code>Tac In</code>, <code>Tac Out</code>, <code>Ship Confirm</code>, <code>Other</code>, <code>Saldo Akhir</code>.</p>
+<h3 id="c-4">C.4 Signs &amp; always-zero columns</h3>
+<p>Subtract: <code>Inter Org Out</code>, <code>Issuing</code>, <code>Pemakaian Produksi</code>. The rest add (<code>Bpr</code>
+included as +). 11 columns are always 0 in the fixture but are still read.</p>
+<hr>
+<h2 id="d">Appendix D — Glossary</h2>
+<blockquote>
+<p>Summary: key terms.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BEFORE</td>
+<td>Raw ERP export sheet</td>
+</tr>
+<tr>
+<td>AFTER</td>
+<td>Target format of the processed result</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>Warehouse/zone (FG21…FG37)</td>
+</tr>
+<tr>
+<td>Total P</td>
+<td>Pallet count for a row</td>
+</tr>
+<tr>
+<td>Fill standard</td>
+<td>Dus per pallet per size</td>
+</tr>
+<tr>
+<td>Row allocation</td>
+<td>Percentage of warehouse rows per size</td>
+</tr>
+<tr>
+<td>Golden</td>
+<td>Reference numbers that must match</td>
+</tr>
+<tr>
+<td>Single theme source</td>
+<td>One source for theme tokens</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="e">Appendix E — Theme Gallery</h2>
+<blockquote>
+<p>Summary: 14 live presets. Click &quot;Use this theme&quot; to try one.</p>
+</blockquote>
+<div class="gallery-grid"><article class="gallery-card" data-theme="cream">
+<header><strong>Cream</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Zigma Cream — ivory hangat, terracotta, serif, grain halus.</p>
+</div>
+<footer><button type="button" data-use-theme="cream">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="grey">
+<header><strong>Grey</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Zigma Grey — zinc netral, cobalt, garis tipis, tajam.</p>
+</div>
+<footer><button type="button" data-use-theme="grey">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="terracotta">
+<header><strong>Terracotta</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Terracotta — tanah liat, sunset, bayangan hangat.</p>
+</div>
+<footer><button type="button" data-use-theme="terracotta">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="sage">
+<header><strong>Sage</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Sage — hijau kiln, pola grid, organik.</p>
+</div>
+<footer><button type="button" data-use-theme="sage">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="rose">
+<header><strong>Rose</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Rose — porselen blush, rounded, lift lembut.</p>
+</div>
+<footer><button type="button" data-use-theme="rose">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="arctic">
+<header><strong>Arctic</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Arctic — es, frosted, dingin.</p>
+</div>
+<footer><button type="button" data-use-theme="arctic">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="lilac">
+<header><strong>Lilac</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Lilac — porselen violet, display serif, shimmer.</p>
+</div>
+<footer><button type="button" data-use-theme="lilac">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="editorial">
+<header><strong>Editorial</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Editorial — koran, radius 0, garis tegas, halftone.</p>
+</div>
+<footer><button type="button" data-use-theme="editorial">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="onyx">
+<header><strong>Onyx</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Onyx — arang, lime neon, grain.</p>
+</div>
+<footer><button type="button" data-use-theme="onyx">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="cobalt">
+<header><strong>Cobalt</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Cobalt — glaze dalam, aurora, kaca.</p>
+</div>
+<footer><button type="button" data-use-theme="cobalt">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="amber">
+<header><strong>Amber</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Amber — ember, slab, glow hangat.</p>
+</div>
+<footer><button type="button" data-use-theme="amber">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="forest">
+<header><strong>Forest</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Forest — hijau dalam, pola organik.</p>
+</div>
+<footer><button type="button" data-use-theme="forest">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="plum">
+<header><strong>Plum</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Plum — aubergine, serif mewah, velvet.</p>
+</div>
+<footer><button type="button" data-use-theme="plum">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="carbon">
+<header><strong>Carbon</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Carbon — graphite, condensed, garis teknis, instan.</p>
+</div>
+<footer><button type="button" data-use-theme="carbon">Use this theme</button></footer>
+</article></div>
+<hr>
+<h2 id="f">Appendix F — ERP Vue Integration</h2>
+<blockquote>
+<p><strong>INFORMATIONAL — NOT IN SCOPE.</strong> Not built in v1. Knowledge only, if ever
+needed.</p>
+</blockquote>
+<h3 id="f-1">F.1 Integration models</h3>
+<p>API-first (Vue calls <code>/api/v1/*</code>), same-origin reverse proxy, or iframe (not
+recommended).</p>
+<h3 id="f-2">F.2 Prerequisites if enabled</h3>
+<p>Versioned API, configurable base path, auth slot, UTC times, no absolute URLs.</p>
+<h3 id="f-3">F.3 Technical notes</h3>
+<p>SQLite is single-writer; Postgres for multi-user; <code>templ</code>/HTMX are not used by Vue.</p>
+<hr>
+<h2 id="g">Appendix G — Motion Catalogue</h2>
+<blockquote>
+<p>Summary: 15 animations, duration/easing per theme, and fallbacks.</p>
+</blockquote>
+<h3 id="g-1">G.1 Animation table</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Animation</th>
+<th>Trigger</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Theme switch</td>
+<td>theme change</td>
+<td>clip-path/crossfade</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Hero aurora</td>
+<td>page</td>
+<td>transform</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Section reveal</td>
+<td>scroll</td>
+<td>opacity, transform</td>
+</tr>
+<tr>
+<td>4</td>
+<td>KPI count-up</td>
+<td>load</td>
+<td>rAF</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Table rows</td>
+<td>render/filter</td>
+<td>opacity, transform</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Filter chips</td>
+<td>add/remove</td>
+<td>transform</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Drawer</td>
+<td>open</td>
+<td>transform, opacity</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Skeleton</td>
+<td>loading</td>
+<td>background-position</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Hover sheen</td>
+<td>hover</td>
+<td>transform, opacity</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Number change</td>
+<td>update</td>
+<td>background</td>
+</tr>
+<tr>
+<td>11</td>
+<td>TOC indicator</td>
+<td>scroll</td>
+<td>transform</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Toast</td>
+<td>notification</td>
+<td>transform, opacity</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Chart entrance</td>
+<td>data ready</td>
+<td>transform (rAF)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Panel open/close</td>
+<td>ringankan/tampilkan</td>
+<td>transform, opacity</td>
+</tr>
+<tr>
+<td>15</td>
+<td>HTMX morph swap</td>
+<td>partial swap</td>
+<td>DOM morph</td>
+</tr>
+</tbody>
+</table>
+<h3 id="g-2">G.2 Duration/easing per theme</h3>
+<p>Follows each theme's <code>--dur</code>, <code>--dur-fast</code>, <code>--ease</code> tokens (Cream 600ms, Grey
+180ms, Editorial 120ms, Carbon 150ms, etc.).</p>
+<h3 id="g-3">G.3 Fallbacks</h3>
+<p>No View Transitions → crossfade; reduced-motion → instant.</p>
+<hr>
+<h2 id="h">Appendix H — ADR Summary</h2>
+<blockquote>
+<p>Summary: binding architecture decisions.</p>
+</blockquote>
+<h3 id="h-1">H.1 Pico + HTMX + templ</h3>
+<p>See <code>docs/adr/0001-ui-pico-htmx-templ.md</code>.</p>
+<h3 id="h-2">H.2 No Docker/Podman</h3>
+<p>See <code>docs/adr/0002-no-docker-static-build.md</code>.</p>
+<h3 id="h-3">H.3 No Mojo</h3>
+<p>See <code>docs/adr/0003-no-mojo.md</code>.</p>
+<h3 id="h-4">H.4 No shadcn</h3>
+<p>See <code>docs/adr/0004-no-shadcn.md</code>.</p>
+<hr>
+<h2 id="i">Appendix I — Diagram Index</h2>
+<blockquote>
+<p>Summary: list of PNG images and their SVG sources.</p>
+</blockquote>
+<h3 id="i-1">I.1 List</h3>
+<table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Source</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>architecture</td>
+<td>architecture.svg</td>
+<td>§9</td>
+</tr>
+<tr>
+<td>data-flow</td>
+<td>data-flow.svg</td>
+<td>§9.7</td>
+</tr>
+<tr>
+<td>port-lifecycle</td>
+<td>port-lifecycle.svg</td>
+<td>§6.9</td>
+</tr>
+<tr>
+<td>erd</td>
+<td>erd.svg</td>
+<td>§10.2</td>
+</tr>
+<tr>
+<td>layer-stack</td>
+<td>layer-stack.svg</td>
+<td>§13/§14</td>
+</tr>
+<tr>
+<td>import-states</td>
+<td>import-states.svg</td>
+<td>§6.1/§12.4</td>
+</tr>
+<tr>
+<td>milestone</td>
+<td>milestone.svg</td>
+<td>§18</td>
+</tr>
+<tr>
+<td>theme-grid</td>
+<td>theme-grid.svg</td>
+<td>§13.2</td>
+</tr>
+<tr>
+<td>cover</td>
+<td>cover.svg</td>
+<td>page 1</td>
+</tr>
+<tr>
+<td>archive-tree</td>
+<td>archive-tree.svg</td>
+<td>§6.16</td>
+</tr>
+<tr>
+<td>xlsx-anatomy</td>
+<td>xlsx-anatomy.svg</td>
+<td>§6.7</td>
+</tr>
+<tr>
+<td>cell-analytics</td>
+<td>cell-analytics.svg</td>
+<td>§6.18/§6.20</td>
+</tr>
+<tr>
+<td>workspace-layout</td>
+<td>workspace-layout.svg</td>
+<td>§6.21/§12.12</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Figures.</strong> SVG sources in <code>img/src/</code>, PNGs in <code>img/</code>.</p>
+<p><img src="img/cover.png" alt="ZIGMA cover"></p>
+<p><img src="img/architecture.png" alt="ZIGMA architecture"></p>
+<p><img src="img/data-flow.png" alt="Data flow BEFORE to AFTER"></p>
+<p><img src="img/port-lifecycle.png" alt="Port lifecycle"></p>
+<p><img src="img/erd.png" alt="Entity relationship"></p>
+<p><img src="img/layer-stack.png" alt="UI layer stack"></p>
+<p><img src="img/import-states.png" alt="Import state machine"></p>
+<p><img src="img/milestone.png" alt="Milestones"></p>
+<p><img src="img/theme-grid.png" alt="14 theme presets"></p>
+<p><img src="img/archive-tree.png" alt="Archive tree"></p>
+<p><img src="img/xlsx-anatomy.png" alt="XLSX export anatomy"></p>
+<p><img src="img/cell-analytics.png" alt="Per-cell analytics"></p>
+<p><img src="img/workspace-layout.png" alt="Workspace layout"></p>
+<h3 id="i-2">I.2 Format</h3>
+<p>PNG @2x, transparent background where suitable, total &lt; 1.5 MB, no external URLs.</p>
+
+    <footer class="prd-footer">
+      <p>ZIGMA PRD v0.3.1 — living document. Every change must update the PRD, README, and CHANGELOG.</p>
+    </footer>
+  </main>
+</div>
+
+<div class="theme-popover" data-theme-popover hidden role="dialog" aria-label="Theme">
+  <div class="theme-popover-head">
+    <strong>Theme</strong>
+    <button type="button" data-theme-close aria-label="Close">✕</button>
+  </div>
+  <div class="theme-grid" data-theme-grid></div>
+</div>
+
+<script src="assets/prd.js"></script>
+</body>
+</html>

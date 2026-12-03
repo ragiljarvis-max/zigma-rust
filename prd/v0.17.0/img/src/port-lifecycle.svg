@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" font-family="DejaVu Sans, sans-serif">
+  <defs>
+    <marker id="a3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#4f7a52"/>
+    </marker>
+    <marker id="a3r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#b4552d"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="760" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">Port lifecycle (default 40110)</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">Reuse instance sehat · bunuh hanya proses ZIGMA basi · fallback 5 digit</text>
+
+  <g font-size="16" fill="#2b241c">
+    <rect x="660" y="150" width="280" height="64" rx="12" fill="#b4552d"/>
+    <text x="700" y="190" fill="#fffbf3">start: baca zigma.port</text>
+
+    <rect x="620" y="270" width="360" height="70" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="650" y="300">/healthz token cocok &amp; sehat?</text>
+    <text x="650" y="324" font-size="14" fill="#6b5d4b">instance ZIGMA lama</text>
+
+    <rect x="620" y="390" width="360" height="70" rx="12" fill="#edf2e8" stroke="#b3c4a6"/>
+    <text x="650" y="420">port bebas?</text>
+    <text x="650" y="444" font-size="14" fill="#4f5f52">coba bind 127.0.0.1</text>
+
+    <rect x="1120" y="270" width="380" height="70" rx="12" fill="#fff4ec" stroke="#d8cfc0"/>
+    <text x="1150" y="300">REUSE: buka window ke port lama, keluar</text>
+    <text x="1150" y="324" font-size="14" fill="#6b5d4b">tidak mengganggu data</text>
+
+    <rect x="150" y="390" width="380" height="70" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="180" y="420">dipakai proses ZIGMA basi?</text>
+    <text x="180" y="444" font-size="14" fill="#6b5d4b">PID + path + start time cocok</text>
+
+    <rect x="150" y="390" width="0" height="0" fill="none"/>
+    <rect x="150" y="520" width="380" height="86" rx="12" fill="#fbe8da" stroke="#d8cfc0"/>
+    <text x="180" y="552">SIGTERM → tunggu 3 dtk → SIGKILL</text>
+    <text x="180" y="578" font-size="14" fill="#6b5d4b">lalu bind port yang sama</text>
+    <text x="180" y="598" font-size="14" fill="#b4552d">proses non-ZIGMA tidak pernah dibunuh</text>
+
+    <rect x="620" y="520" width="360" height="86" rx="12" fill="#ffffff" stroke="#d8cfc0"/>
+    <text x="650" y="552">fallback port 5 digit</text>
+    <text x="650" y="578" font-size="14" fill="#6b5d4b">40111…40199, lalu acak</text>
+    <text x="650" y="598" font-size="14" fill="#b4552d">port di luar 10000–65535 ditolak</text>
+
+    <rect x="1120" y="520" width="380" height="86" rx="12" fill="#edf2e8" stroke="#b3c4a6"/>
+    <text x="1150" y="552">sukses: tulis zigma.port</text>
+    <text x="1150" y="578" font-size="14" fill="#4f5f52">{port, pid, token, exe, start, version}</text>
+    <text x="1150" y="598" font-size="14" fill="#4f5f52">flock di zigma.lock</text>
+  </g>
+
+  <g stroke="#4f7a52" stroke-width="3" marker-end="url(#a3)">
+    <path d="M800 214 L800 266"/>
+    <path d="M800 340 L800 386"/>
+  </g>
+  <path d="M980 305 L1116 305" stroke="#4f7a52" stroke-width="3" marker-end="url(#a3)"/>
+  <text x="1000" y="294" font-size="15" fill="#4f7a52">ya</text>
+  <text x="815" y="368" font-size="15" fill="#4f7a52">tidak</text>
+  <path d="M620 425 L534 425" stroke="#b4552d" stroke-width="3" marker-end="url(#a3r)"/>
+  <text x="560" y="414" font-size="15" fill="#b4552d">ya</text>
+  <path d="M340 460 L340 516" stroke="#b4552d" stroke-width="3" marker-end="url(#a3r)"/>
+  <text x="352" y="494" font-size="15" fill="#b4552d">ya (ZIGMA basi)</text>
+  <path d="M800 460 L800 516" stroke="#b4552d" stroke-width="3" marker-end="url(#a3r)"/>
+  <text x="812" y="494" font-size="15" fill="#b4552d">tidak (proses lain)</text>
+  <path d="M530 563 L616 563" stroke="#4f7a52" stroke-width="3" marker-end="url(#a3)"/>
+  <path d="M980 563 L1116 563" stroke="#4f7a52" stroke-width="3" marker-end="url(#a3)"/>
+
+  <text x="70" y="700" font-size="16" fill="#6b5d4b">Matriks lengkap dan acceptance ada di PRD §6.9 (FR-901…FR-906) dan §15.</text>
+</svg>

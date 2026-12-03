@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" font-family="DejaVu Sans, sans-serif">
+  <rect width="1600" height="960" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">Workspace multi-view</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">BEFORE + AFTER aktif · PERHITUNGAN opsional · snippet / tiled / sheet tabs · ringankan manual + indikator DOM</text>
+
+  <!-- mode snippet all -->
+  <rect x="70" y="160" width="720" height="350" rx="14" fill="#ffffff" stroke="#d8cfc0"/>
+  <text x="100" y="200" font-size="20" font-weight="bold" fill="#2b241c">Mode default: snippet all</text>
+  <g font-size="16" fill="#2b241c">
+    <rect x="100" y="220" width="660" height="80" rx="10" fill="#fff4ec" stroke="#d8cfc0"/>
+    <text x="120" y="252">BEFORE  —  1.643 baris · 32 kolom</text>
+    <text x="120" y="278" font-size="13" fill="#6b5d4b">Σ Saldo Akhir 2.159.240 · [ Tampilkan ] · DOM: 0 baris</text>
+    <rect x="100" y="312" width="660" height="80" rx="10" fill="#edf2e8" stroke="#b3c4a6"/>
+    <text x="120" y="344">AFTER  —  1.643 baris · 10 kolom + 8 KPI</text>
+    <text x="120" y="370" font-size="13" fill="#4f5f52">Σ Saldo Akhir 2.159.240 · Σ Total P … · [ Tampilkan ] · DOM: 0 baris</text>
+    <rect x="100" y="404" width="660" height="80" rx="10" fill="#f3f3f3" stroke="#cbb99d" stroke-dasharray="6 4"/>
+    <text x="120" y="436" fill="#6b5d4b">PERHITUNGAN  —  tersembunyi (opsional)</text>
+    <text x="120" y="462" font-size="13" fill="#9a8b76">aktifkan lewat toggle · panel penjelasan</text>
+  </g>
+
+  <!-- modes -->
+  <rect x="830" y="160" width="700" height="350" rx="14" fill="#fff4ec" stroke="#d8cfc0"/>
+  <text x="860" y="200" font-size="20" font-weight="bold" fill="#2b241c">Mode tampilan</text>
+  <g font-size="16" fill="#2b241c">
+    <text x="860" y="240">1 · Snippet all (default) — semua terlipat</text>
+    <text x="860" y="272">2 · Focus one — satu besar, lain snippet</text>
+    <text x="860" y="304">3 · Tiled — semua penuh berdampingan</text>
+    <text x="860" y="336">4 · Sheet tabs — tab seperti Excel</text>
+  </g>
+  <g font-size="14" fill="#6b5d4b">
+    <text x="860" y="380">Sheet tabs: minimize · maximize · close · reorder</text>
+    <text x="860" y="408">Toolbar: Ringankan semua · Tampilkan semua · Mode tampil</text>
+    <text x="860" y="436">Per panel: Ringankan ⊖ / Tampilkan ⊕ · maximize · split</text>
+    <text x="860" y="464" fill="#b4552d">Unrender = lepas tampilan. Data, arsip, seleksi tetap utuh.</text>
+    <text x="860" y="492" fill="#4f7a52">Export &amp; perhitungan tetap jalan walau panel terlipat.</text>
+  </g>
+
+  <!-- tiled mock -->
+  <rect x="70" y="540" width="720" height="310" rx="14" fill="#ffffff" stroke="#d8cfc0"/>
+  <text x="100" y="580" font-size="20" font-weight="bold" fill="#2b241c">Tiled (show all)</text>
+  <g font-size="13">
+    <rect x="100" y="600" width="320" height="220" rx="8" fill="#fff4ec" stroke="#d8cfc0"/>
+    <text x="112" y="622" fill="#2b241c" font-size="14">BEFORE</text>
+    <text x="112" y="646" fill="#2b241c">Cell · Item Name · M · Lot ...</text>
+    <text x="112" y="670" fill="#6b5d4b">FG21 K ZIGMA GREY ... 329</text>
+    <text x="112" y="694" fill="#6b5d4b">FG21 K OAKWOOD ... 86 (diff)</text>
+    <rect x="440" y="600" width="320" height="220" rx="8" fill="#edf2e8" stroke="#b3c4a6"/>
+    <text x="452" y="622" fill="#2b241c" font-size="14">AFTER</text>
+    <text x="452" y="646" fill="#2b241c">Item Name · M · Lot · Total P</text>
+    <text x="452" y="670" fill="#4f5f52">K ZIGMA GREY ... 4</text>
+    <text x="452" y="694" fill="#4f5f52">K OAKWOOD ... 0</text>
+  </g>
+  <text x="100" y="838" font-size="13" fill="#6b5d4b">virtual scroll · hanya baris terlihat dirender · 60 fps</text>
+
+  <!-- indicator + linked -->
+  <rect x="830" y="540" width="700" height="310" rx="14" fill="#edf2e8" stroke="#b3c4a6"/>
+  <text x="860" y="580" font-size="20" font-weight="bold" fill="#2b241c">Indikator &amp; perilaku</text>
+  <g font-size="15" fill="#2b241c">
+    <rect x="860" y="598" width="640" height="52" rx="8" fill="#ffffff" stroke="#b3c4a6"/>
+    <text x="878" y="630" font-size="14">DOM: 4.812 node · panel mounted: 2 · baris: 320 · memori ≈ 42 MB</text>
+    <text x="860" y="684">Linked filter (default aktif) — filter berlaku ke semua panel</text>
+    <text x="860" y="712">Linked scroll + sorot baris sepadan via source_row</text>
+    <text x="860" y="740">Diff saldo_akhir_file ↔ saldo_akhir_calc disorot</text>
+    <text x="860" y="768" fill="#b4552d">Ringankan/Tampilkan 100% manual — tidak ada auto-unmount</text>
+    <text x="860" y="796">Render ulang memulihkan scroll · sort · filter · kolom · baris terbuka</text>
+  </g>
+  <text x="860" y="836" font-size="13" fill="#4f5f52">Unrender &lt; 50 ms · render ulang &lt; 300 ms · 3 panel penuh &lt; 2 dtk</text>
+</svg>

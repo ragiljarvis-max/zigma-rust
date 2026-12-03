@@ -1,0 +1,4713 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="nimbus-soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZIGMA — Product Requirements Document v0.14.2</title>
+<meta name="description" content="Aplikasi laporan stok &amp; mutasi gudang keramik — import BEFORE, jadi AFTER.">
+<link rel="alternate" hreflang="en" href="PRD-v0.14.2.en.html">
+<link rel="stylesheet" href="assets/themes.css">
+<link rel="stylesheet" href="assets/prd-tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<script src="assets/prd-data.js"></script>
+<script>
+(function () {
+  try {
+    var z = window.ZIGMA_THEMES || { themes: [], default_light: "cream", default_dark: "onyx" };
+    var q = new URLSearchParams(location.search).get("theme");
+    var t = q || localStorage.getItem("zigma-theme");
+    if (!t || t === "system") {
+      t = matchMedia("(prefers-color-scheme: dark)").matches ? z.default_dark : z.default_light;
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#content">Lompat ke isi</a>
+
+<header class="prd-topbar">
+  <button class="prd-menu" type="button" aria-label="Menu" aria-expanded="false" data-menu>☰</button>
+  <a class="prd-brand" href="#top">ZIGMA <span>PRD 0.14.2</span></a>
+  <div class="prd-topbar-actions">
+    <a class="prd-lang" href="PRD-v0.14.2.en.html" hreflang="en">English</a>
+    <button class="theme-picker-btn" type="button" data-theme-picker aria-haspopup="dialog" aria-expanded="false">
+      <span class="theme-dot" aria-hidden="true"></span> Tema
+    </button>
+  </div>
+</header>
+
+<div class="prd-layout">
+  <aside class="prd-sidebar" data-sidebar>
+    <label class="prd-toc-filter">
+      <span class="visually-hidden">Cari bagian…</span>
+      <input type="search" placeholder="Cari bagian…" data-toc-filter>
+    </label>
+    <nav class="prd-toc" aria-label="Daftar isi">
+      <nav aria-label="toc"><div class="prd-toc"><a href="#s1" data-level="2">1 Document Control</a><a href="#s1-1" data-level="3">1.1 Status &amp; versi</a><a href="#s1-2" data-level="3">1.2 Hubungan versi PRD &amp; aplikasi</a><a href="#s1-3" data-level="3">1.3 Ruang lingkup dokumen</a><a href="#s1-4" data-level="3">1.4 Konvensi penulisan</a><a href="#s1-5" data-level="3">1.5 Audiens</a><a href="#s1-7" data-level="3">1.7 Status implementasi</a><a href="#s1-6" data-level="3">1.6 Riwayat revisi &amp; aturan perubahan</a><a href="#s2" data-level="2">2 Ringkasan Produk</a><a href="#s2-1" data-level="3">2.1 Nama &amp; akronim</a><a href="#s2-2" data-level="3">2.2 Masalah</a><a href="#s2-3" data-level="3">2.3 Solusi</a><a href="#s2-4" data-level="3">2.4 Nilai unik</a><a href="#s2-5" data-level="3">2.5 Tagline</a><a href="#s3" data-level="2">3 Latar &amp; Bukti</a><a href="#s3-1" data-level="3">3.1 Fixture &amp; sumber</a><a href="#s3-2" data-level="3">3.2 Struktur workbook</a><a href="#s3-3" data-level="3">3.3 Angka kunci fixture</a><a href="#s3-4" data-level="3">3.4 Masalah Excel lama</a><a href="#s3-5" data-level="3">3.5 Pelajaran yang diadopsi</a><a href="#s4" data-level="2">4 Persona &amp; Alur Kerja</a><a href="#s4-1" data-level="3">4.1 Operator gudang</a><a href="#s4-2" data-level="3">4.2 Admin / atasan</a><a href="#s4-3" data-level="3">4.3 Alur utama</a><a href="#s4-4" data-level="3">4.4 Alur import ulang</a><a href="#s4-5" data-level="3">4.5 Alur koreksi &amp; audit</a><a href="#s5" data-level="2">5 Scope</a><a href="#s5-1" data-level="3">5.1 In scope v1</a><a href="#s5-2" data-level="3">5.2 Out of scope</a><a href="#s5-3" data-level="3">5.3 Non-goals</a><a href="#s5-4" data-level="3">5.4 Platform</a><a href="#s5-5" data-level="3">5.5 Fase / roadmap</a><a href="#s6" data-level="2">6 Functional Requirements</a><a href="#s6-1" data-level="3">6.1 Import</a><a href="#s6-2" data-level="3">6.2 Kalkulasi</a><a href="#s6-3" data-level="3">6.3 Tabel &amp; pencarian</a><a href="#s6-4" data-level="3">6.4 Ringkasan &amp; KPI</a><a href="#s6-5" data-level="3">6.5 Kualitas data</a><a href="#s6-6" data-level="3">6.6 Parameter</a><a href="#s6-7" data-level="3">6.7 Export</a><a href="#s6-8" data-level="3">6.8 API</a><a href="#s6-9" data-level="3">6.9 Port &amp; lifecycle</a><a href="#s6-10" data-level="3">6.10 Tema</a><a href="#s6-11" data-level="3">6.11 Motion</a><a href="#s6-12" data-level="3">6.12 Keamanan HTTP lokal</a><a href="#s6-13" data-level="3">6.13 Batas import</a><a href="#s6-14" data-level="3">6.14 Error &amp; pesan</a><a href="#s6-15" data-level="3">6.15 Autosave &amp; audit</a><a href="#s6-16" data-level="3">6.16 Archive tree</a><a href="#s6-17" data-level="3">6.17 Backup &amp; restore</a><a href="#s6-18" data-level="3">6.18 Multi-cell analytics</a><a href="#s6-19" data-level="3">6.19 Seleksi cell (hitung &amp; export)</a><a href="#s6-20" data-level="3">6.20 Grafik (Apache ECharts)</a><a href="#s6-21" data-level="3">6.21 Workspace multi-view</a><a href="#s6-22" data-level="3">6.22 Ringkasan KPI (blok AFTER 153–160)</a><a href="#s6-23" data-level="3">6.23 Navigasi sidebar</a><a href="#s6-24" data-level="3">6.24 Rumus sel (ekstraksi, tanpa UI hover)</a><a href="#s6-25" data-level="3">6.25 Tentang &amp; integritas kredit</a><a href="#s6-26" data-level="3">6.26 Database hub &amp; import multi-format</a><a href="#s6-27" data-level="3">6.27 Glow &amp; aksesibilitas visual</a><a href="#s6-28" data-level="3">6.28 Ringkasan &amp; KPI interaktif</a><a href="#s6-29" data-level="3">6.29 Laporan Mutasi Stock Per Cell</a><a href="#s6-30" data-level="3">6.30 Eksplorasi Data</a><a href="#s7" data-level="2">7 Aturan Bisnis &amp; Rumus</a><a href="#s7-1" data-level="3">7.1 Identitas saldo</a><a href="#s7-2" data-level="3">7.2 Total P</a><a href="#s7-3" data-level="3">7.3 Standar isi &amp; alokasi</a><a href="#s7-4" data-level="3">7.4 Kapasitas &amp; okupansi</a><a href="#s7-5" data-level="3">7.5 Rata-rata periode vs hari</a><a href="#s7-6" data-level="3">7.6 Pengecualian baris 71</a><a href="#s7-7" data-level="3">7.7 Normalisasi ukuran &amp; merek</a><a href="#s7-8" data-level="3">7.8 Pembulatan</a><a href="#s7-9" data-level="3">7.9 Blok ringkasan KPI (baris 153–160)</a><a href="#s7-10" data-level="3">7.10 Rata-rata HP &amp; Pengambilan (blok 161–168)</a><a href="#s8" data-level="2">8 Non-Functional Requirements</a><a href="#s8-1" data-level="3">8.1 Offline &amp; portabilitas</a><a href="#s8-2" data-level="3">8.2 Build &amp; binary</a><a href="#s8-3" data-level="3">8.3 Performa</a><a href="#s8-4" data-level="3">8.4 Aksesibilitas</a><a href="#s8-5" data-level="3">8.5 Kontras &amp; tema</a><a href="#s8-6" data-level="3">8.6 Keamanan</a><a href="#s8-7" data-level="3">8.7 Batas resource</a><a href="#s8-8" data-level="3">8.8 Migrasi &amp; data safety</a><a href="#s8-9" data-level="3">8.9 Kompatibilitas</a><a href="#s8-10" data-level="3">8.10 Log &amp; diagnosa</a><a href="#s8-11" data-level="3">8.11 Budget klien &amp; grafik</a><a href="#s8-12" data-level="3">8.12 Workspace &amp; unrender</a><a href="#s9" data-level="2">9 Arsitektur &amp; Stack</a><a href="#s9-1" data-level="3">9.1 Prinsip</a><a href="#s9-2" data-level="3">9.2 Komponen</a><a href="#s9-3" data-level="3">9.3 Struktur folder</a><a href="#s9-4" data-level="3">9.4 Dependensi &amp; versi</a><a href="#s9-5" data-level="3">9.5 Aturan UI (HTML/CSS/JS)</a><a href="#s9-6" data-level="3">9.6 Sumber tema tunggal</a><a href="#s9-7" data-level="3">9.7 Alur data import → AFTER</a><a href="#s9-8" data-level="3">9.8 Penanganan error</a><a href="#s10" data-level="2">10 Model Data</a><a href="#s10-1" data-level="3">10.1 Konvensi</a><a href="#s10-2" data-level="3">10.2 Skema tabel</a><a href="#s10-3" data-level="3">10.3 Indeks</a><a href="#s10-4" data-level="3">10.4 Migrasi</a><a href="#s10-5" data-level="3">10.5 Retensi &amp; pembersihan</a><a href="#s10-6" data-level="3">10.6 Backup &amp; restore</a><a href="#s10-7" data-level="3">10.7 Seed parameter default</a><a href="#s11" data-level="2">11 API</a><a href="#s11-1" data-level="3">11.1 Konvensi</a><a href="#s11-2" data-level="3">11.2 Daftar endpoint</a><a href="#s11-3" data-level="3">11.3 Contoh request/response</a><a href="#s11-4" data-level="3">11.4 Auth slot</a><a href="#s11-5" data-level="3">11.5 Aset statis &amp; SPA fallback</a><a href="#s11-6" data-level="3">11.6 Kode error</a><a href="#s11-7" data-level="3">11.7 Versioning &amp; deprecation</a><a href="#s12" data-level="2">12 UI/UX</a><a href="#s12-1" data-level="3">12.1 Prinsip desain</a><a href="#s12-2" data-level="3">12.2 Layout &amp; navigasi</a><a href="#s12-3" data-level="3">12.3 Komponen</a><a href="#s12-4" data-level="3">12.4 State kosong / loading / error</a><a href="#s12-5" data-level="3">12.5 Interaksi tabel</a><a href="#s12-6" data-level="3">12.6 Drawer detail</a><a href="#s12-7" data-level="3">12.7 Print</a><a href="#s12-8" data-level="3">12.8 Responsif</a><a href="#s12-9" data-level="3">12.9 Bahasa &amp; format angka</a><a href="#s12-10" data-level="3">12.10 Aset visual</a><a href="#s12-11" data-level="3">12.11 Papan KPI</a><a href="#s12-12" data-level="3">12.12 Workspace multi-view</a><a href="#s12-13" data-level="3">12.13 Papan grafik</a><a href="#s12-14" data-level="3">12.14 Seleksi cell</a><a href="#s12-15" data-level="3">12.15 Debug Inspector</a><a href="#s13" data-level="2">13 Theme Presets</a><a href="#s13-1" data-level="3">13.1 Manifest</a><a href="#s13-2" data-level="3">13.2 12 tema</a><a href="#s13-3" data-level="3">13.3 Token contract</a><a href="#s13-4" data-level="3">13.4 Pemetaan token</a><a href="#s13-5" data-level="3">13.5 Picker &amp; persist</a><a href="#s13-6" data-level="3">13.6 Validasi</a><a href="#s13-7" data-level="3">13.7 Theme Gallery</a><a href="#s14" data-level="2">14 Motion System</a><a href="#s14-1" data-level="3">14.1 Lapis &amp; library</a><a href="#s14-2" data-level="3">14.2 Token gerak</a><a href="#s14-3" data-level="3">14.3 Katalog animasi</a><a href="#s14-4" data-level="3">14.4 Guardrail</a><a href="#s14-5" data-level="3">14.5 Degradasi &amp; reduced-motion</a><a href="#s14-6" data-level="3">14.6 Anggaran performa</a><a href="#s15" data-level="2">15 Keamanan &amp; Batas</a><a href="#s15-1" data-level="3">15.1 Model ancaman lokal</a><a href="#s15-2" data-level="3">15.2 Host / Origin / token sesi</a><a href="#s15-3" data-level="3">15.3 Keamanan import</a><a href="#s15-4" data-level="3">15.4 Keamanan export</a><a href="#s15-5" data-level="3">15.5 Batas resource</a><a href="#s15-6" data-level="3">15.6 Penanganan file rusak</a><a href="#s16" data-level="2">16 Build &amp; Rilis</a><a href="#s16-1" data-level="3">16.1 Artefak</a><a href="#s16-2" data-level="3">16.2 Perintah build</a><a href="#s16-3" data-level="3">16.3 Guard glibc</a><a href="#s16-4" data-level="3">16.4 Checksum</a><a href="#s16-5" data-level="3">16.5 CI guard</a><a href="#s16-6" data-level="3">16.6 Tanpa container</a><a href="#s16-7" data-level="3">16.7 Penomoran versi</a><a href="#s17" data-level="2">17 Acceptance &amp; Testing</a><a href="#s17-1" data-level="3">17.1 Golden fixture</a><a href="#s17-2" data-level="3">17.2 Unit &amp; table-driven</a><a href="#s17-3" data-level="3">17.3 API contract</a><a href="#s17-4" data-level="3">17.4 UI end-to-end</a><a href="#s17-5" data-level="3">17.5 Visual regression</a><a href="#s17-6" data-level="3">17.6 Non-functional check</a><a href="#s17-7" data-level="3">17.7 Definition of done</a><a href="#s17-8" data-level="3">17.8 Acceptance v0.6.1</a><a href="#s17-9" data-level="3">17.9 Acceptance multi-cell, seleksi &amp; grafik</a><a href="#s17-11" data-level="3">17.11 Acceptance v0.6.1</a><a href="#s17-12" data-level="3">17.12 Acceptance v0.6.1</a><a href="#s17-14" data-level="3">17.14 Acceptance v0.14.2</a><a href="#s17-13" data-level="3">17.13 Acceptance v0.14.1</a><a href="#s17-10" data-level="3">17.10 Acceptance workspace</a><a href="#s18" data-level="2">18 Milestone</a><a href="#s18-1" data-level="3">18.1 M0 Fondasi</a><a href="#s18-2" data-level="3">18.2 M1 Importer</a><a href="#s18-3" data-level="3">18.3 M2 Kalkulasi &amp; store</a><a href="#s18-4" data-level="3">18.4 M3 API &amp; UI</a><a href="#s18-5" data-level="3">18.5 M4 Ringkasan &amp; export</a><a href="#s18-6" data-level="3">18.6 M5 Parameter &amp; audit</a><a href="#s18-7" data-level="3">18.7 M6 Build &amp; rilis</a><a href="#s18-8" data-level="3">18.8 Kriteria keluar per milestone</a><a href="#s18-9" data-level="3">18.9 Dependency graph</a><a href="#s18-10" data-level="3">18.10 M2.5 Archive tree</a><a href="#s18-11" data-level="3">18.11 M3.5 Multi-cell, seleksi cell &amp; grafik</a><a href="#s18-13" data-level="3">18.13 M7 Laporan mutasi, eksplorasi data &amp; cetak native</a><a href="#s18-12" data-level="3">18.12 M4.5 Export XLSX berformat &amp; backup/restore</a><a href="#s19" data-level="2">19 Risiko</a><a href="#s19-1" data-level="3">19.1 Teknis</a><a href="#s19-2" data-level="3">19.2 Data</a><a href="#s19-3" data-level="3">19.3 UX</a><a href="#s19-4" data-level="3">19.4 Build &amp; distribusi</a><a href="#s19-5" data-level="3">19.5 Tabel mitigasi</a><a href="#s20" data-level="2">20 Keputusan Tertunda</a><a href="#s20-1" data-level="3">20.1 Android</a><a href="#s20-2" data-level="3">20.2 Server &amp; ERP Vue</a><a href="#s20-3" data-level="3">20.3 Grafik tren</a><a href="#s20-4" data-level="3">20.4 Font</a><a href="#s20-5" data-level="3">20.5 Bahasa aplikasi</a><a href="#s20-6" data-level="3">20.6 Multi-tenant</a><a href="#s20-7" data-level="3">20.7 Layout v2</a><a href="#s20-8" data-level="3">20.8 Grafik &amp; tren</a><a href="#s20-10" data-level="3">20.10 CRUD folder manual</a><a href="#s20-11" data-level="3">20.11 Paging server-side</a><a href="#s20-12" data-level="3">20.12 Rumus fungsi eksotis</a><a href="#s20-9" data-level="3">20.9 Kolom tanggal baris</a><a href="#a" data-level="2">Lampiran A — Peta 100 Improvement</a><a href="#a-1" data-level="3">A.1 Metode prioritas</a><a href="#a-2" data-level="3">A.2 P0</a><a href="#a-3" data-level="3">A.3 P1</a><a href="#a-4" data-level="3">A.4 P2</a><a href="#a-5" data-level="3">A.5 Matriks milestone</a><a href="#b" data-level="2">Lampiran B — Angka Emas</a><a href="#b-1" data-level="3">B.1 Seluruh file</a><a href="#b-2" data-level="3">B.2 Cell FG21</a><a href="#b-3" data-level="3">B.3 Toleransi</a><a href="#b-4" data-level="3">B.4 Pengecualian</a><a href="#b-5" data-level="3">B.5 Target AFTER + 8 KPI + turunan</a><a href="#c" data-level="2">Lampiran C — Data Dictionary 32 Kolom BEFORE</a><a href="#c-1" data-level="3">C.1 Identitas</a><a href="#c-2" data-level="3">C.2 Master</a><a href="#c-3" data-level="3">C.3 Angka</a><a href="#c-4" data-level="3">C.4 Tanda &amp; kolom nol</a><a href="#d" data-level="2">Lampiran D — Glosarium</a><a href="#e" data-level="2">Lampiran E — Theme Gallery (12 tema)</a><a href="#f" data-level="2">Lampiran F — Integrasi ERP Vue</a><a href="#f-1" data-level="3">F.1 Model integrasi</a><a href="#f-2" data-level="3">F.2 Prasyarat bila diaktifkan</a><a href="#f-3" data-level="3">F.3 Catatan teknis</a><a href="#g" data-level="2">Lampiran G — Motion Catalogue</a><a href="#g-1" data-level="3">G.1 Tabel animasi</a><a href="#g-2" data-level="3">G.2 Durasi/easing per tema</a><a href="#g-3" data-level="3">G.3 Fallback</a><a href="#h" data-level="2">Lampiran H — ADR Ringkas</a><a href="#h-1" data-level="3">H.1 SPA plain HTML/CSS/JS</a><a href="#h-2" data-level="3">H.2 Tanpa Docker/Podman</a><a href="#h-3" data-level="3">H.3 Tanpa Mojo</a><a href="#h-4" data-level="3">H.4 Tanpa shadcn</a><a href="#i" data-level="2">Lampiran I — Diagram Index</a><a href="#i-1" data-level="3">I.1 Daftar</a><a href="#i-2" data-level="3">I.2 Format</a></div></nav>
+    </nav>
+  </aside>
+
+  <main class="prd-main" id="content">
+    <header class="z-hero prd-hero">
+      <p class="prd-hero-kicker">Product Requirements Document</p>
+      <h1 id="top">ZIGMA — Product Requirements Document v0.14.2</h1>
+      <p class="prd-hero-sub">Aplikasi laporan stok &amp; mutasi gudang keramik — import BEFORE, jadi AFTER.</p>
+      <p class="prd-hero-meta">Versi v0.14.2 · Draft · 2026-10-21 · Dokumen: ID / EN</p>
+    </header>
+    <h1 id="top">ZIGMA — Product Requirements Document v0.14.2</h1>
+<blockquote>
+<p><strong>ZIGMA</strong> — <strong>Z</strong>ona <strong>I</strong>nventori <strong>G</strong>udang: <strong>M</strong>utasi &amp; <strong>A</strong>nalitik.
+Aplikasi laporan stok &amp; mutasi gudang keramik. Import sheet <code>BEFORE</code> dari
+ekspor ERP, hasilkan <code>AFTER</code> + ringkasan kapasitas. Dokumen ini adalah sumber
+kebenaran produk untuk rebuild dari nol; versi lama (v0.6.1) diarsipkan; v0.14.2 adalah acuan aktif.</p>
+</blockquote>
+<hr>
+<h2 id="s1">1 Document Control</h2>
+<blockquote>
+<p>Ringkasan: identitas dokumen, hubungan dengan versi aplikasi, konvensi, dan
+aturan perubahan yang mengikat.</p>
+</blockquote>
+<h3 id="s1-1">1.1 Status &amp; versi</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Nilai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nama dokumen</td>
+<td>PRD ZIGMA</td>
+</tr>
+<tr>
+<td>Versi PRD</td>
+<td><code>v0.14.2</code></td>
+</tr>
+<tr>
+<td>Tanggal</td>
+<td>2026-11-02</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Aktif</td>
+</tr>
+<tr>
+<td>Versi aplikasi terkait</td>
+<td><code>0.14.2</code></td>
+</tr>
+<tr>
+<td>Pemilik</td>
+<td>Ragil Satrio</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s1-2">1.2 Hubungan versi PRD &amp; aplikasi</h3>
+<p>Versi PRD dan versi aplikasi berdiri sendiri. PRD naik versi setiap kali dokumen
+berubah; aplikasi naik versi setiap kali perangkat lunak berubah. PRD boleh
+<code>v0.1.1</code> sementara aplikasi masih <code>0.1.0</code>, dan sebaliknya.</p>
+<h3 id="s1-3">1.3 Ruang lingkup dokumen</h3>
+<p>Dokumen ini menggabungkan kebutuhan produk dan spesifikasi teknis dalam satu
+dokumen gemuk (bukan PRD + SPEC terpisah): aturan bisnis, model data, kontrak
+API, sistem tema, motion, keamanan, build, dan acceptance.</p>
+<h3 id="s1-4">1.4 Konvensi penulisan</h3>
+<ul>
+<li>Bahasa Indonesia untuk dokumen ini; istilah teknis boleh Inggris.</li>
+<li>Versi English <code>PRD-v0.14.2.en.*</code> memakai anchor identik.</li>
+<li>Angka desimal format Indonesia (koma), mis. <code>4.341,08</code>.</li>
+<li>Anchor heading ditulis eksplisit <code>{#sX-Y}</code> agar stabil di kedua bahasa.</li>
+<li>Requirement diberi ID <code>FR-...</code> dan <code>NFR-...</code>.</li>
+<li>Angka emas selalu merujuk <code>testdata/golden.json</code>.</li>
+</ul>
+<h3 id="s1-5">1.5 Audiens</h3>
+<p>Pengembang (Go/SPA/HTML/CSS/JS), operator gudang (uji terima), admin gudang, dan
+pemangku keputusan yang menyetujui scope.</p>
+<h3 id="s1-7">1.7 Status implementasi</h3>
+<p>Aplikasi <code>0.14.2</code>. Papan status resmi: <strong>Done</strong> (terkirim &amp; teruji) dan <strong>Todo</strong>.</p>
+<p><strong>Done — v0.11.0</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Bukti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td><strong>Multi-arsip aktif</strong>: dropdown checkbox di topbar, tersinkron antar tab</td>
+<td><code>router.js</code> <code>App.setActive</code>, <code>app.js</code> topbar</td>
+</tr>
+<tr>
+<td>R2</td>
+<td><strong>Picker arsip per section</strong> di header section (dari set aktif)</td>
+<td><code>Z.sectionPicker</code>, <code>App.archiveFor</code></td>
+</tr>
+<tr>
+<td>R3</td>
+<td><strong><code>POST /api/v1/inspect</code></strong> — ukuran/cell terdeteksi dari file sebelum import</td>
+<td><code>handlers.go</code> <code>inspectFile</code>, <code>views/import.js</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Tabel parameter Import mengikuti ukuran file (badge <code>baru</code> utk non-standar)</td>
+<td><code>paintParamsFromFile</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td><strong>Rekap per ukuran 13 kolom</strong> + Σ tabel = total (semua ukuran dihitung)</td>
+<td><code>calc/rekap.go</code>, <code>views/summary.js</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>Ukuran bersumber <strong>Item Name</strong> (<code>30.00X30.00</code> → <code>30X30</code>), <code>Ukuran</code> fallback</td>
+<td><code>calc.SizeOf</code></td>
+</tr>
+<tr>
+<td>R7</td>
+<td><strong>Parameter arsip terpisah</strong> dari profil + tombol cepat 28/35 pallet/baris</td>
+<td><code>views/params.js</code> <code>paintArsip</code></td>
+</tr>
+<tr>
+<td>R8</td>
+<td><strong>Total baris per cell</strong>: dropdown cell + auto-eliminasi cell terpakai</td>
+<td><code>U.cellRowsEditor</code> <code>options</code></td>
+</tr>
+<tr>
+<td>R9</td>
+<td><strong>Data &amp; Mutasi</strong>: dropdown cell multi = seleksi persisten + filter tabel</td>
+<td><code>views/data.js</code>, <code>PUT /cells</code></td>
+</tr>
+<tr>
+<td>R10</td>
+<td><strong>Workspace</strong>: hanya <code>.tblwrap</code> scroll horizontal (<code>table.dt.wide</code>)</td>
+<td><code>app.css</code>, <code>views/workspace.js</code></td>
+</tr>
+<tr>
+<td>R11</td>
+<td><strong>Animasi transisi section</strong> (stagger <code>--tx-i</code>), hormat <code>prefers-reduced-motion</code></td>
+<td><code>Router.animate</code>, <code>@keyframes z-sec-in</code></td>
+</tr>
+<tr>
+<td>R12</td>
+<td><strong>Sidebar</strong>: badge arsip dihapus; collapse/expand animasi <code>max-width</code>+<code>opacity</code></td>
+<td><code>sidebar.js</code>, <code>--side-label-w</code></td>
+</tr>
+<tr>
+<td>R13</td>
+<td><strong>Windows native window</strong> WebView2 + ikon taskbar ZIGMA; translate mati</td>
+<td><code>window_windows.go</code>, <code>appicon.go</code></td>
+</tr>
+<tr>
+<td>R14</td>
+<td><strong>Port tetap</strong>: bunuh zombie ZIGMA sendiri, rebind 3×; tanpa pesan: pemilik port</td>
+<td><code>main.go</code> <code>bindAll</code></td>
+</tr>
+<tr>
+<td>D1</td>
+<td>Okupansi = dus-based (<code>DusTotal/CapacityDus</code> = <code>N159</code>), override dihapus</td>
+<td><code>calc/rekap.go</code>, <code>handlers.go</code></td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Fix <code>docs/rumus.md</code> §4.2: <code>M155 = L155*15</code>; bug <code>H155</code>/<code>H158</code> didokumentasikan</td>
+<td><code>docs/rumus.md</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done — v0.12.0</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Bukti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D3</td>
+<td><strong>Fitur rumus dihapus</strong>: hover/tooltip &amp; salin lokasi dari tiga tabel (Data &amp; Mutasi, Workspace, Ringkasan); klik sel hanya menyorot</td>
+<td><code>views/data.js</code>, <code>workspace.js</code>, <code>summary.js</code>, <code>ui.js</code></td>
+</tr>
+<tr>
+<td>D4</td>
+<td><strong>Parameter arsip tanpa hardcode</strong>: tabel mengikuti <code>res.sizes</code>, kosong sampai arsip/file dipilih, 1 ukuran = 1 baris; <code>ParamsFor</code> tidak menulis default ke snapshot; import memakai ukuran file saja</td>
+<td><code>views/params.js</code>, <code>import.js</code>, <code>store/params.go</code>, <code>handlers.go</code></td>
+</tr>
+<tr>
+<td>D5</td>
+<td><strong>Port default 40111</strong>; pemegang port dihentikan <strong>paksa</strong> tanpa dialog (SIGTERM → 3 s → SIGKILL / <code>taskkill /T /F</code>, v0.14.1); proses sistem/session-0 tidak pernah dimatikan</td>
+<td><code>main.go</code>, <code>proc_*.go</code>, <code>portowner_*.go</code></td>
+</tr>
+<tr>
+<td>D6</td>
+<td><strong>Scroll horizontal Workspace</strong> dibatasi di dalam <code>.tblwrap</code> (<code>min-width:0</code>, <code>overflow:hidden</code>) — panel &amp; halaman tetap</td>
+<td><code>web/css/app.css</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done — v0.13.0</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Bukti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D7</td>
+<td><strong>Matriks total baris per cell × ukuran</strong> (<code>CellSizeRows</code>) — boleh campuran ukuran, diisi saat import &amp; diedit setelah import; <code>Total Baris</code>/alokasi/kapasitas jadi turunan</td>
+<td><code>calc/calc.go</code>, <code>calc/rekap.go</code>, <code>U.cellSizeRowsEditor</code></td>
+</tr>
+<tr>
+<td>D8</td>
+<td><strong>KPI ber-satuan eksplisit</strong> — <code>(Pallet)</code>, <code>(Hari)</code>, <code>(baris)</code>, <code>%</code>; kapasitas belum diketahui → <code>Tersedia</code>/<code>Okupansi</code>/<code>Estimasi Penuh</code> tampil <code>-</code></td>
+<td><code>views/summary.js</code>, <code>app.css</code></td>
+</tr>
+<tr>
+<td>D9</td>
+<td><strong>Hardcode kapasitas dibuang</strong> — seed profil default kosong, import tanpa profil nilai 0, inspect hanya menandai kanonik/non-standar</td>
+<td><code>store/store.go</code>, <code>store/params.go</code>, <code>handlers.go</code></td>
+</tr>
+<tr>
+<td>D10</td>
+<td><strong>Scope cell eksak</strong> — kapasitas mengikuti matriks cell terpilih, bukan % global</td>
+<td><code>handlers.go</code> <code>summaryScope</code>, <code>calc/calc.go</code> <code>ScopeCells</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done — v0.14.0</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Bukti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D11</td>
+<td><strong>Laporan Mutasi Stock Per Cell</strong> (<code>#/report</code>) — blok per cell: baris data → Sub Total → blok KPI cell; Grand Total hanya jumlah baris; header kolom boleh wrap</td>
+<td><code>report.go</code> <code>renderReport</code>, <code>views/report.js</code></td>
+</tr>
+<tr>
+<td>D12</td>
+<td><strong>Cetak native dot-matrix</strong> — Windows winspool RAW (DEVMODE kertas + portrait), Linux CUPS <code>lp -o media=</code>; tanpa printer → arahkan Export .xlsx; portrait terkunci; form feed + header kolom diulang tiap halaman</td>
+<td><code>print_windows.go</code>, <code>print_unix.go</code>, <code>handlers_report.go</code></td>
+</tr>
+<tr>
+<td>D13</td>
+<td><strong>Preset kertas × font</strong> — Letter 8×11 / 8½×11 / A4 × 10/17/20 cpi (default 17); auto-fit preset <code>wide</code>(127)/<code>normal</code>(111)/<code>compact</code>(99)/<code>dua-baris</code>(70); garis tabel default mati + toggle</td>
+<td><code>report.go</code> <code>pickLayout</code></td>
+</tr>
+<tr>
+<td>D14</td>
+<td><strong>Eksplorasi Data</strong> (<code>#/explorer</code>) — blok Filter collapsible, baris <code>[Kolom][Cara][nilai][×]</code> editable di tempat, semua baris AND, persist per arsip, <code>Reset semua</code> via modal y/n, Export .xlsx hasil filter</td>
+<td><code>views/explorer.js</code>, <code>filters.go</code></td>
+</tr>
+<tr>
+<td>D15</td>
+<td><strong>Tombol mata KPI</strong> — satu tombol <code>👁 Tampilkan: n/total</code> di pojok kanan section Ringkasan; dropdown checkbox + Semua/Kosongkan; kartu KPI tetap bersih</td>
+<td><code>views/summary.js</code>, <code>ui.js</code> <code>U.checkDropdown</code> <code>btnText</code></td>
+</tr>
+<tr>
+<td>D16</td>
+<td><strong>Filter multi-kolom di API</strong> — `?f=kolom</td>
+<td>mode</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done — v0.14.1</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Bukti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D17</td>
+<td><strong>Laporan 9 kolom</strong> — kolom <code>Cell</code> dibuang dari baris data (hanya judul blok <code>CELL: xxx</code>); <code>numw 8</code>, <code>mW 3</code>, <code>lotW 7</code>, <code>itemW = total − 66</code>; preset <code>wide</code> 127 (item 61), <code>normal</code> 111 (item 45), <code>compact</code> 99→96 (item 30), <code>elite</code> 90 (item 24), <code>dua-baris</code> 70 (baris 1 item 59 + M 3 + Lot 6; baris 2 = 6 angka @10 = 65 rata kanan ke kolom 70)</td>
+<td><code>report.go</code> <code>reportLayouts</code></td>
+</tr>
+<tr>
+<td>D18</td>
+<td><strong>Margin rapat + cpi 12/13/15</strong> — Letter 8×11 = 7,5&quot;, Letter 8½×11 = 8,0&quot;, A4 = 7,77&quot;; cpi 10/12/13/15/17/20 (default 17); keterangan cpi di UI (cpi besar = huruf kecil/rapat/kolom banyak)</td>
+<td><code>report.go</code> <code>reportPapers</code>, <code>views/report.js</code></td>
+</tr>
+<tr>
+<td>D19</td>
+<td><strong>Header kolom halaman 1 + <code>Sub Total</code> sejajar</strong> — <code>cur = title + hdr</code>; halaman dipisah <code>\f\n</code>; <code>subTotalLine</code> = <code>rowLine(&quot;Sub Total&quot;,&quot;&quot;,&quot;&quot;,sub)</code></td>
+<td><code>report.go</code> <code>renderReport</code></td>
+</tr>
+<tr>
+<td>D20</td>
+<td><strong>Tombol Test print</strong> — <code>GET /api/v1/report.test.txt</code> + <code>POST /api/v1/report/test-print</code> (2 baris sintetis + Sub Total + KPI + Grand Total, tanpa arsip); tanpa printer → 409</td>
+<td><code>report.go</code> <code>buildTestBlocks</code>, <code>handlers_report.go</code></td>
+</tr>
+<tr>
+<td>D21</td>
+<td><strong>Guard y/n cetak</strong> — modal konfirmasi (printer, kertas, cpi, garis, cell) sebelum <code>POST /report/print</code>; portrait terkunci hanya untuk cetak RAW</td>
+<td><code>views/report.js</code> <code>print</code></td>
+</tr>
+<tr>
+<td>D22</td>
+<td><strong>Force kill port</strong> — <code>askKill</code> + <code>dialog_unix.go</code>/<code>dialog_windows.go</code> dihapus; langsung <code>terminate()</code>; <code>isSystemProcess</code> pindah ke <code>proc_windows.go</code> (session 0/SYSTEM/PID ≤ 4) &amp; <code>proc_unix.go</code> (PID ≤ 4); <code>-no-window</code> tak mandek</td>
+<td><code>main.go</code> <code>bindAll</code>, <code>proc_*.go</code></td>
+</tr>
+<tr>
+<td>D23</td>
+<td><strong>Eksplorasi unfiltered → Apply</strong> — buka = tabel tanpa filter; <code>S.filters</code> (draf, persist) vs <code>S.applied</code> (berlaku); tombol Apply · Tampilkan semua · Reset semua (y/n); klik sel → popover &quot;Tambahkan sebagai filter&quot; (contains/eq/empty) lalu Apply</td>
+<td><code>views/explorer.js</code></td>
+</tr>
+<tr>
+<td>D24</td>
+<td><strong>Export .pdf</strong> — writer PDF minimal tanpa dependensi (Courier base-14), <code>fontSize = lebar cetak/(0,6×kolom)</code>, margin 0,05–1,5&quot;, font 4–24 pt (0 = auto), orientasi portrait/landscape, ukuran pt 576×792/612×792/595,3×841,9, footer nomor halaman; pratinjau modal + iframe <code>.pdf-prev</code> + kontrol Font/Margin/Orientasi (debounce 250 ms) + Unduh .pdf ber-konfirmasi</td>
+<td><code>report_pdf.go</code>, <code>views/report.js</code></td>
+</tr>
+<tr>
+<td>D25</td>
+<td><strong>Dua tombol XLSX</strong> — <code>Export .xlsx</code> (sheet <code>LAPORAN</code> berhias) &amp; <code>XLSX Plain</code> (sheet <code>DATA</code>, 13 kolom, header bold + freeze + autofilter); endpoint <code>/api/v1/report.plain.xlsx</code></td>
+<td><code>exporter/report.go</code> <code>BuildReportPlain</code></td>
+</tr>
+<tr>
+<td>D26</td>
+<td><strong>Nama file <code>Mutasi_&lt;cell&gt;_&lt;dd-mm-yy&gt;[_plain].&lt;ext&gt;</code></strong> — satu helper untuk 4 endpoint; <code>sanitize()</code> diperkuat (`: * ? &quot; &lt; &gt;</td>
+<td><code>dibuang, cap 48 char) +</code>filename*=<code>UTF-8;</code>dl=0<code>inline /</code>dl=1` attachment</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done — v0.14.1</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Bukti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D17</td>
+<td><strong>Laporan 9 kolom</strong> — kolom <code>Cell</code> dibuang dari baris data (hanya judul blok <code>CELL: xxx</code>); <code>numw 8</code>, <code>mW 3</code>, <code>lotW 7</code>, <code>itemW = total − 66</code>; preset <code>wide</code> 127 (item 61), <code>normal</code> 111 (item 45), <code>compact</code> 99→96 (item 30), <code>elite</code> 90 (item 24), <code>dua-baris</code> 70 (baris 1 item 59 + M 3 + Lot 6; baris 2 = 6 angka @10 = 65 rata kanan ke kolom 70)</td>
+<td><code>report.go</code> <code>reportLayouts</code></td>
+</tr>
+<tr>
+<td>D18</td>
+<td><strong>Margin rapat + cpi 12/13/15</strong> — Letter 8×11 = 7,5&quot;, Letter 8½×11 = 8,0&quot;, A4 = 7,77&quot;; cpi 10/12/13/15/17/20 (default 17); keterangan cpi di UI (cpi besar = huruf kecil/rapat/kolom banyak)</td>
+<td><code>report.go</code> <code>reportPapers</code>, <code>views/report.js</code></td>
+</tr>
+<tr>
+<td>D19</td>
+<td><strong>Header kolom halaman 1 + <code>Sub Total</code> sejajar</strong> — <code>cur = title + hdr</code>; halaman dipisah <code>\f\n</code>; <code>subTotalLine</code> = <code>rowLine(&quot;Sub Total&quot;,&quot;&quot;,&quot;&quot;,sub)</code></td>
+<td><code>report.go</code> <code>renderReport</code></td>
+</tr>
+<tr>
+<td>D20</td>
+<td><strong>Tombol Test print</strong> — <code>GET /api/v1/report.test.txt</code> + <code>POST /api/v1/report/test-print</code> (2 baris sintetis + Sub Total + KPI + Grand Total, tanpa arsip); tanpa printer → 409</td>
+<td><code>report.go</code> <code>buildTestBlocks</code>, <code>handlers_report.go</code></td>
+</tr>
+<tr>
+<td>D21</td>
+<td><strong>Guard y/n cetak</strong> — modal konfirmasi (printer, kertas, cpi, garis, cell) sebelum <code>POST /report/print</code>; portrait terkunci hanya untuk cetak RAW</td>
+<td><code>views/report.js</code> <code>print</code></td>
+</tr>
+<tr>
+<td>D22</td>
+<td><strong>Force kill port</strong> — <code>askKill</code> + <code>dialog_unix.go</code>/<code>dialog_windows.go</code> dihapus; langsung <code>terminate()</code>; <code>isSystemProcess</code> pindah ke <code>proc_windows.go</code> (session 0/SYSTEM/PID ≤ 4) &amp; <code>proc_unix.go</code> (PID ≤ 4); <code>-no-window</code> tak mandek</td>
+<td><code>main.go</code> <code>bindAll</code>, <code>proc_*.go</code></td>
+</tr>
+<tr>
+<td>D23</td>
+<td><strong>Eksplorasi unfiltered → Apply</strong> — buka = tabel tanpa filter; <code>S.filters</code> (draf, persist) vs <code>S.applied</code> (berlaku); tombol Apply · Tampilkan semua · Reset semua (y/n); klik sel → popover &quot;Tambahkan sebagai filter&quot; (contains/eq/empty) lalu Apply</td>
+<td><code>views/explorer.js</code></td>
+</tr>
+<tr>
+<td>D24</td>
+<td><strong>Export .pdf</strong> — writer PDF minimal tanpa dependensi (Courier base-14), <code>fontSize = lebar cetak/(0,6×kolom)</code>, margin 0,05–1,5&quot;, font 4–24 pt (0 = auto), orientasi portrait/landscape, ukuran pt 576×792/612×792/595,3×841,9, footer nomor halaman; pratinjau modal + iframe <code>.pdf-prev</code> + kontrol Font/Margin/Orientasi (debounce 250 ms) + Unduh .pdf ber-konfirmasi</td>
+<td><code>report_pdf.go</code>, <code>views/report.js</code></td>
+</tr>
+<tr>
+<td>D25</td>
+<td><strong>Dua tombol XLSX</strong> — <code>Export .xlsx</code> (sheet <code>LAPORAN</code> berhias) &amp; <code>XLSX Plain</code> (sheet <code>DATA</code>, 13 kolom, header bold + freeze + autofilter); endpoint <code>/api/v1/report.plain.xlsx</code></td>
+<td><code>exporter/report.go</code> <code>BuildReportPlain</code></td>
+</tr>
+<tr>
+<td>D26</td>
+<td><strong>Nama file <code>Mutasi_&lt;cell&gt;_&lt;dd-mm-yy&gt;[_plain].&lt;ext&gt;</code></strong> — satu helper untuk 4 endpoint; <code>sanitize()</code> diperkuat (`: * ? &quot; &lt; &gt;</td>
+<td><code>dibuang, cap 48 char) +</code>filename*=<code>UTF-8;</code>dl=0<code>inline /</code>dl=1` attachment</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done — v0.14.2</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Bukti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D27</td>
+<td><strong>Opsi sheet XLSX</strong> — dropdown <code>Sheet</code> (prefs <code>xlsx_sheet</code>) di depan kedua tombol XLSX: <code>Semua cell turun</code> (satu sheet) atau <code>1 cell = 1 sheet</code>; <code>exporter.BuildReport</code>/<code>BuildReportPlain</code> dapat flag <code>PerSheet</code>; <code>sheetName()</code> sanitize + cap 31 + dedupe case-insensitive; <code>LAPORAN</code> per-cell menambah sheet <code>TOTAL</code>; 0 blok/baris → fallback satu sheet</td>
+<td><code>exporter/report.go</code>, <code>handlers_report.go</code>, <code>views/report.js</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Todo</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td>CRUD folder manual</td>
+<td><code>POST/PATCH /api/v1/archives</code></td>
+</tr>
+<tr>
+<td>T2</td>
+<td>Paging/sort server-side</td>
+<td><code>?page=&amp;sort=&amp;dir=</code></td>
+</tr>
+<tr>
+<td>T3</td>
+<td>PWA/Android</td>
+<td>fase 2</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>Tanda tangan build</td>
+<td>minisign/SBOM</td>
+</tr>
+<tr>
+<td>T5</td>
+<td><code>/partials/*</code> → 404 eksplisit</td>
+<td>sisa rute lama</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>Filter baris per tanggal</td>
+<td>menunggu layout v2</td>
+</tr>
+<tr>
+<td>T7</td>
+<td>Rumus fungsi eksotis (DGET/array)</td>
+<td>tampil apa adanya</td>
+</tr>
+<tr>
+<td>T8</td>
+<td>Ikon exe via resource .syso (windres)</td>
+<td>kini runtime <code>LoadImageW</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s1-6">1.6 Riwayat revisi &amp; aturan perubahan</h3>
+<p>Setiap perubahan wajib memperbarui tiga hal:</p>
+<ol>
+<li><strong>PRD</strong> — naik versi (<code>prd/vX.Y.Z/</code>); versi lama tidak dihapus.</li>
+<li><strong>README</strong> — bila menyentuh fitur, struktur repo, cara build, atau badge.</li>
+<li><strong>CHANGELOG.md</strong> — entri di <code>[Unreleased]</code>, dipindah saat rilis.</li>
+</ol>
+<p>Klasifikasi: bug/hotfix → patch; fitur → minor; perubahan breaking → minor +
+catatan migrasi. Tiap milestone selesai → commit, push, dan (bila rilis) tag +
+GitHub Release.</p>
+<hr>
+<h2 id="s2">2 Ringkasan Produk</h2>
+<blockquote>
+<p>Ringkasan: apa yang ZIGMA lakukan, masalah yang dihapus, dan nilai utamanya.</p>
+</blockquote>
+<h3 id="s2-1">2.1 Nama &amp; akronim</h3>
+<pre><code>Z  Zona
+I  Inventori
+G  Gudang
+M  Mutasi
+A  Analitik
+</code></pre>
+<p>Nama diambil dari motif keramik di dalam Excel (<code>K ZIGMA CREAM</code>, <code>K ZIGMA GREY</code>).
+Binary: <code>zigma-go</code>. Modul: <code>github.com/ragiljarvis-max/zigma-go</code>.</p>
+<h3 id="s2-2">2.2 Masalah</h3>
+<ul>
+<li>Laporan dibuat manual di Excel: 377 formula, range baris hardcoded per ukuran.</li>
+<li>Konstanta tempelan (<code>54</code>, <code>41</code>, <code>164</code>, <code>31</code>) tidak ikut berubah saat data berubah.</li>
+<li>Data ERP kotor: baris <code>Total</code> ikut terhitung, ada baris tidak konsisten, duplikat.</li>
+<li>Tidak ada audit: siapa mengubah parameter, kapan, dari file apa.</li>
+<li>Tidak ada cara cepat menyaring satu cell atau menilai okupansi gudang.</li>
+</ul>
+<h3 id="s2-3">2.3 Solusi</h3>
+<p>Operator meng-import satu file ekspor ERP. Aplikasi membaca sheet <code>BEFORE</code>,
+membersihkan data, menghitung mutasi dan <code>Total P</code>, menampilkan ringkasan
+kapasitas/okupansi, lalu mengekspor <code>AFTER</code> dengan formula hidup.</p>
+<h3 id="s2-4">2.4 Nilai unik</h3>
+<ul>
+<li><strong>Satu sumber angka</strong> untuk setiap perhitungan; tanpa konstanta tempelan.</li>
+<li><strong>Export formula hidup</strong> (bukan angka ketikan) mengikuti <code>AFTER</code>.</li>
+<li><strong>Offline &amp; portable</strong> — satu binary, tanpa cloud, tanpa CDN.</li>
+<li><strong>Audit &amp; kualitas data</strong> bawaan: baris bermasalah ditandai, bukan disembunyikan.</li>
+<li><strong>12 preset tema</strong>, satu sumber untuk aplikasi dan dokumen PRD.</li>
+</ul>
+<h3 id="s2-5">2.5 Tagline</h3>
+<blockquote>
+<p>Import <code>BEFORE</code>, jadi <code>AFTER</code>.</p>
+</blockquote>
+<hr>
+<h2 id="s3">3 Latar &amp; Bukti</h2>
+<blockquote>
+<p>Ringkasan: fakta yang dihitung ulang dari fixture; dasar semua aturan.</p>
+</blockquote>
+<h3 id="s3-1">3.1 Fixture &amp; sumber</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Nilai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File</td>
+<td><code>excel/mutasi.xls</code> (jangan diubah/dinamai ulang)</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>OLE2 / BIFF8 (<code>.xls</code> lama), code page 1252</td>
+</tr>
+<tr>
+<td>Sheet sumber</td>
+<td><code>BEFORE</code></td>
+</tr>
+<tr>
+<td>Kolom</td>
+<td>32</td>
+</tr>
+<tr>
+<td>Baris data</td>
+<td>1.643 (+ 1 baris <code>Total</code> yang dibuang)</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>13 (FG21…FG37)</td>
+</tr>
+<tr>
+<td>Item unik</td>
+<td>678 (317 varian motif)</td>
+</tr>
+<tr>
+<td>Periode</td>
+<td>1–17 Oktober 2026</td>
+</tr>
+</tbody>
+</table>
+<p>Aplikasi menemukan data lewat <strong>nama sheet <code>BEFORE</code></strong>, bukan nama file. Format
+dideteksi dari magic bytes (<code>D0 CF 11 E0</code> = OLE2, <code>PK</code> = ZIP).</p>
+<h3 id="s3-2">3.2 Struktur workbook</h3>
+<table>
+<thead>
+<tr>
+<th>Sheet</th>
+<th>Peran</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BEFORE</code></td>
+<td>Ekspor mentah stok/mutasi seluruh cell — <strong>input</strong></td>
+</tr>
+<tr>
+<td><code>PERHITUNGAN</code></td>
+<td><strong>Penjelasan</strong> pemetaan kolom + asal 8 KPI + blok rata-rata 161–168 (bukan target uji)</td>
+</tr>
+<tr>
+<td><code>AFTER</code></td>
+<td><strong>Target output wajib</strong> (A1:J160) — dibandingkan nilai-per-nilai</td>
+</tr>
+</tbody>
+</table>
+<p>Alur: <code>BEFORE</code> → petakan kolom → hitung <code>Total P</code> → ringkasan → <code>AFTER</code>.
+Import <code>BEFORE</code> <strong>harus menghasilkan <code>AFTER</code> identik</strong>: 150 baris × 10 kolom +
+blok 8 KPI (baris 153–160). <code>PERHITUNGAN</code> dipakai manusia sebagai gambaran,
+bukan acuan aplikasi. Blok rata-rata <code>161–168</code> hanya ada di <code>PERHITUNGAN</code>; aplikasi
+menghitungnya untuk mengisi KPI <code>Rata-Rata HP</code>/<code>Rata-Rata Pengambilan</code>.</p>
+<h3 id="s3-3">3.3 Angka kunci fixture</h3>
+<p>Seluruh file: Σ <code>Saldo Akhir</code> data = <strong>2.159.240</strong>; baris <code>Total</code> menulis
+2.159.154 (beda 86 karena satu baris bug ERP). Cell <code>PKF-FG21</code>: 150 baris,
+Σ <code>Saldo Akhir</code> <strong>269.453</strong> dus, Σ <code>Total P</code> <strong>2.279</strong> pallet. Angka lengkap di
+<code>testdata/golden.json</code>.</p>
+<h3 id="s3-4">3.4 Masalah Excel lama</h3>
+<ol>
+<li><code>IF(0,0,...)</code> — kondisi selalu salah, sisa saklar lama.</li>
+<li><code>ABS(J163:J167)</code> — rentang, bergantung implicit intersection.</li>
+<li><code>L167</code> memakai divisor salah (<code>132</code> untuk 30X60, seharusnya <code>96</code>).</li>
+<li>Konstanta tempelan <code>C155</code>, <code>C156</code>, <code>C160</code>, <code>F157</code> bukan formula.</li>
+<li>Range baris hardcoded per ukuran → basi begitu urutan berubah.</li>
+<li><code>Total P</code> membulatkan per baris → jumlah pallet sedikit melebihi kapasitas riil.</li>
+</ol>
+<h3 id="s3-5">3.5 Pelajaran yang diadopsi</h3>
+<ul>
+<li>Kelompokkan per <strong>nilai ukuran</strong>, bukan posisi baris.</li>
+<li>Hitung semua indikator dari data + parameter; tanpa angka tempelan.</li>
+<li>Tandai baris yang identitas saldonya tidak cocok; jangan diam.</li>
+<li>Export harus berisi formula, bukan nilai mati.</li>
+</ul>
+<hr>
+<h2 id="s4">4 Persona &amp; Alur Kerja</h2>
+<blockquote>
+<p>Ringkasan: siapa memakai, untuk apa, dan alur utama/alternatifnya.</p>
+</blockquote>
+<h3 id="s4-1">4.1 Operator gudang</h3>
+<p>Meng-import file harian/mingguan, memeriksa laporan kualitas, menyaring
+cell/ukuran, dan mengirimkan hasil <code>AFTER</code>. Butuh cepat, jelas, sedikit klik.</p>
+<h3 id="s4-2">4.2 Admin / atasan</h3>
+<p>Membaca rekap per cell/ukuran/merek: okupansi, kapasitas tersisa, estimasi penuh,
+dan tren pengambilan. Butuh ringkasan yang bisa dicetak/diekspor.</p>
+<h3 id="s4-3">4.3 Alur utama</h3>
+<ol>
+<li>Buka aplikasi → halaman kosong menyediakan dropzone import.</li>
+<li>Pilih file, isi periode (manual), konfirmasi.</li>
+<li>Aplikasi memparse, memvalidasi, menampilkan ringkasan + peringatan kualitas.</li>
+<li>Operator menyaring cell/ukuran, memeriksa drawer detail, memperbaiki parameter.</li>
+<li>Export CSV/XLSX; hasil mengikuti layout <code>AFTER</code>.</li>
+</ol>
+<h3 id="s4-4">4.4 Alur import ulang</h3>
+<p>Import file baru dengan periode sama → tawaran <strong>replace</strong> (data periode itu
+diganti) atau <strong>append</strong> (periode baru). Riwayat import tidak dihapus.</p>
+<h3 id="s4-5">4.5 Alur koreksi &amp; audit</h3>
+<p>Setiap perubahan parameter tercatat di <code>audit_log</code> (siapa/apa/kapan/nilai
+lama/baru). Hitung ulang otomatis; ringkasan dan export selalu sinkron.</p>
+<hr>
+<h2 id="s5">5 Scope</h2>
+<blockquote>
+<p>Ringkasan: apa yang dikerjakan v1, apa yang tidak, dan mengapa.</p>
+</blockquote>
+<h3 id="s5-1">5.1 In scope v1</h3>
+<p>Windows portable + Linux statis (glibc-free), offline, import <code>.xls</code>/<code>.xlsx</code>
+(nama file bebas), kalkulasi, tabel + filter, ringkasan, kualitas data, parameter,
+export CSV/XLSX berformat, audit, autosave, <strong>archive tree</strong> (folder + arsip,
+lock/unlock, duplikat, soft delete), <strong>backup/restore <code>.zgb</code></strong>, <strong>multi-cell +
+seleksi cell (hitung &amp; export)</strong>, <strong>grafik ECharts (user pilih jenis)</strong>,
+<strong>workspace BEFORE+AFTER (PERHITUNGAN opsional)</strong>, <strong>laporan mutasi stock per
+cell (dot-matrix, cetak native)</strong>, <strong>eksplorasi data (filter multi-baris)</strong>,
+<strong>tombol mata KPI</strong>, 12 tema, motion system, PRD ID/EN + HTML.</p>
+<h3 id="s5-2">5.2 Out of scope</h3>
+<ul>
+<li>Deployment server/domain, reverse proxy, TLS.</li>
+<li>Multi-user, login, peran, multi-tenant.</li>
+<li>Integrasi ERP (Vue) — lihat Lampiran F (informational).</li>
+<li>Aplikasi Android native (fase terpisah).</li>
+<li>Edit data <code>BEFORE</code> di dalam aplikasi (hanya baca + parameter).</li>
+</ul>
+<h3 id="s5-3">5.3 Non-goals</h3>
+<p>ZIGMA bukan ERP, bukan pengganti Excel untuk mengedit, bukan alat kolaborasi
+real-time, bukan penyimpanan cloud. Ia satu langkah kerja: import → hitung → ekspor.</p>
+<h3 id="s5-4">5.4 Platform</h3>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Artefak</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux amd64</td>
+<td><code>zigma-go_V&lt;v&gt;_linux-amd64</code></td>
+<td>statis, bebas glibc, jalan di Ubuntu 20.04</td>
+</tr>
+<tr>
+<td>Windows amd64</td>
+<td><code>zigma-go_V&lt;v&gt;_portable.exe</code></td>
+<td><code>-H=windowsgui</code>, tanpa jendela cmd</td>
+</tr>
+</tbody>
+</table>
+<p>Window desktop memakai Chrome/Edge <code>--app</code>; fallback browser default.</p>
+<h3 id="s5-5">5.5 Fase / roadmap</h3>
+<p>Fase 1 desktop (v1) → fase 2 Android (PWA/WebView/native) → fase 3 server &amp; ERP
+(hanya bila ada permintaan resmi). Grafik tren (<code>ECharts</code>) ditunda ke v1.1.</p>
+<hr>
+<h2 id="s6">6 Functional Requirements</h2>
+<blockquote>
+<p>Ringkasan: kebutuhan fungsional dengan ID, prioritas, acceptance.
+Prioritas: P0 wajib v1, P1 setelah core, P2 backlog.</p>
+</blockquote>
+<h3 id="s6-1">6.1 Import</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-101</td>
+<td>Import manual via UI/dropzone dan flag <code>-import</code></td>
+<td>P0</td>
+<td>Tidak ada import otomatis saat start</td>
+</tr>
+<tr>
+<td>FR-102</td>
+<td>Dukung <code>.xls</code> OLE2/BIFF8 dan <code>.xlsx</code> ZIP</td>
+<td>P0</td>
+<td>Kedua format hasil identik</td>
+</tr>
+<tr>
+<td>FR-103</td>
+<td>Deteksi format dari magic bytes, bukan ekstensi</td>
+<td>P0</td>
+<td>File salah ekstensi tetap benar</td>
+</tr>
+<tr>
+<td>FR-104</td>
+<td>Temukan data via sheet <code>BEFORE</code>; bila tak ada, pindai semua sheet</td>
+<td>P0</td>
+<td>Nama file &amp; sheet bebas</td>
+</tr>
+<tr>
+<td>FR-105</td>
+<td>Buang baris <code>Total</code>/kosong</td>
+<td>P0</td>
+<td>1.643 baris data dari fixture</td>
+</tr>
+<tr>
+<td>FR-106</td>
+<td>Periode diisi manual, disimpan sebagai metadata</td>
+<td>P0</td>
+<td>Tampil di ringkasan &amp; export</td>
+</tr>
+<tr>
+<td>FR-107</td>
+<td>Hash file (SHA-256) + waktu import</td>
+<td>P1</td>
+<td>Tersimpan di <code>archives</code></td>
+</tr>
+<tr>
+<td>FR-108</td>
+<td>Mode replace/append saat periode sama</td>
+<td>P1</td>
+<td>Data tidak ganda</td>
+</tr>
+<tr>
+<td>FR-109</td>
+<td>Pesan bila sheet <code>BEFORE</code> tidak ada; sebut sheet tersedia</td>
+<td>P0</td>
+<td>Pesan jelas</td>
+</tr>
+<tr>
+<td>FR-110</td>
+<td>Laporkan baris dengan jumlah kolom ≠ 32</td>
+<td>P1</td>
+<td>Masuk laporan kualitas</td>
+</tr>
+<tr>
+<td>FR-111</td>
+<td>Nama file/folder bebas (hasil unduhan ERP acak)</td>
+<td>P0</td>
+<td>Import sukses tanpa melihat nama</td>
+</tr>
+<tr>
+<td>FR-112</td>
+<td>Deteksi struktur: jumlah kolom 32 + urutan kolom kunci benar</td>
+<td>P0</td>
+<td>Layout benar diterima</td>
+</tr>
+<tr>
+<td>FR-113</td>
+<td>Registry layout: <code>v1</code> = 32 kolom sekarang; <code>v2</code> menyusul tanpa ubah inti</td>
+<td>P0</td>
+<td><code>layout_version</code> tersimpan</td>
+</tr>
+<tr>
+<td>FR-114</td>
+<td>Tolak layout tak dikenal + tampilkan diff (hilang/ekstra/urutan) dan daftar sheet</td>
+<td>P0</td>
+<td>Pesan menuntun</td>
+</tr>
+<tr>
+<td>FR-115</td>
+<td>Peta kolom manual (fallback) untuk file menyimpang</td>
+<td>P2</td>
+<td>Bisa dipetakan</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-2">6.2 Kalkulasi</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-201</td>
+<td>Identitas saldo penuh (semua kolom bertanda)</td>
+<td>P0</td>
+<td>1.642/1.643 cocok; baris 71 ditandai</td>
+</tr>
+<tr>
+<td>FR-202</td>
+<td><code>Total P = ceil(Saldo Akhir / isi pallet)</code></td>
+<td>P0</td>
+<td>Σ 2.279 pallet untuk FG21</td>
+</tr>
+<tr>
+<td>FR-203</td>
+<td>Normalisasi ukuran (<code>30.00X30.00</code>→<code>30X30</code>)</td>
+<td>P0</td>
+<td>5 ukuran kanonik</td>
+</tr>
+<tr>
+<td>FR-204</td>
+<td>Derivasi merek dari kode/kolom <code>M</code> (<code>A</code>/<code>P</code>)</td>
+<td>P1</td>
+<td>Rekap per merek</td>
+</tr>
+<tr>
+<td>FR-205</td>
+<td>Tampilkan juga saldo/isi tanpa pembulatan</td>
+<td>P1</td>
+<td>Info di drawer</td>
+</tr>
+<tr>
+<td>FR-206</td>
+<td>Rata-rata per periode dan per hari</td>
+<td>P0</td>
+<td>Tidak meniru ambigu Excel</td>
+</tr>
+<tr>
+<td>FR-207</td>
+<td>Total P = 0 untuk saldo ≤ 0</td>
+<td>P0</td>
+<td>Tidak ada pallet negatif</td>
+</tr>
+<tr>
+<td>FR-208</td>
+<td>Tandai ukuran tak dikenal, jangan hasilkan 0 senyap</td>
+<td>P0</td>
+<td>Error jelas</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-3">6.3 Tabel &amp; pencarian</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-301</td>
+<td>Filter per kolom (termasuk <code>!=</code>, rentang)</td>
+<td>P0</td>
+<td>Hasil &amp; agregat ikut filter</td>
+</tr>
+<tr>
+<td>FR-302</td>
+<td>Sort multi-kolom (Shift+klik)</td>
+<td>P1</td>
+<td>Urutan tetap setelah reload</td>
+</tr>
+<tr>
+<td>FR-303</td>
+<td>Pencarian omni wildcard <code>*</code> (mis. <code>*GREY*40.00X40*</code>)</td>
+<td>P0</td>
+<td>Cocok lintas kolom</td>
+</tr>
+<tr>
+<td>FR-304</td>
+<td>Paging/segmented agar DOM ringan di 1.643 baris</td>
+<td>P0</td>
+<td>Tetap responsif</td>
+</tr>
+<tr>
+<td>FR-305</td>
+<td>Chips filter aktif, dilepas satu per satu</td>
+<td>P1</td>
+<td>State jelas</td>
+</tr>
+<tr>
+<td>FR-306</td>
+<td>Drawer detail baris + nomor baris sumber</td>
+<td>P0</td>
+<td>Audit balik ke file</td>
+</tr>
+<tr>
+<td>FR-307</td>
+<td>Copy sel/baris sebagai TSV</td>
+<td>P1</td>
+<td>Paste ke Excel rapi</td>
+</tr>
+<tr>
+<td>FR-308</td>
+<td>Navigasi keyboard tabel</td>
+<td>P1</td>
+<td>Panah + Enter</td>
+</tr>
+<tr>
+<td>FR-309</td>
+<td>Highlight hasil pencarian</td>
+<td>P2</td>
+<td>Mark di hasil</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-4">6.4 Ringkasan &amp; KPI</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-401</td>
+<td>KPI: terisi, kapasitas, tersedia, estimasi penuh, okupansi</td>
+<td>P0</td>
+<td>Sesuai angka emas</td>
+</tr>
+<tr>
+<td>FR-402</td>
+<td>Rekap per ukuran (pallet, dus, share, alokasi baris)</td>
+<td>P0</td>
+<td>Sesuai <code>golden.json</code></td>
+</tr>
+<tr>
+<td>FR-403</td>
+<td>Rekap per merek (A/P)</td>
+<td>P1</td>
+<td>Tabel terpisah</td>
+</tr>
+<tr>
+<td>FR-404</td>
+<td>KPI mengikuti filter tabel</td>
+<td>P0</td>
+<td>Konsisten</td>
+</tr>
+<tr>
+<td>FR-405</td>
+<td>Ambang okupansi konfigurabel + strip peringatan</td>
+<td>P2</td>
+<td>Warna + teks</td>
+</tr>
+<tr>
+<td>FR-406</td>
+<td>What-if slider (rata2 HP / pengambilan)</td>
+<td>P2</td>
+<td>Estimasi real-time</td>
+</tr>
+<tr>
+<td>FR-408</td>
+<td>Satu tombol mata <code>👁 Tampilkan: n/total</code> di pojok kanan section Ringkasan; isi dropdown = checkbox per KPI + <code>Semua</code>/<code>Kosongkan</code>; persist per arsip</td>
+<td>P0</td>
+<td>Kartu KPI tetap bersih tanpa mata per kartu</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-5">6.5 Kualitas data</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-501</td>
+<td>Daftar baris identitas saldo tidak cocok + selisih</td>
+<td>P0</td>
+<td>Baris 71 tampil</td>
+</tr>
+<tr>
+<td>FR-502</td>
+<td>Deteksi duplikat <code>Item+Lot</code> (dalam &amp; lintas cell)</td>
+<td>P1</td>
+<td>Peringatan</td>
+</tr>
+<tr>
+<td>FR-503</td>
+<td>Peringatan saldo hasil hitungan negatif</td>
+<td>P1</td>
+<td>Ditandai</td>
+</tr>
+<tr>
+<td>FR-504</td>
+<td>Ringkasan dampak: &quot;N baris beda, total selisih X dus&quot;</td>
+<td>P0</td>
+<td>Satu kalimat</td>
+</tr>
+<tr>
+<td>FR-505</td>
+<td>Export laporan kualitas (CSV)</td>
+<td>P1</td>
+<td>Dilampirkan ke laporan</td>
+</tr>
+<tr>
+<td>FR-506</td>
+<td>Tombol &quot;hanya tampilkan yang beda&quot;</td>
+<td>P1</td>
+<td>Filter cepat</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-6">6.6 Parameter</h3>
+<p>Parameter bersifat <strong>per arsip</strong> (tidak ada parameter global). Setiap arsip
+menyimpan snapshot nilainya sendiri sehingga perubahan pada satu arsip tidak
+memengaruhi arsip lain.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-601</td>
+<td>Snapshot parameter per arsip (<code>archives.params_snapshot</code>)</td>
+<td>P0</td>
+<td>Dua arsip dapat berbeda nilai</td>
+</tr>
+<tr>
+<td>FR-602</td>
+<td>Edit parameter arsip via UI; audit mencatat <code>archive:&lt;id&gt;</code></td>
+<td>P0</td>
+<td>Riwayat lengkap</td>
+</tr>
+<tr>
+<td>FR-603</td>
+<td><strong>Profil parameter</strong>: simpan, update, muat, edit, clone, rename, hapus</td>
+<td>P0</td>
+<td>Semua aksi tersedia</td>
+</tr>
+<tr>
+<td>FR-604</td>
+<td>Timestamp profil (<code>created_at</code>, <code>updated_at</code>) ditampilkan</td>
+<td>P1</td>
+<td>Terlihat di daftar</td>
+</tr>
+<tr>
+<td>FR-605</td>
+<td>Arsip baru memakai profil default; form import dapat memilih profil dan menimpa nilai</td>
+<td>P0</td>
+<td>Nilai terpakai saat import</td>
+</tr>
+<tr>
+<td>FR-606</td>
+<td>Profil dihapus → arsip tetap valid (snapshot) + indikator <strong>Profile Terhapus</strong></td>
+<td>P0</td>
+<td>Arsip tidak error</td>
+</tr>
+<tr>
+<td>FR-607</td>
+<td>Duplicate/restore/backup menyalin snapshot + rumus</td>
+<td>P0</td>
+<td>Nilai identik</td>
+</tr>
+<tr>
+<td>FR-608</td>
+<td>Validasi pembagian nol &amp; Σ alokasi</td>
+<td>P0</td>
+<td>Tidak crash, ada peringatan</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-7">6.7 Export</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-701</td>
+<td>CSV mengikuti layout <code>AFTER</code></td>
+<td>P0</td>
+<td>Header &amp; urutan kolom benar</td>
+</tr>
+<tr>
+<td>FR-702</td>
+<td>XLSX dengan formula hidup (<code>ROUNDUP</code>, <code>SUMIF</code>, <code>AVERAGEIF</code>)</td>
+<td>P0</td>
+<td>Formula terlihat di Excel</td>
+</tr>
+<tr>
+<td>FR-703</td>
+<td><code>fullCalcOnLoad</code> + mode &quot;formula&quot;/&quot;nilai&quot;</td>
+<td>P0</td>
+<td>Bisa dipilih</td>
+</tr>
+<tr>
+<td>FR-704</td>
+<td>Metadata: cell, periode, waktu generate, versi</td>
+<td>P1</td>
+<td>Baris atas <code>AFTER</code></td>
+</tr>
+<tr>
+<td>FR-705</td>
+<td>Validasi baca-ulang hasil export sebelum simpan</td>
+<td>P0</td>
+<td>Angka sama</td>
+</tr>
+<tr>
+<td>FR-706</td>
+<td>Nama file berperiode <code>AFTER_FG21_2026-10-01_2026-10-17.xlsx</code></td>
+<td>P1</td>
+<td>Pola konsisten</td>
+</tr>
+<tr>
+<td>FR-707</td>
+<td>Export semua cell sekaligus (zip)</td>
+<td>P2</td>
+<td>Arsip bulanan</td>
+</tr>
+<tr>
+<td>FR-708</td>
+<td>Cetak/PDF ringkasan via <code>@media print</code></td>
+<td>P2</td>
+<td>Layout bersih</td>
+</tr>
+<tr>
+<td>FR-709</td>
+<td>XLSX berformat: sheet <code>BEFORE</code>/<code>AFTER</code>/<code>PARAMETER</code>/<code>RINGKASAN</code>/<code>KUALITAS</code></td>
+<td>P0</td>
+<td>5 sheet tersedia</td>
+</tr>
+<tr>
+<td>FR-711</td>
+<td>Export <strong>wajib</strong> menyertakan <code>BEFORE</code> (data mentah sumber)</td>
+<td>P0</td>
+<td>Sheet <code>BEFORE</code> ada, 26 kolom</td>
+</tr>
+<tr>
+<td>FR-710</td>
+<td>Coloring: header, border, banded rows, angka negatif merah, mismatch disorot</td>
+<td>P0</td>
+<td>Tampilan mirip <code>AFTER</code></td>
+</tr>
+<tr>
+<td>FR-711</td>
+<td>Interaktif: freeze panes, autofilter/table, dropdown data validation, conditional formatting, hyperlink, komentar sel formula, proteksi sheet dengan sel parameter dibuka</td>
+<td>P0</td>
+<td>Berfungsi di Excel/WPS</td>
+</tr>
+<tr>
+<td>FR-712</td>
+<td>Defined names menunjuk blok <code>PARAMETER</code> untuk <code>SUMIF</code>/<code>AVERAGEIF</code>/<code>ROUNDUP</code></td>
+<td>P0</td>
+<td>Formula hidup &amp; sinkron</td>
+</tr>
+<tr>
+<td>FR-713</td>
+<td>Baris total di bawah + rekap per ukuran di sheet <code>RINGKASAN</code></td>
+<td>P1</td>
+<td>Angka konsisten</td>
+</tr>
+<tr>
+<td>FR-714</td>
+<td>Export <code>per-cell sheet</code>: satu sheet <code>AFTER_&lt;CELL&gt;</code> per cell terpilih</td>
+<td>P0</td>
+<td>Angka sama dengan <code>combined</code></td>
+</tr>
+<tr>
+<td>FR-715</td>
+<td>Export folder (zip): XLSX per arsip anak + <code>MANIFEST.txt</code> (sha256)</td>
+<td>P1</td>
+<td>Zip valid</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-8">6.8 API</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-801</td>
+<td>Semua aksi UI punya endpoint JSON <code>/api/v1/*</code></td>
+<td>P0</td>
+<td>UI bisa dipisah</td>
+</tr>
+<tr>
+<td>FR-802</td>
+<td>SPA mengonsumsi endpoint JSON <code>/api/v1</code></td>
+<td>P0</td>
+<td>Tanpa render manual per kejadian</td>
+</tr>
+<tr>
+<td>FR-803</td>
+<td>Versioned, kode error konsisten</td>
+<td>P0</td>
+<td>§11</td>
+</tr>
+<tr>
+<td>FR-804</td>
+<td>Auth slot kosong (desktop = no-auth)</td>
+<td>P1</td>
+<td>Middleware pluggable</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-9">6.9 Port &amp; lifecycle</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-901</td>
+<td>Default port <code>40111</code>, flag <code>-port</code>, wajib 5 digit (10000–65535)</td>
+<td>P0</td>
+<td>Port ilegal ditolak</td>
+</tr>
+<tr>
+<td>FR-902</td>
+<td>Reuse instance ZIGMA sehat (<code>/healthz</code> token cocok)</td>
+<td>P0</td>
+<td>Proses kedua buka window lama lalu keluar</td>
+</tr>
+<tr>
+<td>FR-903</td>
+<td>Bunuh proses ZIGMA basi: PID + path executable + start time</td>
+<td>P0</td>
+<td>Proses lain tidak pernah dibunuh</td>
+</tr>
+<tr>
+<td>FR-904</td>
+<td>Bila port dipakai proses lain: sebut nama+PID lalu <strong>hentikan paksa</strong> — SIGTERM → tunggu 3 s → SIGKILL (Unix) / <code>taskkill /T /F</code> (Windows); <strong>tanpa dialog &amp; tanpa prompt</strong>; proses sistem (PID ≤ 4, session 0 / SYSTEM / LocalService / NetworkService) tidak pernah dimatikan; <code>-no-window</code> tak mandek</td>
+<td>P0</td>
+<td>Port tidak pernah pindah; proses sistem aman</td>
+</tr>
+<tr>
+<td>FR-905</td>
+<td><code>data/zigma.port</code> + <code>data/zigma.lock</code> (flock)</td>
+<td>P1</td>
+<td>Reuse &amp; audit</td>
+</tr>
+<tr>
+<td>FR-906</td>
+<td>Bind default <code>127.0.0.1</code>; <code>-host</code> eksplisit</td>
+<td>P0</td>
+<td>Tidak bind 0.0.0.0 tanpa flag</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-10">6.10 Tema</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1001</td>
+<td>Picker 12 preset, keyboard, persist (KV)</td>
+<td>P0</td>
+<td>Sesuai §13</td>
+</tr>
+<tr>
+<td>FR-1002</td>
+<td>Deep link <code>?theme=&lt;slug&gt;</code> + boot script anti-flash</td>
+<td>P0</td>
+<td>Tidak flash</td>
+</tr>
+<tr>
+<td>FR-1003</td>
+<td>Satu sumber <code>theme/</code> untuk PRD dan aplikasi</td>
+<td>P0</td>
+<td>Tidak ada duplikasi manual</td>
+</tr>
+<tr>
+<td>FR-1004</td>
+<td><code>Paper</code> dipaksa saat cetak, tidak di picker</td>
+<td>P0</td>
+<td>Print bersih</td>
+</tr>
+<tr>
+<td>FR-1005</td>
+<td>Theme Gallery di PRD (Lampiran E)</td>
+<td>P1</td>
+<td>12 kartu live</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-11">6.11 Motion</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1101</td>
+<td>Katalog 12 animasi sesuai §14</td>
+<td>P1</td>
+<td>Berfungsi &amp; halus</td>
+</tr>
+<tr>
+<td>FR-1102</td>
+<td>Count-up KPI (rAF), format <code>id-ID</code></td>
+<td>P2</td>
+<td>Angka akhir tetap benar</td>
+</tr>
+<tr>
+<td>FR-1103</td>
+<td>View transition SPA (transisi view) jaga fokus/scroll</td>
+<td>P1</td>
+<td>Fokus tidak hilang</td>
+</tr>
+<tr>
+<td>FR-1104</td>
+<td>View Transitions untuk tema/halaman, fallback crossfade</td>
+<td>P2</td>
+<td>Tidak ada lompatan</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-12">6.12 Keamanan HTTP lokal</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1201</td>
+<td>Cek header <code>Host</code> (anti DNS rebinding)</td>
+<td>P0</td>
+<td>Host asing ditolak</td>
+</tr>
+<tr>
+<td>FR-1202</td>
+<td>Token sesi untuk <code>POST/PUT/DELETE</code></td>
+<td>P0</td>
+<td>Mutasi tanpa token ditolak</td>
+</tr>
+<tr>
+<td>FR-1203</td>
+<td>Tolak <code>Origin</code> asing</td>
+<td>P0</td>
+<td>403</td>
+</tr>
+<tr>
+<td>FR-1204</td>
+<td>Batas ukuran body request</td>
+<td>P0</td>
+<td>413 bila lebih</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-13">6.13 Batas import</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1301</td>
+<td>Batas ukuran file (mis. 64 MB) &amp; jumlah baris (mis. 200.000)</td>
+<td>P0</td>
+<td>Ditolak dengan pesan</td>
+</tr>
+<tr>
+<td>FR-1302</td>
+<td>Proteksi zip bomb <code>.xlsx</code> (rasio dekompresi)</td>
+<td>P0</td>
+<td>Ditolak</td>
+</tr>
+<tr>
+<td>FR-1303</td>
+<td>Sanitasi CSV injection (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>) saat export</td>
+<td>P0</td>
+<td>Prefix <code>'</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-14">6.14 Error &amp; pesan</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1401</td>
+<td>Bahasa Indonesia, menyebut file &amp; langkah berikutnya</td>
+<td>P0</td>
+<td>Tidak ada pesan mentah</td>
+</tr>
+<tr>
+<td>FR-1402</td>
+<td>Kode error stabil untuk API</td>
+<td>P0</td>
+<td>§11.6</td>
+</tr>
+<tr>
+<td>FR-1403</td>
+<td>Tidak membocorkan path internal di UI</td>
+<td>P1</td>
+<td>Aman</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-15">6.15 Autosave &amp; audit</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1501</td>
+<td>Hasil hitung + parameter tersimpan; buka lagi tanpa import ulang</td>
+<td>P0</td>
+<td>Data tampil</td>
+</tr>
+<tr>
+<td>FR-1502</td>
+<td>Audit log edit parameter (siapa/apa/kapan/lama/baru)</td>
+<td>P1</td>
+<td>Tabel <code>audit_log</code></td>
+</tr>
+<tr>
+<td>FR-1503</td>
+<td>Backup DB sebelum migrasi/import besar</td>
+<td>P1</td>
+<td>File backup ada</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-16">6.16 Archive tree</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1601</td>
+<td>Pohon arsip hybrid: grup otomatis <code>YYYY/MM</code> + folder manual</td>
+<td>P0</td>
+<td>Tampil di panel arsip</td>
+</tr>
+<tr>
+<td>FR-1602</td>
+<td>Dua jenis node: <code>folder</code> (auto/manual) dan <code>archive</code></td>
+<td>P0</td>
+<td>Struktur jelas</td>
+</tr>
+<tr>
+<td>FR-1603</td>
+<td>Buat, rename, pindah node (<code>parent_id</code>)</td>
+<td>P0</td>
+<td>Perubahan tersimpan</td>
+</tr>
+<tr>
+<td>FR-1604</td>
+<td>Lock arsip/folder; folder mewarisi ke anak</td>
+<td>P0</td>
+<td>Anak ikut terkunci</td>
+</tr>
+<tr>
+<td>FR-1605</td>
+<td>Unlock butuh konfirmasi + tercatat audit</td>
+<td>P0</td>
+<td>Riwayat ada</td>
+</tr>
+<tr>
+<td>FR-1606</td>
+<td>Duplikat = deep copy baris + snapshot parameter; hasil unlocked</td>
+<td>P0</td>
+<td>Duplikat independen</td>
+</tr>
+<tr>
+<td>FR-1607</td>
+<td>Soft delete ke Sampah</td>
+<td>P0</td>
+<td>Masuk Sampah</td>
+</tr>
+<tr>
+<td>FR-1608</td>
+<td>Restore dari Sampah; hard delete terpisah</td>
+<td>P0</td>
+<td>Bisa dikembalikan</td>
+</tr>
+<tr>
+<td>FR-1609</td>
+<td>Locked tidak bisa diubah/dihapus/dipindah</td>
+<td>P0</td>
+<td>Ditolak dengan pesan</td>
+</tr>
+<tr>
+<td>FR-1610</td>
+<td>Cell disimpan sebagai field + filter, bukan folder</td>
+<td>P0</td>
+<td>Tidak ada folder per cell</td>
+</tr>
+<tr>
+<td>FR-1611</td>
+<td>Arsip baru otomatis masuk grup <code>YYYY/MM</code> dari periode</td>
+<td>P0</td>
+<td>Penempatan otomatis</td>
+</tr>
+<tr>
+<td>FR-1612</td>
+<td>Pencarian/filter arsip (nama, periode, cell, hash)</td>
+<td>P1</td>
+<td>Hasil akurat</td>
+</tr>
+<tr>
+<td>FR-1613</td>
+<td>Semua operasi arsip tercatat di <code>audit_log</code></td>
+<td>P1</td>
+<td>Riwayat lengkap</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-17">6.17 Backup &amp; restore</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-1901</td>
+<td>Export laporan <code>.xlsx</code> berformat (per arsip/folder)</td>
+<td>P0</td>
+<td>Sesuai §6.7</td>
+</tr>
+<tr>
+<td>FR-1902</td>
+<td>Backup arsip/folder <code>.zgb</code> (zip: <code>archive.json</code> + <code>rows.csv</code> + sha256)</td>
+<td>P0</td>
+<td>File terbentuk</td>
+</tr>
+<tr>
+<td>FR-1903</td>
+<td>Backup DB penuh + manifest (versi skema, waktu)</td>
+<td>P0</td>
+<td>Tersimpan di <code>backups/</code></td>
+</tr>
+<tr>
+<td>FR-1904</td>
+<td>Restore dari <code>.zgb</code>; konflik → rename/skip/overwrite</td>
+<td>P0</td>
+<td>Pilihan dihormati</td>
+</tr>
+<tr>
+<td>FR-1905</td>
+<td>Restore DB penuh butuh restart + safety backup dulu</td>
+<td>P0</td>
+<td>Aman</td>
+</tr>
+<tr>
+<td>FR-1906</td>
+<td>Verifikasi sha256 saat restore; checksum rusak ditolak</td>
+<td>P0</td>
+<td>Ditolak</td>
+</tr>
+<tr>
+<td>FR-1907</td>
+<td>Arsip terkunci boleh di-export/backup (read-only)</td>
+<td>P0</td>
+<td>Berhasil</td>
+</tr>
+<tr>
+<td>FR-1908</td>
+<td>Audit semua operasi backup/restore</td>
+<td>P1</td>
+<td>Riwayat ada</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-18">6.18 Multi-cell analytics</h3>
+<p>Nama Cell (kolom <code>C</code> <code>BEFORE</code>) adalah dimensi kelas satu. Fixture hanya berisi satu
+cell (<code>PKF-FG21</code>); import nyata akan membawa banyak cell dan harus difilter,
+digrafikkan, dan dikelompokkan.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2001</td>
+<td>Filter cell multi-select (checkbox, cari, pilih semua/kosongkan/balik)</td>
+<td>P0</td>
+<td>Tabel &amp; agregat ikut filter</td>
+</tr>
+<tr>
+<td>FR-2002</td>
+<td>Group-by `Cell</td>
+<td>Ukuran</td>
+<td>Merek</td>
+</tr>
+<tr>
+<td>FR-2003</td>
+<td>Baris grup collapsible</td>
+<td>P1</td>
+<td>Rapi di 13+ cell</td>
+</tr>
+<tr>
+<td>FR-2004</td>
+<td>Rekap per cell (pallet, dus, baris, share)</td>
+<td>P0</td>
+<td>Sesuai data</td>
+</tr>
+<tr>
+<td>FR-2005</td>
+<td>Matriks cell × ukuran (pallet/dus/share)</td>
+<td>P0</td>
+<td>Total konsisten</td>
+</tr>
+<tr>
+<td>FR-2006</td>
+<td>Daftar cell + jumlah baris + penanda &quot;cell baru&quot;</td>
+<td>P0</td>
+<td>Cell baru diterima</td>
+</tr>
+<tr>
+<td>FR-2007</td>
+<td>Normalisasi <code>PKF-FG21</code> → unit <code>PKF</code>, cell <code>FG21</code></td>
+<td>P1</td>
+<td>Group-by unit benar</td>
+</tr>
+<tr>
+<td>FR-2008</td>
+<td>Master <code>cells</code> mengisi dropdown (bukan whitelist penolak)</td>
+<td>P0</td>
+<td>Cell tak dikenal tetap masuk</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-19">6.19 Seleksi cell (hitung &amp; export)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2010</td>
+<td>Seleksi cell persisten per arsip (<code>cell_selection</code>)</td>
+<td>P0</td>
+<td>Tersimpan</td>
+</tr>
+<tr>
+<td>FR-2011</td>
+<td>Default: bila kosong → <strong>semua cell</strong> ikut dihitung</td>
+<td>P0</td>
+<td>Perilaku default benar</td>
+</tr>
+<tr>
+<td>FR-2012</td>
+<td>Cell terlewat dikeluarkan dari KPI/rekap/okupansi/estimasi/export</td>
+<td>P0</td>
+<td>Server hitung ulang</td>
+</tr>
+<tr>
+<td>FR-2013</td>
+<td>Seleksi berbeda dari filter tampilan (dua lapis)</td>
+<td>P0</td>
+<td>Tidak saling mengganggu</td>
+</tr>
+<tr>
+<td>FR-2014</td>
+<td>Arsip terkunci → seleksi beku sampai unlock</td>
+<td>P0</td>
+<td>Ditolak saat locked</td>
+</tr>
+<tr>
+<td>FR-2015</td>
+<td>Perubahan seleksi tercatat di audit</td>
+<td>P1</td>
+<td>Riwayat ada</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-20">6.20 Grafik (Apache ECharts)</h3>
+<p>Semua grafik memakai <strong>Apache ECharts</strong> (vendored, lazy-load). Switcher tipe
+(dropdown + thumbnail SVG statis) dengan <strong>13 jenis</strong>. Grafik reaktif (mengikuti
+filter + seleksi + what-if + tema) dan diexport lengkap dengan angkanya.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2101</td>
+<td>13 jenis: bar, grouped bar, stacked bar, line, area, stepped, scatter, pie/donut, radar, heatmap, treemap, funnel, gauge</td>
+<td>P0</td>
+<td>Dapat dipilih</td>
+</tr>
+<tr>
+<td>FR-2102</td>
+<td>Switcher dropdown + <strong>thumbnail SVG statis</strong>; semua tipe boleh dipilih</td>
+<td>P0</td>
+<td>Ganti tipe &lt; 300 ms</td>
+</tr>
+<tr>
+<td>FR-2103</td>
+<td>Reaktif: <code>setOption</code> diff + <code>universalTransition</code>; ikut filter/seleksi/what-if</td>
+<td>P0</td>
+<td>Sinkron dengan tabel</td>
+</tr>
+<tr>
+<td>FR-2104</td>
+<td>Persist tipe <strong>per-arsip</strong> (<code>zigma-chart-type:&lt;id&gt;</code>)</td>
+<td>P0</td>
+<td>Pulih setelah reload</td>
+</tr>
+<tr>
+<td>FR-2105</td>
+<td>Warna dari token tema (12 preset); ikut ganti tema</td>
+<td>P0</td>
+<td>Ikut ganti</td>
+</tr>
+<tr>
+<td>FR-2106</td>
+<td>Legend, tooltip, sumbu berlabel + satuan</td>
+<td>P0</td>
+<td>Informatif</td>
+</tr>
+<tr>
+<td>FR-2107</td>
+<td>Tabel data fallback + <code>aria-label</code> + fokus keyboard</td>
+<td>P0</td>
+<td>A11y lolos</td>
+</tr>
+<tr>
+<td>FR-2108</td>
+<td><code>ResizeObserver</code> + <code>dispose()</code> saat view dilepas (anti bocor)</td>
+<td>P0</td>
+<td>Tidak bocor</td>
+</tr>
+<tr>
+<td>FR-2109</td>
+<td>Heatmap cell × ukuran (<code>group=cell&amp;by=size</code>)</td>
+<td>P0</td>
+<td>Benar</td>
+</tr>
+<tr>
+<td>FR-2110</td>
+<td>Tren lintas periode (<code>scope=trend</code>)</td>
+<td>P0</td>
+<td>Butuh ≥2 arsip</td>
+</tr>
+<tr>
+<td>FR-2111</td>
+<td>What-if slider avgHP/pengambilan</td>
+<td>P1</td>
+<td>Tidak mengubah data</td>
+</tr>
+<tr>
+<td>FR-2112</td>
+<td>Export <strong>PNG</strong></td>
+<td>P0</td>
+<td>File benar</td>
+</tr>
+<tr>
+<td>FR-2113</td>
+<td>Export <strong>PNG + tabel angka + metadata</strong></td>
+<td>P0</td>
+<td>Angka benar</td>
+</tr>
+<tr>
+<td>FR-2114</td>
+<td>Export <strong>SVG</strong> (renderer SVG)</td>
+<td>P1</td>
+<td>File benar</td>
+</tr>
+<tr>
+<td>FR-2115</td>
+<td>Export <strong>CSV</strong> angka</td>
+<td>P0</td>
+<td>Angka benar</td>
+</tr>
+<tr>
+<td>FR-2116</td>
+<td>Export <strong>XLSX</strong> angka via endpoint Go <code>/api/v1/export.chart.xlsx</code></td>
+<td>P0</td>
+<td>File benar</td>
+</tr>
+<tr>
+<td>FR-2117</td>
+<td><code>prefers-reduced-motion</code> → animasi mati</td>
+<td>P0</td>
+<td>Instan</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-21">6.21 Workspace multi-view</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2101</td>
+<td>Default mode <strong>Sheet Tabs</strong></td>
+<td>P0</td>
+<td>Terbuka langsung dalam tabs</td>
+</tr>
+<tr>
+<td>FR-2102</td>
+<td>Urutan tab <code>BEFORE</code> → <code>PERHITUNGAN</code> → <code>AFTER</code>; tab awal <code>BEFORE</code></td>
+<td>P0</td>
+<td>Urutan &amp; default benar</td>
+</tr>
+<tr>
+<td>FR-2103</td>
+<td><code>PERHITUNGAN</code> selalu dimuat (tanpa toggle)</td>
+<td>P0</td>
+<td>Tab selalu berisi</td>
+</tr>
+<tr>
+<td>FR-2104</td>
+<td>Mode lain (snippet/focus/tiled) tetap tersedia</td>
+<td>P1</td>
+<td>Bisa dipilih</td>
+</tr>
+<tr>
+<td>FR-2105</td>
+<td>Mode &amp; tab terakhir dipersistenkan</td>
+<td>P1</td>
+<td>Bertahan setelah reload</td>
+</tr>
+<tr>
+<td>FR-2106</td>
+<td>Klik sel hanya menyorot seleksi (<code>cell-sel</code>) — <strong>tanpa</strong> tooltip rumus/salin lokasi (dihapus v0.12)</td>
+<td>P0</td>
+<td>Sorot muncul, tidak ada salin</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-22">6.22 Ringkasan KPI (blok <code>AFTER</code> 153–160)</h3>
+<p>Delapan KPI persis label sheet. Semua <strong>dihitung</strong> dari data + parameter (tidak ada
+konstanta tempelan). Kartu menampilkan nilai terbulat seperti <code>AFTER</code>.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>KPI</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-407a</td>
+<td>Total Kapasitas (Pallet)</td>
+<td>P0</td>
+<td>4.341,08 untuk FG21</td>
+</tr>
+<tr>
+<td>FR-407b</td>
+<td>Terisi (Pallet)</td>
+<td>P0</td>
+<td>2.279 untuk FG21</td>
+</tr>
+<tr>
+<td>FR-407c</td>
+<td>Rata - Rata HP (Pallet)</td>
+<td>P0</td>
+<td>54,2589… (kartu 54)</td>
+</tr>
+<tr>
+<td>FR-407d</td>
+<td>Rata - Rata Pengambilan (P)</td>
+<td>P0</td>
+<td>41</td>
+</tr>
+<tr>
+<td>FR-407e</td>
+<td>Kapasitas Tersedia (P)</td>
+<td>P0</td>
+<td>2.062,08</td>
+</tr>
+<tr>
+<td>FR-407f</td>
+<td>Estimasi Penuh (Hari)</td>
+<td>P0</td>
+<td>38,186666…</td>
+</tr>
+<tr>
+<td>FR-407g</td>
+<td>Pemasukan Bersih (P)</td>
+<td>P0</td>
+<td>13,2589… (kartu 13)</td>
+</tr>
+<tr>
+<td>FR-407h</td>
+<td>Total Baris</td>
+<td>P0</td>
+<td>Parameter (164), dapat di-adjust</td>
+</tr>
+<tr>
+<td>FR-407i</td>
+<td>KPI per cell + agregat; ikut seleksi + filter</td>
+<td>P0</td>
+<td>Konsisten</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="s6-23">6.23 Navigasi sidebar</h3>
+<p>Sidebar collapsible ala atlas-go, dengan sub-item <strong>nested 1 level</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2301</td>
+<td>Collapse 236↔62px; collapsed = ikon saja, expanded = ikon + label</td>
+<td>P0</td>
+<td><code>aria-expanded</code></td>
+</tr>
+<tr>
+<td>FR-2302</td>
+<td>Grup + item <strong>collapsible</strong>, persist (<code>zigma-side-groups</code>, <code>zigma-side-expanded</code>)</td>
+<td>P0</td>
+<td>Pulih reload</td>
+</tr>
+<tr>
+<td>FR-2303</td>
+<td><strong>Sub-item nested 1 level</strong> (Arsip ▸ Daftar/Sampah; Grafik ▸ Semua/Tren/Heatmap)</td>
+<td>P0</td>
+<td>Expand/collapse</td>
+</tr>
+<tr>
+<td>FR-2304</td>
+<td>Collapsed + item beranak → sub-item tampil sebagai <strong>flyout</strong> (fixed)</td>
+<td>P1</td>
+<td>Tidak terpotong</td>
+</tr>
+<tr>
+<td>FR-2305</td>
+<td>Tooltip float (fixed) saat collapsed/terpotong</td>
+<td>P0</td>
+<td>Muncul tepat</td>
+</tr>
+<tr>
+<td>FR-2306</td>
+<td>Penanda aktif: bar aksen + <code>aria-current=&quot;page&quot;</code></td>
+<td>P0</td>
+<td>Akurat</td>
+</tr>
+<tr>
+<td>FR-2307</td>
+<td>Badge hitung (Arsip, Sampah)</td>
+<td>P1</td>
+<td>Angka benar</td>
+</tr>
+<tr>
+<td>FR-2308</td>
+<td>Keyboard ↑/↓/Home/End/Enter/←→</td>
+<td>P1</td>
+<td>Navigasi penuh</td>
+</tr>
+<tr>
+<td>FR-2309</td>
+<td>Cari item sidebar</td>
+<td>P2</td>
+<td>Filter cepat</td>
+</tr>
+<tr>
+<td>FR-2310</td>
+<td>Pin favorit ke atas</td>
+<td>P2</td>
+<td>Persist</td>
+</tr>
+<tr>
+<td>FR-2311</td>
+<td>Resize lebar (drag) + persist</td>
+<td>P2</td>
+<td>Tersimpan</td>
+</tr>
+<tr>
+<td>FR-2312</td>
+<td><strong>Drawer mobile</strong> (≤825px): hamburger + overlay + focus trap + ESC</td>
+<td>P0</td>
+<td>Berfungsi</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="s6-24">6.24 Rumus sel (ekstraksi, tanpa UI hover)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2401</td>
+<td>Ekstraksi rumus <code>.xls</code> (BIFF8) dan <code>.xlsx</code></td>
+<td>P0</td>
+<td>377/377 sel fixture terbaca</td>
+</tr>
+<tr>
+<td>FR-2402</td>
+<td>Rumus disimpan per arsip (<code>row_formulas</code>)</td>
+<td>P0</td>
+<td>Tersedia setelah import</td>
+</tr>
+<tr>
+<td>FR-2403</td>
+<td>Hover <strong>baris</strong> menampilkan maks 6 rumus + sisa — <strong>dihapus v0.12</strong></td>
+<td>–</td>
+<td>Tidak ada tooltip</td>
+</tr>
+<tr>
+<td>FR-2404</td>
+<td>Hover <strong>sel</strong> menampilkan rumus sel tersebut — <strong>dihapus v0.12</strong></td>
+<td>–</td>
+<td>Tidak ada tooltip</td>
+</tr>
+<tr>
+<td>FR-2405</td>
+<td>Sel tak terdukung ditandai jujur (bukan ditebak)</td>
+<td>P0</td>
+<td>Teks &quot;(tidak didukung)&quot;</td>
+</tr>
+<tr>
+<td>FR-2406</td>
+<td>Akurasi diuji terhadap nilai cache Excel</td>
+<td>P0</td>
+<td>Selisih 0 pada fixture</td>
+</tr>
+<tr>
+<td>FR-2407</td>
+<td>Ekstraksi rumus tetap ada (<code>GET /archives/{id}/formulas</code>, debug/export)</td>
+<td>P0</td>
+<td>Endpoint hidup</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-25">6.25 Tentang &amp; integritas kredit</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2501</td>
+<td>Tombol <strong>Tentang</strong> di dasar sidebar</td>
+<td>P0</td>
+<td>Terlihat, ikon saat collapsed</td>
+</tr>
+<tr>
+<td>FR-2502</td>
+<td>Popup menampilkan 2 baris: <code>Ragil - WHSP PK</code>, <code>Obi - WHFG PK</code></td>
+<td>P0</td>
+<td>Teks persis</td>
+</tr>
+<tr>
+<td>FR-2503</td>
+<td>Popup hanya ditutup tombol <strong>Close</strong></td>
+<td>P0</td>
+<td>ESC/backdrop tidak menutup</td>
+</tr>
+<tr>
+<td>FR-2504</td>
+<td>Kredit bersifat integrity: tidak boleh dihapus/diubah</td>
+<td>P0</td>
+<td>Guard memulihkan + toast</td>
+</tr>
+<tr>
+<td>FR-2505</td>
+<td>Sumber kredit di server (<code>/api/v1/about</code>), bukan HTML mentah</td>
+<td>P0</td>
+<td>Teks tidak ada di index.html</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-26">6.26 Database hub &amp; import multi-format</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2601</td>
+<td>Menu <strong>Database</strong> berdiri sendiri paling atas sidebar</td>
+<td>P0</td>
+<td>Terlihat sebelum grup Utama</td>
+</tr>
+<tr>
+<td>FR-2602</td>
+<td>Halaman Database memuat pintasan Import &amp; Export</td>
+<td>P0</td>
+<td>Dua kartu berfungsi</td>
+</tr>
+<tr>
+<td>FR-2603</td>
+<td>Import menerima <code>.csv</code>, <code>.xls</code>, <code>.xlsx</code> dengan struktur 32 kolom</td>
+<td>P0</td>
+<td>Ketiganya berhasil</td>
+</tr>
+<tr>
+<td>FR-2604</td>
+<td>Delimiter CSV dideteksi otomatis dan dilaporkan</td>
+<td>P0</td>
+<td><code>,</code> <code>;</code> tab terdeteksi</td>
+</tr>
+<tr>
+<td>FR-2605</td>
+<td>Header/urutan kolom wajib sama (tidak peka huruf)</td>
+<td>P0</td>
+<td>Error <code>UNKNOWN_LAYOUT</code> jelas</td>
+</tr>
+<tr>
+<td>FR-2606</td>
+<td>Tabel struktur 32 kolom tampil di UI + tombol salin</td>
+<td>P1</td>
+<td><code>GET /api/v1/layout</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-27">6.27 Glow &amp; aksesibilitas visual</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2701</td>
+<td>Glow memakai token tema (<code>--accent</code>, <code>--ink</code>) bukan warna tetap</td>
+<td>P0</td>
+<td>12 tema konsisten</td>
+</tr>
+<tr>
+<td>FR-2702</td>
+<td>Alpha glow berbeda untuk tema terang/gelap</td>
+<td>P0</td>
+<td><code>--glow-a</code> .38/.58</td>
+</tr>
+<tr>
+<td>FR-2703</td>
+<td>Teks pada baris/sel terpilih tetap <code>--ink</code></td>
+<td>P0</td>
+<td>kontras ≥ 4.5</td>
+</tr>
+<tr>
+<td>FR-2704</td>
+<td>Tema gelap memakai dark gray, bukan hitam pekat</td>
+<td>P0</td>
+<td>relLum <code>--bg</code> ≥ 0.0045</td>
+</tr>
+<tr>
+<td>FR-2705</td>
+<td>Regresi kontras dicegah lewat test</td>
+<td>P0</td>
+<td><code>theme_contrast_test.go</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-28">6.28 Ringkasan &amp; KPI interaktif</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2801</td>
+<td>KPI dapat disembunyikan/ditampilkan lewat gear</td>
+<td>P0</td>
+<td>Preferensi per arsip</td>
+</tr>
+<tr>
+<td>FR-2802</td>
+<td>Pembulatan tiap KPI: ceil/floor/0/1/2 desimal</td>
+<td>P0</td>
+<td>Dropdown di card</td>
+</tr>
+<tr>
+<td>FR-2803</td>
+<td>Scope cell multi (checkbox) untuk Ringkasan &amp; Grafik</td>
+<td>P0</td>
+<td><code>?cell=a,b</code></td>
+</tr>
+<tr>
+<td>FR-2804</td>
+<td>Toggle mode rumus per section — <strong>dihapus v0.12</strong></td>
+<td>–</td>
+<td>Tidak ada ikon mata</td>
+</tr>
+<tr>
+<td>FR-2805</td>
+<td>Klik sel menyalin rumus/lokasi — <strong>dihapus v0.12</strong>; klik hanya menyorot</td>
+<td>P0</td>
+<td>Sorot, tanpa toast salin</td>
+</tr>
+<tr>
+<td>FR-2806</td>
+<td>Export XLSX memuat kolom Nama Cell (paling kiri)</td>
+<td>P0</td>
+<td>Sheet AFTER kolom A</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-29">6.29 Laporan Mutasi Stock Per Cell</h3>
+<p>Laporan cetak dot-matrix per cell (<code>#/report</code>, grup Analitik). Judul
+<strong>Laporan Mutasi Stock Per Cell</strong>; pilihan: Arsip + Cell terpilih + Periode
+(date picker — <strong>label saja</strong>, data baris tidak punya tanggal).</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-2901</td>
+<td>Kolom <code>Item Name · M · Lot · S.Awal · HP · Spb · T.in · T.Out · S.Akhir</code> (9 kolom — kolom <code>Cell</code> hanya di judul blok <code>CELL: xxx</code>); header boleh wrap</td>
+<td>P0</td>
+<td>Urutan &amp; label persis</td>
+</tr>
+<tr>
+<td>FR-2902</td>
+<td><strong>Blok per cell</strong>: baris data → <code>Sub Total</code> → blok KPI cell</td>
+<td>P0</td>
+<td>Struktur berulang tiap cell</td>
+</tr>
+<tr>
+<td>FR-2903</td>
+<td>KPI cell: Total Kapasitas (Pallet), Terisi (Pallet), Rata - Rata HP (Pallet), Rata - Rata Pengambilan (Pallet), Kapasitas Tersedia (Pallet), Estimasi Penuh (Hari), Pemasukan Bersih (Pallet), Total Baris — angka integer; <code>Total Baris</code> tanpa UOM</td>
+<td>P0</td>
+<td>Label &amp; satuan persis</td>
+</tr>
+<tr>
+<td>FR-2904</td>
+<td>Kapasitas belum diisi → nilai <code>-</code> + catatan “parameter belum diisi”</td>
+<td>P0</td>
+<td>Bukan 0/negatif</td>
+</tr>
+<tr>
+<td>FR-2905</td>
+<td><strong>Grand Total = jumlah baris saja, tanpa blok KPI</strong></td>
+<td>P0</td>
+<td>Satu baris total</td>
+</tr>
+<tr>
+<td>FR-2906</td>
+<td>Kertas Letter 8×11 (lebar cetak 7,5&quot;) / Letter 8½×11 (8,0&quot;) / A4 (7,77&quot;) — 0,25&quot; per sisi tak bisa dicetak; font 10/12/13/15/17 (default)/20 cpi; auto-fit preset <code>wide</code> 127 (item 61), <code>normal</code> 111 (item 45), <code>compact</code> 96 (item 30), <code>elite</code> 90 (item 24), <code>dua-baris</code> 70 (10 cpi: baris 1 = item 59 + M 3 + Lot 6; baris 2 = 6 angka @10 + 5 pemisah = 65, rata kanan ke kolom 70)</td>
+<td>P0</td>
+<td>Tak ada baris &gt; budget</td>
+</tr>
+<tr>
+<td>FR-2913</td>
+<td>Header kolom <strong>wajib tampil di halaman pertama</strong> (setelah judul dokumen) dan diulang tiap halaman berikutnya; halaman dipisah <code>\f\n</code></td>
+<td>P0</td>
+<td>Halaman 1 berheader</td>
+</tr>
+<tr>
+<td>FR-2914</td>
+<td><code>Sub Total</code> memakai prefix identik baris data — label di kolom Item Name, enam angka sejajar kolom yang sama</td>
+<td>P0</td>
+<td>Tak geser kolom</td>
+</tr>
+<tr>
+<td>FR-2915</td>
+<td><strong>Tombol Test</strong> di sebelah Print: halaman uji 2 baris sintetis + Sub Total + KPI + Grand Total (<code>GET /api/v1/report.test.txt</code>, <code>POST /api/v1/report/test-print</code>); tak butuh arsip; tanpa printer → 409</td>
+<td>P0</td>
+<td>Uji cetak tanpa arsip</td>
+</tr>
+<tr>
+<td>FR-2916</td>
+<td>Cetak lewat <strong>modal konfirmasi y/n</strong> (tampilkan printer, kertas, cpi, garis tabel, jumlah cell) sebelum <code>POST /report/print</code></td>
+<td>P0</td>
+<td>Tak cetak tanpa konfirmasi</td>
+</tr>
+<tr>
+<td>FR-2917</td>
+<td><strong>Export .pdf</strong> tanpa dependensi (Courier base-14): margin 0,05–1,5&quot; per sisi, font 4–24 pt (0 = otomatis = lebar cetak / (0,6 × jumlah kolom)), orientasi portrait/landscape, ukuran pt 576×792 / 612×792 / 595,3×841,9, footer nomor halaman; pratinjau modal <code>U.modal(..., {width})</code> + iframe <code>.pdf-prev</code> (56 vh) + kontrol Font/Margin/Orientasi (reload debounce 250 ms) + tombol <strong>Unduh .pdf</strong> ber-konfirmasi; prefs <code>pdf_font</code>/<code>pdf_margin</code>/<code>pdf_orient</code></td>
+<td>P0</td>
+<td>PDF terbuka &amp; rapi</td>
+</tr>
+<tr>
+<td>FR-2918</td>
+<td><strong>Dua tombol XLSX</strong>: <code>Export .xlsx</code> (sheet <code>LAPORAN</code> berhias: blok + KPI + Grand Total) &amp; <code>XLSX Plain</code> (sheet <code>DATA</code>, 13 kolom <code>Src · Cell · Item Name · M · Lot · Ukuran · S.Awal · HP · Spb · T.in · T.Out · S.Akhir · Total P</code>, header bold + freeze + autofilter)</td>
+<td>P0</td>
+<td>Dua sheet benar</td>
+</tr>
+<tr>
+<td>FR-2920</td>
+<td><strong>Opsi sheet XLSX</strong> (dropdown <code>Sheet</code> di depan kedua tombol): <code>Semua cell turun</code> (default, satu sheet) atau <code>1 cell = 1 sheet</code> — <code>sheet=cell</code> memecah workbook per cell; <code>LAPORAN</code> menambah sheet <code>TOTAL</code> (Arsip/Periode + Grand Total) di akhir; nama sheet disanitasi (buang <code>: \ / ? * [ ]</code>, cap 31 rune, unik case-insensitive, tabrakan → sufiks <code>-2</code>)</td>
+<td>P1</td>
+<td>Sheet per cell benar</td>
+</tr>
+<tr>
+<td>FR-2919</td>
+<td>Nama file <code>Mutasi_&lt;cell terpilih&gt;_&lt;dd-mm-yy&gt;[_plain].&lt;ext&gt;</code> — 1 cell → nama cell, 2–3 → <code>A+B</code>, ≥4 → <code>n-cell</code>, tak dipilih → <code>semua-cell</code>; <code>sanitize()</code> membuang `: * ? &quot; &lt; &gt;</td>
+<td><code>(cap 48 char) + header</code>filename*=<code>UTF-8;</code>dl=0<code>inline (pratinjau) /</code>dl=1` attachment (unduh)</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>FR-2907</td>
+<td>Garis tabel <strong>default mati</strong> + toggle</td>
+<td>P0</td>
+<td>Bisa dinyalakan</td>
+</tr>
+<tr>
+<td>FR-2908</td>
+<td>Cetak <strong>native</strong> (bukan dialog browser): Windows winspool RAW + DEVMODE (kertas &amp; portrait), Linux <code>lpstat</code> + <code>lp -o media=</code>; portrait terkunci</td>
+<td>P0</td>
+<td>Teks sampai printer</td>
+</tr>
+<tr>
+<td>FR-2909</td>
+<td>Form feed + header kolom diulang tiap halaman (60 baris/halaman)</td>
+<td>P0</td>
+<td>Pemisah halaman benar</td>
+</tr>
+<tr>
+<td>FR-2910</td>
+<td>Tanpa printer (termasuk <code>-no-window</code>) → arahkan Export .xlsx</td>
+<td>P0</td>
+<td>Pesan jelas</td>
+</tr>
+<tr>
+<td>FR-2911</td>
+<td>Export <code>.xlsx</code> sheet <code>LAPORAN</code> struktur sama, page setup portrait</td>
+<td>P0</td>
+<td>Sheet &amp; orientasi benar</td>
+</tr>
+<tr>
+<td>FR-2912</td>
+<td>Unduh <code>.txt</code> + pratinjau monospace di UI</td>
+<td>P1</td>
+<td>Bisa dibaca di layar</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s6-30">6.30 Eksplorasi Data</h3>
+<p>View <code>#/explorer</code> (grup Analitik): blok <strong>Filter</strong> collapsible di atas header
+tabel; baris filter <code>[Kolom ▾] [Cara ▾] [nilai] [×]</code> diedit di tempat; komposer
+baris kosong + <code>＋ Tambah</code>. <strong>Buka view = tabel tanpa filter</strong> (unfiltered): draf
+filter (<code>S.filters</code>, persist per arsip) terpisah dari filter yang berlaku
+(<code>S.applied</code>, tak dipersist) — tabel &amp; export selalu memakai <code>S.applied</code>. <strong>Buka view = tabel tanpa filter</strong> (unfiltered): draf
+filter (<code>S.filters</code>, persist per arsip) terpisah dari filter yang berlaku
+(<code>S.applied</code>, tak dipersist) — tabel &amp; export selalu memakai <code>S.applied</code>. <strong>Buka view = tabel tanpa filter</strong> (unfiltered): draf
+filter (<code>S.filters</code>, persist per arsip) terpisah dari filter yang berlaku
+(<code>S.applied</code>, tak dipersist) — tabel &amp; export selalu memakai <code>S.applied</code>. <strong>Buka view = tabel tanpa filter</strong> (unfiltered): draf
+filter (<code>S.filters</code>, persist per arsip) terpisah dari filter yang berlaku
+(<code>S.applied</code>, tak dipersist) — tabel &amp; export selalu memakai <code>S.applied</code>. <strong>Buka view = tabel tanpa filter</strong> (unfiltered): draf
+filter (<code>S.filters</code>, persist per arsip) terpisah dari filter yang berlaku
+(<code>S.applied</code>, tak dipersist) — tabel &amp; export selalu memakai <code>S.applied</code>. <strong>Buka view = tabel tanpa filter</strong> (unfiltered): draf
+filter (<code>S.filters</code>, persist per arsip) terpisah dari filter yang berlaku
+(<code>S.applied</code>, tak dipersist) — tabel &amp; export selalu memakai <code>S.applied</code>.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+<th>Prio</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-3001</td>
+<td>Mode teks (<code>mengandung</code> omni token spasi urutan bebas, <code>sama dengan</code>, <code>diawali</code>, <code>diakhiri</code>, <code>ada isi</code>, <code>kosong</code>) untuk kolom teks</td>
+<td>P0</td>
+<td>Token urutan bebas cocok</td>
+</tr>
+<tr>
+<td>FR-3002</td>
+<td>Mode angka (<code>= &gt; ≥ &lt; ≤ ada isi kosong</code>) untuk kolom angka</td>
+<td>P0</td>
+<td>Perbandingan benar</td>
+</tr>
+<tr>
+<td>FR-3003</td>
+<td>Semua baris filter <strong>AND</strong></td>
+<td>P0</td>
+<td>Hasil irisan</td>
+</tr>
+<tr>
+<td>FR-3004</td>
+<td>Filter persist per arsip (<code>U.prefsFor</code>)</td>
+<td>P0</td>
+<td>Pulih setelah reload</td>
+</tr>
+<tr>
+<td>FR-3005</td>
+<td><code>Reset semua</code> → modal y/n</td>
+<td>P0</td>
+<td>Tak bisa salah klik</td>
+</tr>
+<tr>
+<td>FR-3006</td>
+<td>Tombol Export .xlsx hasil filter</td>
+<td>P0</td>
+<td>Unduhan berfilter</td>
+</tr>
+<tr>
+<td>FR-3007</td>
+<td>Tabel hasil + paging + jumlah baris</td>
+<td>P1</td>
+<td>Tetap responsif</td>
+</tr>
+<tr>
+<td>FR-3008</td>
+<td>Buka view = tabel <strong>unfiltered</strong>; draf (<code>S.filters</code>) ≠ berlaku (<code>S.applied</code>)</td>
+<td>P0</td>
+<td>Buka tanpa filter</td>
+</tr>
+<tr>
+<td>FR-3009</td>
+<td>Tombol <strong>Apply</strong> (terapkan draf) · <strong>Tampilkan semua</strong> (lepas filter berlaku) · <strong>Reset semua</strong> (modal y/n, hapus baris)</td>
+<td>P0</td>
+<td>Alur eksplisit</td>
+</tr>
+<tr>
+<td>FR-3010</td>
+<td>Klik sel tabel → popover <strong>Tambahkan sebagai filter</strong> (teks → <code>contains</code>, angka → <code>eq</code>, sel kosong → <code>empty</code>) lalu langsung Apply</td>
+<td>P1</td>
+<td>Filter dari data</td>
+</tr>
+<tr>
+<td>FR-3011</td>
+<td>Export .xlsx memakai filter yang <strong>berlaku</strong> (<code>S.applied</code>), bukan draf</td>
+<td>P0</td>
+<td>Unduhan sesuai tabel</td>
+</tr>
+<tr>
+<td>FR-3008</td>
+<td>Buka view = tabel <strong>unfiltered</strong>; draf (<code>S.filters</code>) ≠ berlaku (<code>S.applied</code>)</td>
+<td>P0</td>
+<td>Buka tanpa filter</td>
+</tr>
+<tr>
+<td>FR-3009</td>
+<td>Tombol <strong>Apply</strong> (terapkan draf) · <strong>Tampilkan semua</strong> (lepas filter berlaku) · <strong>Reset semua</strong> (modal y/n, hapus baris)</td>
+<td>P0</td>
+<td>Alur eksplisit</td>
+</tr>
+<tr>
+<td>FR-3010</td>
+<td>Klik sel tabel → popover <strong>Tambahkan sebagai filter</strong> (teks → <code>contains</code>, angka → <code>eq</code>, sel kosong → <code>empty</code>) lalu langsung Apply</td>
+<td>P1</td>
+<td>Filter dari data</td>
+</tr>
+<tr>
+<td>FR-3011</td>
+<td>Export .xlsx memakai filter yang <strong>berlaku</strong> (<code>S.applied</code>), bukan draf</td>
+<td>P0</td>
+<td>Unduhan sesuai tabel</td>
+</tr>
+<tr>
+<td>FR-3008</td>
+<td>Buka view = tabel <strong>unfiltered</strong>; draf (<code>S.filters</code>) ≠ berlaku (<code>S.applied</code>)</td>
+<td>P0</td>
+<td>Buka tanpa filter</td>
+</tr>
+<tr>
+<td>FR-3009</td>
+<td>Tombol <strong>Apply</strong> (terapkan draf) · <strong>Tampilkan semua</strong> (lepas filter berlaku) · <strong>Reset semua</strong> (modal y/n, hapus baris)</td>
+<td>P0</td>
+<td>Alur eksplisit</td>
+</tr>
+<tr>
+<td>FR-3010</td>
+<td>Klik sel tabel → popover <strong>Tambahkan sebagai filter</strong> (teks → <code>contains</code>, angka → <code>eq</code>, sel kosong → <code>empty</code>) lalu langsung Apply</td>
+<td>P1</td>
+<td>Filter dari data</td>
+</tr>
+<tr>
+<td>FR-3011</td>
+<td>Export .xlsx memakai filter yang <strong>berlaku</strong> (<code>S.applied</code>), bukan draf</td>
+<td>P0</td>
+<td>Unduhan sesuai tabel</td>
+</tr>
+<tr>
+<td>FR-3008</td>
+<td>Buka view = tabel <strong>unfiltered</strong>; draf (<code>S.filters</code>) ≠ berlaku (<code>S.applied</code>)</td>
+<td>P0</td>
+<td>Buka tanpa filter</td>
+</tr>
+<tr>
+<td>FR-3009</td>
+<td>Tombol <strong>Apply</strong> (terapkan draf) · <strong>Tampilkan semua</strong> (lepas filter berlaku) · <strong>Reset semua</strong> (modal y/n, hapus baris)</td>
+<td>P0</td>
+<td>Alur eksplisit</td>
+</tr>
+<tr>
+<td>FR-3010</td>
+<td>Klik sel tabel → popover <strong>Tambahkan sebagai filter</strong> (teks → <code>contains</code>, angka → <code>eq</code>, sel kosong → <code>empty</code>) lalu langsung Apply</td>
+<td>P1</td>
+<td>Filter dari data</td>
+</tr>
+<tr>
+<td>FR-3011</td>
+<td>Export .xlsx memakai filter yang <strong>berlaku</strong> (<code>S.applied</code>), bukan draf</td>
+<td>P0</td>
+<td>Unduhan sesuai tabel</td>
+</tr>
+<tr>
+<td>FR-3008</td>
+<td>Buka view = tabel <strong>unfiltered</strong>; draf (<code>S.filters</code>) ≠ berlaku (<code>S.applied</code>)</td>
+<td>P0</td>
+<td>Buka tanpa filter</td>
+</tr>
+<tr>
+<td>FR-3009</td>
+<td>Tombol <strong>Apply</strong> (terapkan draf) · <strong>Tampilkan semua</strong> (lepas filter berlaku) · <strong>Reset semua</strong> (modal y/n, hapus baris)</td>
+<td>P0</td>
+<td>Alur eksplisit</td>
+</tr>
+<tr>
+<td>FR-3010</td>
+<td>Klik sel tabel → popover <strong>Tambahkan sebagai filter</strong> (teks → <code>contains</code>, angka → <code>eq</code>, sel kosong → <code>empty</code>) lalu langsung Apply</td>
+<td>P1</td>
+<td>Filter dari data</td>
+</tr>
+<tr>
+<td>FR-3011</td>
+<td>Export .xlsx memakai filter yang <strong>berlaku</strong> (<code>S.applied</code>), bukan draf</td>
+<td>P0</td>
+<td>Unduhan sesuai tabel</td>
+</tr>
+<tr>
+<td>FR-3008</td>
+<td>Buka view = tabel <strong>unfiltered</strong>; draf (<code>S.filters</code>) ≠ berlaku (<code>S.applied</code>)</td>
+<td>P0</td>
+<td>Buka tanpa filter</td>
+</tr>
+<tr>
+<td>FR-3009</td>
+<td>Tombol <strong>Apply</strong> (terapkan draf) · <strong>Tampilkan semua</strong> (lepas filter berlaku) · <strong>Reset semua</strong> (modal y/n, hapus baris)</td>
+<td>P0</td>
+<td>Alur eksplisit</td>
+</tr>
+<tr>
+<td>FR-3010</td>
+<td>Klik sel tabel → popover <strong>Tambahkan sebagai filter</strong> (teks → <code>contains</code>, angka → <code>eq</code>, sel kosong → <code>empty</code>) lalu langsung Apply</td>
+<td>P1</td>
+<td>Filter dari data</td>
+</tr>
+<tr>
+<td>FR-3011</td>
+<td>Export .xlsx memakai filter yang <strong>berlaku</strong> (<code>S.applied</code>), bukan draf</td>
+<td>P0</td>
+<td>Unduhan sesuai tabel</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s7">7 Aturan Bisnis &amp; Rumus</h2>
+<blockquote>
+<p>Ringkasan: sumber kebenaran perhitungan. Bila bentrok dengan file, file menang,
+lalu dokumen diperbaiki.</p>
+</blockquote>
+<h3 id="s7-1">7.1 Identitas saldo</h3>
+<pre><code>Saldo Akhir = Saldo Awal
+            + Receipt Hasil Produksi + Inter Org In − Inter Org Out − Issuing
+            + Hasil Produksi + Koreksi Hasil Produksi
+            − Pemakaian Produksi + Koreksi Pemakaian Produksi
+            + Transfer Hasil Produksi + Bpb + Bpr + Adjustment
+            + Spb + Tac In + Tac Out + Ship Confirm + Other
+</code></pre>
+<p>Kolom <code>Spb</code>, <code>Tac Out</code>, <code>Issuing</code>, <code>Pemakaian Produksi</code> sudah negatif di file.
+<code>Bpr</code> bertanda <strong>+</strong> (koreksi v0.6.1). Terpenuhi di 1.642/1.643 baris.</p>
+<h3 id="s7-2">7.2 Total P</h3>
+<pre><code>Total P = ceil( Saldo Akhir / isi_pallet(ukuran) )
+</code></pre>
+<p><code>ROUNDUP</code> Excel = away-from-zero. Saldo ≤ 0 → 0 pallet. Pembulatan per baris
+dipertahankan sebagai kebiasaan kerja; nilai tanpa pembulatan juga ditampilkan.</p>
+<h3 id="s7-3">7.3 Standar isi &amp; alokasi</h3>
+<table>
+<thead>
+<tr>
+<th>Ukuran</th>
+<th>Dus/pallet</th>
+<th>Pallet/baris</th>
+<th>Alokasi baris</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30X30</td>
+<td>108</td>
+<td>35</td>
+<td>5%</td>
+</tr>
+<tr>
+<td>25X40</td>
+<td>132</td>
+<td>28</td>
+<td>51%</td>
+</tr>
+<tr>
+<td>40X40</td>
+<td>96</td>
+<td>15</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>20X40</td>
+<td>120</td>
+<td>28</td>
+<td>28%</td>
+</tr>
+<tr>
+<td>30X60</td>
+<td>96</td>
+<td>35</td>
+<td>1%</td>
+</tr>
+</tbody>
+</table>
+<p>Total baris gudang: <strong>164</strong>. Σ alokasi wajib 100%.</p>
+<h3 id="s7-4">7.4 Kapasitas &amp; okupansi</h3>
+<pre><code>kapasitas_pallet(ukuran) = alokasi_baris × pallet_per_baris
+kapasitas_dus(ukuran)    = kapasitas_pallet × dus_per_pallet
+okupansi_dus             = Σ saldo_akhir / Σ kapasitas_dus
+terisi_pallet            = Σ Total P
+estimasi_penuh_hari      = (kapasitas_pallet − terisi_pallet) / rata2_HP_harian
+</code></pre>
+<p>FG21: kapasitas 4.341,08 pallet / 535.355,04 dus; okupansi 50,33%.</p>
+<h3 id="s7-5">7.5 Rata-rata periode vs hari</h3>
+<p>Excel lama menghitung rata-rata per baris item, bukan per hari, lalu memakainya
+untuk &quot;estimasi penuh&quot; — ambigu. ZIGMA menampilkan keduanya: rata-rata per
+periode dan rata-rata per hari (pembagi = jumlah hari periode).</p>
+<h3 id="s7-6">7.6 Pengecualian baris 71</h3>
+<p><code>K OAKWOOD CREAM 40.00X40.00 (A)</code> lot <code>42K</code>, FG21: <code>BEFORE</code> menulis Saldo Akhir
+86, hitungan benar 0 (transfer keluar). Aplikasi memakai hasil hitungan (0) dan
+menandai baris ini sebagai tidak cocok.</p>
+<h3 id="s7-7">7.7 Normalisasi ukuran &amp; merek</h3>
+<ul>
+<li>Ukuran: <code>30.00X30.00</code> / <code>30X30</code> / <code>30 x 30</code> → <code>30X30</code>.</li>
+<li>Merek: <code>ASIA TILE *</code> → <code>A</code>, <code>PLATINUM *</code> → <code>P</code>. Bila tersedia, derivasi dari
+kode item (<code>F1A</code>/<code>F1P</code>/<code>F2B</code>/<code>F2Q</code>/<code>F2S</code>) lebih andal daripada kolom <code>T</code>.</li>
+</ul>
+<h3 id="s7-8">7.8 Pembulatan</h3>
+<ul>
+<li><code>Total P</code> = ceil (away-from-zero), per baris.</li>
+<li>Rata-rata ditampilkan 2 desimal.</li>
+<li>Semua dalam dus/pallet (integer) + rata-rata desimal.</li>
+<li>Format tampilan via <code>Intl.NumberFormat('id-ID')</code>.</li>
+</ul>
+<h3 id="s7-9">7.9 Blok ringkasan KPI (baris 153–160)</h3>
+<p>Target kebenaran ada di sheet <code>AFTER</code> baris 153–160. Semua nilai dihitung:</p>
+<pre><code>Total Kapasitas (Pallet) = Σ ukuran (alokasi_baris × pallet_per_baris)
+Terisi (Pallet)          = Σ Total P atas cell terpilih
+Kapasitas Tersedia (P)   = Total Kapasitas − Terisi
+Estimasi Penuh (Hari)    = Kapasitas Tersedia / Rata-Rata HP
+Pemasukan Bersih (P)     = Rata-Rata HP − Rata-Rata Pengambilan
+Total Baris              = parameter gudang (default 164)
+</code></pre>
+<p>Bandingkan dengan sheet: <code>C153=4.341,08</code>, <code>C154=2.279</code>, <code>C155=54</code> (hitung
+54,2589…), <code>C156=41</code>, <code>C157=2.062,08</code>, <code>C158=38,186666…</code> (sheet memakai konstanta 54; aplikasi menghitung 38,004458 dari avgHP 54,258898), <code>C159=13</code> (hitung
+13,2589…), <code>C160=164</code>. Tiga nilai di sheet adalah konstanta tempelan; aplikasi
+menghitungnya.</p>
+<h3 id="s7-10">7.10 Rata-rata HP &amp; Pengambilan (blok 161–168)</h3>
+<p>Blok ini hanya ada di <code>PERHITUNGAN</code> (penjelasan). Rumus verbatim:</p>
+<pre><code>F163..F167 = AVERAGE(Hasil Produksi) per ukuran   ' dus
+G163..G167 = F/isi(ukuran)                        ' pallet
+G168       = SUM(...)                             ' Rata-Rata HP = 54,2589…
+
+J163..J167 = AVERAGE(Spb) per ukuran              ' negatif dus
+K163..K167 = ABS(...)                             ' BUG: ABS(range)
+L163..L167 = ROUNDUP(K/isi,0)                     ' BUG: L167 divisor 132 (harus 96)
+L168       = SUM(...)                             ' Rata-Rata Pengambilan = 41
+</code></pre>
+<p>Spesifikasi netral:</p>
+<pre><code>rows(size)            = baris ber-nilai dengan size_key itu
+rata2_HP_dus(size)    = AVERAGE(Hasil Produksi) atas rows(size)
+rata2_HP_pallet(size) = rata2_HP_dus(size) / isi(size)
+RataRataHP            = Σ ukuran rata2_HP_pallet(size)
+
+rata2_Ambil_dus(size)    = ABS(AVERAGE(Spb)) atas rows(size)
+rata2_Ambil_pallet(size) = ROUNDUP(rata2_Ambil_dus/isi, 0)
+RataRataPengambilan      = Σ ukuran rata2_Ambil_pallet(size)
+</code></pre>
+<p>Aturan: basis default <strong>per item</strong> (ikut file); opsi <strong>per hari</strong> (pembagi jumlah
+hari) sebagai tampilan tambahan. <code>AVERAGE</code> melewati sel kosong tetapi menghitung
+0; ukuran tanpa baris berkontribusi 0 (bukan error). Perbaikan bug: <code>ABS</code> per
+nilai, divisor <code>30X60 = 96</code>.</p>
+<hr>
+<h2 id="s8">8 Non-Functional Requirements</h2>
+<blockquote>
+<p>Ringkasan: offline, build, performa, a11y, kontras, keamanan, batas, migrasi,
+kompatibilitas, diagnosa.</p>
+</blockquote>
+<h3 id="s8-1">8.1 Offline &amp; portabilitas</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-101</td>
+<td>Berfungsi penuh tanpa internet; tanpa telemetry/CDN</td>
+</tr>
+<tr>
+<td>NFR-102</td>
+<td>Aset UI ter-embed (<code>go:embed</code>); satu binary berdiri sendiri</td>
+</tr>
+<tr>
+<td>NFR-103</td>
+<td>Data default di samping binary bila writable; fallback folder OS</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-2">8.2 Build &amp; binary</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-201</td>
+<td><code>CGO_ENABLED=0</code>; statis bebas glibc; Windows portable tanpa DLL</td>
+</tr>
+<tr>
+<td>NFR-202</td>
+<td>Setiap build menghasilkan dua platform</td>
+</tr>
+<tr>
+<td>NFR-203</td>
+<td>Build tidak membutuhkan Docker/Podman</td>
+</tr>
+<tr>
+<td>NFR-204</td>
+<td>Build rilis tidak membutuhkan HTML/CSS/JS (generated committed)</td>
+</tr>
+<tr>
+<td>NFR-205</td>
+<td>Guard: <code>statically linked</code>, <code>ldd</code> not dynamic, <code>CGO_ENABLED=0</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-3">8.3 Performa</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-301</td>
+<td>First paint 150 baris &lt; 1 dtk; 1.643 baris &lt; 2 dtk</td>
+</tr>
+<tr>
+<td>NFR-302</td>
+<td>Long task saat filter/sort &lt; 50 ms</td>
+</tr>
+<tr>
+<td>NFR-303</td>
+<td>CLS &lt; 0.1</td>
+</tr>
+<tr>
+<td>NFR-304</td>
+<td>JS ≤ 30 KB gzip; CSS ≤ 18 KB gzip</td>
+</tr>
+<tr>
+<td>NFR-305</td>
+<td>Animasi hanya <code>transform</code>/<code>opacity</code>/<code>filter</code>; tanpa layout thrash</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-4">8.4 Aksesibilitas</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-401</td>
+<td>Fokus terlihat, <code>focus-visible</code>, skip link, <code>aria-current</code> di TOC</td>
+</tr>
+<tr>
+<td>NFR-402</td>
+<td>Focus trap pada drawer/dialog; fokus kembali ke pemicu</td>
+</tr>
+<tr>
+<td>NFR-403</td>
+<td><code>aria-live</code> untuk toast &amp; jumlah baris</td>
+</tr>
+<tr>
+<td>NFR-404</td>
+<td>Navigasi tabel via keyboard</td>
+</tr>
+<tr>
+<td>NFR-405</td>
+<td>Tabel semantik (<code>scope</code>, <code>aria-sort</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-5">8.5 Kontras &amp; tema</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-501</td>
+<td>Kontras teks/latar ≥ 4.5:1; aksen ≥ 3:1; focus terlihat</td>
+</tr>
+<tr>
+<td>NFR-502</td>
+<td>Tiap tema beda ≥ 4 dari 6 sumbu (palette, gradient, texture, typography, shape, motion)</td>
+</tr>
+<tr>
+<td>NFR-503</td>
+<td><code>prefers-reduced-motion</code> mematikan seluruh animasi</td>
+</tr>
+<tr>
+<td>NFR-504</td>
+<td>Tanpa font eksternal; stack sistem per tema</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-6">8.6 Keamanan</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-601</td>
+<td>Bind loopback default; tanpa bind publik tanpa flag</td>
+</tr>
+<tr>
+<td>NFR-602</td>
+<td>Cek <code>Host</code>/<code>Origin</code>; token untuk mutasi</td>
+</tr>
+<tr>
+<td>NFR-603</td>
+<td>Tidak ada secret di log; tidak ada path internal di UI</td>
+</tr>
+<tr>
+<td>NFR-604</td>
+<td>Sanitasi input &amp; batas body</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-7">8.7 Batas resource</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-701</td>
+<td>Batas ukuran file, baris, dan memori import</td>
+</tr>
+<tr>
+<td>NFR-702</td>
+<td>Import besar diproses streaming bila mungkin</td>
+</tr>
+<tr>
+<td>NFR-703</td>
+<td>DB WAL + <code>busy_timeout</code>; single writer</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-8">8.8 Migrasi &amp; data safety</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-801</td>
+<td><code>PRAGMA user_version</code>; migrasi idempoten</td>
+</tr>
+<tr>
+<td>NFR-802</td>
+<td>Backup otomatis sebelum migrasi; larangan operasi destruktif</td>
+</tr>
+<tr>
+<td>NFR-803</td>
+<td>Uji restore wajib lulus</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-9">8.9 Kompatibilitas</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-901</td>
+<td>Jalan di Ubuntu 20.04 (glibc 2.31) dan Windows 10/11</td>
+</tr>
+<tr>
+<td>NFR-902</td>
+<td>Window <code>--app</code> Chrome/Edge; fallback browser default</td>
+</tr>
+<tr>
+<td>NFR-903</td>
+<td>Waktu disimpan UTC; format lokal hanya saat tampil</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-10">8.10 Log &amp; diagnosa</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Kebutuhan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-1001</td>
+<td><code>log/slog</code>; level via flag; rotasi ke folder data</td>
+</tr>
+<tr>
+<td>NFR-1002</td>
+<td><code>/healthz</code> mengembalikan versi, pid, token</td>
+</tr>
+<tr>
+<td>NFR-1003</td>
+<td><code>-version</code> mencetak versi + build stamp</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-11">8.11 Budget klien &amp; grafik</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-1101</td>
+<td>JS core (SPA + icons) ≤ 120 KB gzip; <strong>ECharts ~1 MB di-lazy-load</strong> saat panel grafik dibuka</td>
+</tr>
+<tr>
+<td>NFR-1102</td>
+<td>CSS ≤ 30 KB gzip</td>
+</tr>
+<tr>
+<td>NFR-1103</td>
+<td>Semua aset vendored lokal; tanpa CDN; jalan offline</td>
+</tr>
+<tr>
+<td>NFR-1104</td>
+<td><code>dispose()</code> ECharts saat view dilepas; tidak bocor</td>
+</tr>
+<tr>
+<td>NFR-1105</td>
+<td>Agregasi grafik di server; batas titik render; animasi <code>transform/opacity</code></td>
+</tr>
+<tr>
+<td>NFR-1106</td>
+<td>Animasi grafik mati saat <code>prefers-reduced-motion</code>; pause saat tab tidak aktif</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s8-12">8.12 Workspace &amp; unrender</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-1201</td>
+<td>Panel snippet punya 0 node baris</td>
+</tr>
+<tr>
+<td>NFR-1202</td>
+<td>Hanya panel terlihat yang dirender (IntersectionObserver + <code>content-visibility</code>)</td>
+</tr>
+<tr>
+<td>NFR-1203</td>
+<td>Virtual scroll aktif di panel penuh; 60 fps</td>
+</tr>
+<tr>
+<td>NFR-1204</td>
+<td>3 panel penuh terbuka &lt; 2 dtk</td>
+</tr>
+<tr>
+<td>NFR-1205</td>
+<td>Unrender &lt; 50 ms; render ulang &lt; 300 ms</td>
+</tr>
+<tr>
+<td>NFR-1206</td>
+<td><strong>Tanpa auto-unmount</strong>; hanya aksi user</td>
+</tr>
+<tr>
+<td>NFR-1207</td>
+<td>Indikator DOM akurat (node per panel + total)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="s9">9 Arsitektur &amp; Stack</h2>
+<blockquote>
+<p>Ringkasan: prinsip, komponen, folder, dependensi, aturan HTML/CSS/JS &amp; tema, alur data.</p>
+</blockquote>
+<h3 id="s9-1">9.1 Prinsip</h3>
+<ul>
+<li>Satu binary; tanpa runtime tambahan.</li>
+<li>API-first: UI SPA memakai endpoint JSON yang sama dengan calon konsumen lain.</li>
+<li>Semua angka dihitung; tanpa konstanta tempelan.</li>
+<li>Tema = sumber tunggal, dipakai PRD + aplikasi.</li>
+</ul>
+<h3 id="s9-2">9.2 Komponen</h3>
+<p><code>importer</code> (baca &amp; validasi), <code>calc</code> (hitung), <code>store</code> (SQLite), <code>server</code> (API +
+render SPA), <code>web</code> (HTML/CSS/JS + aset), <code>theme</code> (CSS/JSON).</p>
+<h3 id="s9-3">9.3 Struktur folder</h3>
+<pre><code>main.go version.go paths.go assets.go server.go handlers.go proc_*.go
+importer/      xls.go xlsx.go
+calc/          calc.go rekap.go normalize.go
+store/         store.go backup.go
+exporter/      exporter.go
+web/
+  index.html
+  css/         themes.css app.css
+  js/          kv.js icons.js themes.js sidebar.js router.js api.js ui.js
+               chart.js chart-types.js debug.js app.js views/*.js
+  vendor/      echarts.min.js
+  assets/      logo.svg
+theme/         themes.json
+prd/           v0.14.2/ tools/prdgen/
+testdata/      golden.json
+docs/          adr/
+</code></pre>
+<h3 id="s9-4">9.4 Dependensi &amp; versi</h3>
+<table>
+<thead>
+<tr>
+<th>Dependency</th>
+<th>Versi</th>
+<th>Fungsi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go</td>
+<td>1.27</td>
+<td>bahasa &amp; toolchain</td>
+</tr>
+<tr>
+<td><code>modernc.org/sqlite</code></td>
+<td>latest</td>
+<td>SQLite pure Go (tanpa cgo)</td>
+</tr>
+<tr>
+<td><code>github.com/xuri/excelize/v2</code></td>
+<td>v2.11</td>
+<td><code>.xlsx</code> + tulis formula</td>
+</tr>
+<tr>
+<td><code>github.com/shakinm/xlsReader</code></td>
+<td>v0.9.12</td>
+<td><code>.xls</code> BIFF8</td>
+</tr>
+<tr>
+<td>Apache ECharts</td>
+<td>5.5</td>
+<td>grafik interaktif (vendored, lazy)</td>
+</tr>
+<tr>
+<td>Tabler Icons</td>
+<td>3.49</td>
+<td>ikon outline (inline SVG, vendored)</td>
+</tr>
+</tbody>
+</table>
+<p>Tidak dipakai: framework UI, bundler, npm, ORM, web framework, YAML, Mojo,
+Docker, cgo. UI adalah HTML/CSS/JS polos tanpa build step.</p>
+<h3 id="s9-5">9.5 Aturan UI (HTML/CSS/JS)</h3>
+<ul>
+<li>UI aplikasi: HTML/CSS/JS polos (tanpa framework, tanpa build step).</li>
+<li>Aset di <code>web/</code>, di-embed <code>go:embed all:web</code>; generator PRD tetap <code>html/template</code>.</li>
+<li>Tanpa CDN; seluruh library (ECharts) vendored lokal.</li>
+<li>Tema &amp; preferensi dipersist lewat IndexedDB KV (<code>web/js/kv.js</code>).</li>
+</ul>
+<h3 id="s9-6">9.6 Sumber tema tunggal</h3>
+<p>Sumber tema tunggal: <code>theme/themes.json</code> (manifest) + <code>web/css/themes.css</code> (token).
+<code>prd/build.sh</code> menyalin <code>themes.css</code> ke <code>prd/vX/assets/</code>; aplikasi <code>go:embed</code> file
+yang sama. Tidak ada duplikasi manual.</p>
+<h3 id="s9-7">9.7 Alur data import → AFTER</h3>
+<p><code>BEFORE</code> → deteksi format → parse → bersihkan baris <code>Total</code> → validasi (kolom,
+ukuran, identitas saldo) → simpan <code>stock_rows</code> → hitung <code>Total P</code> &amp; rekap →
+render UI → export CSV/XLSX.</p>
+<h3 id="s9-8">9.8 Penanganan error</h3>
+<p>Error importer/calc dikemas dengan kode stabil; UI menampilkan pesan Indonesia +
+langkah berikutnya; log detail ke <code>slog</code> tanpa membocorkan path ke UI.</p>
+<hr>
+<h2 id="s10">10 Model Data</h2>
+<blockquote>
+<p>Ringkasan: skema SQLite, konvensi, migrasi, backup, retensi.</p>
+</blockquote>
+<h3 id="s10-1">10.1 Konvensi</h3>
+<p>Waktu UTC (<code>created_at</code>, <code>updated_at</code>); ID integer autoincrement; kolom angka
+dus/pallet integer; <code>size_key</code> kanonik; <code>source_row</code> menyimpan baris asli.</p>
+<h3 id="s10-2">10.2 Skema tabel</h3>
+<table>
+<thead>
+<tr>
+<th>Tabel</th>
+<th>Isi utama</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>archives</code></td>
+<td>folder/arsip, <code>parent_id</code>, nama, <code>auto</code>, <code>locked</code>, <code>locked_at/by</code>, <code>deleted_at</code>, source_file, sha256, sheet, <code>layout_version</code>, periode, row_count, note, <code>params_snapshot</code>, <code>cell_selection</code></td>
+</tr>
+<tr>
+<td><code>cells</code></td>
+<td>nama cell, sub_io_id</td>
+</tr>
+<tr>
+<td><code>stock_rows</code></td>
+<td>32 kolom <code>BEFORE</code> + <code>size_key</code>, <code>total_pallet</code>, <code>saldo_akhir_calc</code>, <code>mismatch</code>; <code>archive_id</code></td>
+</tr>
+<tr>
+<td><code>parameters</code></td>
+<td>key/value/unit (global)</td>
+</tr>
+<tr>
+<td><code>size_params</code></td>
+<td>ukuran → dus/pallet, pallet/baris, alokasi %</td>
+</tr>
+<tr>
+<td><code>audit_log</code></td>
+<td>entity, field, old, new, actor, waktu</td>
+</tr>
+<tr>
+<td><code>exports</code></td>
+<td>import_id, cell, format, waktu</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s10-3">10.3 Indeks</h3>
+<p>Indeks pada <code>stock_rows(import_id)</code>, <code>stock_rows(cell)</code>, <code>stock_rows(size_key)</code>,
+<code>stock_rows(item_name)</code>, <code>audit_log(created_at)</code>.</p>
+<h3 id="s10-4">10.4 Migrasi</h3>
+<p>Berbasis <code>PRAGMA user_version</code>; tiap langkah idempoten; backup sebelum naik versi.</p>
+<h3 id="s10-5">10.5 Retensi &amp; pembersihan</h3>
+<p>Riwayat import tidak dihapus otomatis. Ada aksi manual &quot;hapus import&quot; yang juga
+menghapus <code>stock_rows</code> terkait (transaksional).</p>
+<h3 id="s10-6">10.6 Backup &amp; restore</h3>
+<p>Backup ke <code>backups/</code> sebelum migrasi &amp; import besar; restore diuji dan wajib lulus.</p>
+<h3 id="s10-7">10.7 Seed parameter default</h3>
+<p>Seed awal <strong>kosong</strong> (tanpa konstanta hardcode); nilai diisi manual/impor profil.
+<code>CellSizeRows</code> (cell × ukuran) adalah sumber Total Baris &amp; kapasitas; <code>RowAllocPct</code>,
+<code>CellRows</code>, dan <code>GridTotalRows</code> menjadi turunan/tampilan.</p>
+<hr>
+<h2 id="s11">11 API</h2>
+<blockquote>
+<p>Ringkasan: kontrak API <code>/api/v1</code>, aset SPA, error, auth slot.</p>
+</blockquote>
+<h3 id="s11-1">11.1 Konvensi</h3>
+<p>JSON UTF-8; waktu ISO-8601 UTC; angka integer dus/pallet; error
+<code>{ &quot;error&quot;: { &quot;code&quot;, &quot;message&quot; } }</code>.</p>
+<h3 id="s11-2">11.2 Daftar endpoint</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Fungsi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/state</code></td>
+<td>status, versi, ada/tidak data</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/import</code></td>
+<td>multipart import (periode, mode)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/rows</code></td>
+<td>filter/sort/page</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/summary</code></td>
+<td>KPI + rekap per ukuran</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/quality</code></td>
+<td>laporan kualitas</td>
+</tr>
+<tr>
+<td>GET/PUT</td>
+<td><code>/api/v1/params</code></td>
+<td>parameter</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/export.csv</code></td>
+<td>CSV <code>AFTER</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/export.chart.xlsx</code></td>
+<td>XLSX data grafik (angka)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/export.xlsx</code></td>
+<td>XLSX formula</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/audit</code></td>
+<td>audit log</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/cells</code></td>
+<td>daftar cell + jumlah baris</td>
+</tr>
+<tr>
+<td>GET/PUT</td>
+<td><code>/api/v1/archives/{id}/cells</code></td>
+<td>seleksi cell (hitung &amp; export)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/summary?group=cell</code></td>
+<td>rekap + group-by (cell/ukuran/merek/unit)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/series</code></td>
+<td>data grafik (agregat server)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/rows</code></td>
+<td>baris panel (BEFORE/PERHITUNGAN/AFTER, virtual)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/archives</code></td>
+<td>pohon arsip</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/archives</code></td>
+<td>buat folder</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/archives/{id}</code></td>
+<td>rename / pindah</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/archives/{id}/lock</code></td>
+<td>kunci</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/archives/{id}/unlock</code></td>
+<td>buka kunci</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/archives/{id}/duplicate</code></td>
+<td>gandakan (deep copy)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/archives/{id}/restore</code></td>
+<td>restore dari Sampah</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/archives/{id}</code></td>
+<td>soft delete</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/archives/{id}/export.xlsx</code></td>
+<td>export XLSX berformat</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/archives/{id}/backup.zgb</code></td>
+<td>backup <code>.zgb</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/report.txt?archive=&amp;cell=&amp;paper=&amp;cpi=&amp;lines=&amp;start=&amp;end=</code></td>
+<td>laporan mutasi teks dot-matrix (blok per cell + KPI + grand total)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/report.xlsx?archive=&amp;cell=&amp;sheet=</code></td>
+<td>sheet <code>LAPORAN</code> struktur sama, page setup portrait; <code>sheet=cell</code> → satu sheet per cell + sheet <code>TOTAL</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/printers</code></td>
+<td>daftar printer + printer default</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/report/print</code></td>
+<td>cetak native ke printer (body: archive, cells, paper, cpi, lines, start, end, printer)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/report.plain.xlsx?archive=&amp;cell=&amp;sheet=</code></td>
+<td>sheet <code>DATA</code> 13 kolom apa adanya (header bold + freeze + autofilter); <code>sheet=cell</code> → satu sheet per cell</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/report.pdf?archive=&amp;cell=&amp;paper=&amp;cpi=&amp;lines=&amp;margin=&amp;font=&amp;orient=&amp;dl=</code></td>
+<td>laporan PDF (Courier base-14, tanpa dependensi)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/report.test.txt?paper=&amp;cpi=&amp;lines=</code></td>
+<td>halaman uji cetak 2 baris sintetis (tanpa arsip)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/report/test-print</code></td>
+<td>cetak halaman uji (body: paper, cpi, lines, printer); tanpa printer → 409</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/explore/export.xlsx?archive=&amp;f=...</code></td>
+<td>export XLSX hasil filter Eksplorasi Data (filter yang berlaku)</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/v1/backups</code></td>
+<td>daftar / buat backup DB</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/restore</code></td>
+<td>restore <code>.zgb</code> / backup DB</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/healthz</code></td>
+<td>versi, pid, token</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s11-3">11.3 Contoh request/response</h3>
+<pre><code>GET /api/v1/rows?cell=PKF-FG21&amp;q=*GREY*40*&amp;sort=total_pallet&amp;dir=desc&amp;page=1
+→ { &quot;total&quot;: 12, &quot;rows&quot;: [ { &quot;item_name&quot;: &quot;...&quot;, &quot;saldo_akhir&quot;: 329, &quot;total_pallet&quot;: 4 } ] }
+</code></pre>
+<h3 id="s11-4">11.4 Auth slot</h3>
+<p>Desktop: tanpa auth. Slot middleware disediakan agar mode server nanti dapat
+menambahkan token/OIDC tanpa mengubah handler.</p>
+<h3 id="s11-5">11.5 Aset statis &amp; SPA fallback</h3>
+<p>Aset (<code>/css/*</code>, <code>/js/*</code>, <code>/vendor/*</code>, <code>/assets/*</code>) disajikan dari <code>go:embed</code>.
+Rute non-API yang tak cocok berkas → <code>index.html</code> (hash router SPA). Tidak ada lagi
+<code>/partials/*</code> maupun <code>kpi.html</code>.</p>
+<h3 id="s11-6">11.6 Kode error</h3>
+<table>
+<thead>
+<tr>
+<th>Kode</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BAD_FORMAT</code></td>
+<td>file bukan <code>.xls</code>/<code>.xlsx</code></td>
+</tr>
+<tr>
+<td><code>NO_BEFORE</code></td>
+<td>sheet <code>BEFORE</code> tidak ada</td>
+</tr>
+<tr>
+<td><code>TOO_LARGE</code></td>
+<td>melebihi batas file/baris</td>
+</tr>
+<tr>
+<td><code>UNKNOWN_SIZE</code></td>
+<td>ukuran tidak dikenal</td>
+</tr>
+<tr>
+<td><code>PERIOD_REQUIRED</code></td>
+<td>periode belum diisi</td>
+</tr>
+<tr>
+<td><code>FORBIDDEN</code></td>
+<td>Host/Origin/token tidak valid</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s11-7">11.7 Versioning &amp; deprecation</h3>
+<p>Perubahan breaking → <code>/api/v2</code>; jalur lama dipertahankan minimal satu versi minor.</p>
+<hr>
+<h2 id="s12">12 UI/UX</h2>
+<blockquote>
+<p>Ringkasan: prinsip desain, layout, komponen, state, interaksi, cetak, responsif.</p>
+</blockquote>
+<h3 id="s12-1">12.1 Prinsip desain</h3>
+<p>Jelas sebelum cantik; angka mudah dibandingkan; tema tidak mengorbankan
+keterbacaan. Gaya: SPA plain HTML/CSS/JS + 12 tema sendiri (sidebar ala atlas-go).</p>
+<h3 id="s12-2">12.2 Layout &amp; navigasi</h3>
+<p>Shell: sidebar kiri (collapsible, <strong>nested</strong>) + kolom konten (topbar + area view).
+Topbar: tombol collapse, breadcrumb, pemilih <strong>arsip aktif</strong>, pemilih tema.
+Sidebar: grup <strong>Utama/Data/Analitik/Administrasi</strong>; item nested (Arsip, Grafik,
+Laporan Mutasi Stock, Eksplorasi Data);
+aksi global (Import/Export/Tema). Collapsed = ikon + tooltip; mobile = drawer.</p>
+<h3 id="s12-3">12.3 Komponen</h3>
+<p>KPI card, tabel (sort/filter/paging/drawer), chips seleksi cell, drawer detail,
+kartu collapsible (section), parameter form, toast, empty/loading, pemilih tema,
+<strong>archive tree</strong> (badge lock/sampah, aksi per-arsip), <strong>debug inspector</strong>.</p>
+<h3 id="s12-4">12.4 State kosong / loading / error</h3>
+<ul>
+<li>Kosong: dropzone + contoh format.</li>
+<li>Loading: skeleton shimmer + progress bar (bukan spinner).</li>
+<li>Error: pesan Indonesia + langkah berikutnya + tombol coba lagi.</li>
+</ul>
+<h3 id="s12-5">12.5 Interaksi tabel</h3>
+<p>Klik header = sort; Shift+klik = sort kedua; klik baris = drawer; klik kanan =
+konteks (detail, filter motif, copy TSV). Sticky header + footer total.</p>
+<h3 id="s12-6">12.6 Drawer detail</h3>
+<p>Semua kolom gerakan (yang nol disembunyikan default), rumus <code>Total P</code>
+(mis. <code>ROUNDUP(96/96)=1</code>), dan nomor baris sumber di <code>BEFORE</code>.</p>
+<h3 id="s12-7">12.7 Print</h3>
+<p><code>@media print</code>: tema <code>paper</code>, sidebar/TOC/picker hilang, hanya KPI + rekap +
+peringatan kualitas; <code>@page</code> portrait; blok filter &amp; popup dropdown (<code>ckd-pop</code>)
+disembunyikan. Laporan mutasi <strong>tidak</strong> lewat dialog browser: server mengirim
+teks RAW ke printer (Windows PrintDlgW/DEVMODE/winspool, Linux <code>lpstat</code> + <code>lp</code>),
+portrait terkunci.</p>
+<h3 id="s12-8">12.8 Responsif</h3>
+<p>Desktop: sidebar tetap + konten lebar. Tablet (≤760px): sidebar 62px.
+Mobile (≤825px): sidebar jadi <strong>drawer</strong> (hamburger + overlay + focus trap).
+Tabel scroll horizontal; grid KPI menyesuaikan.</p>
+<h3 id="s12-9">12.9 Bahasa &amp; format angka</h3>
+<p>UI Indonesia; angka <code>Intl.NumberFormat('id-ID')</code>; satuan (dus/pallet) di header kolom.</p>
+<h3 id="s12-10">12.10 Aset visual</h3>
+<p>Diagram PNG @2x (sumber SVG): architecture, data-flow, port-lifecycle, erd,
+layer-stack, import-states, milestone, theme-grid, cover, archive-tree,
+xlsx-anatomy, cell-analytics, workspace-layout. Alt text wajib; total
+&lt; 1,5 MB; tanpa URL eksternal.</p>
+<h3 id="s12-11">12.11 Papan KPI</h3>
+<p>Delapan kartu persis label sheet (<code>Total Kapasitas (Pallet)</code> … <code>Total Baris</code>),
+dikelompokkan visual: Kapasitas · Rata-rata · Estimasi. Kartu menampilkan nilai
+terbulat; badge <code>dihitung</code>. KPI mengikuti
+seleksi cell dan filter; tabel per cell tersedia di bawah papan. Visibilitas kartu
+diatur satu tombol mata di pojok kanan header section (<code>👁 Tampilkan: n/total</code>).</p>
+<h3 id="s12-12">12.12 Workspace multi-view</h3>
+<p>Panel <code>BEFORE</code> + <code>AFTER</code> aktif; <code>PERHITUNGAN</code> opsional (default tersembunyi, toggle).
+Mode: <strong>snippet all (default)</strong> · focus one · tiled · sheet tabs (minimize/
+maximize/close/reorder). Kontrol per panel: <code>Ringankan</code>/<code>Tampilkan</code>, maximize,
+split. Toolbar: <code>Ringankan semua</code>, <code>Tampilkan semua</code>, <code>Mode tampil</code>.
+Terapkan indikator DOM per panel + status bar.</p>
+<h3 id="s12-13">12.13 Papan grafik</h3>
+<p>Satu panel ECharts + switcher tipe (dropdown + thumbnail), pemilih metric/group/
+scope, toggle matriks cell×ukuran, dan menu Export (PNG, PNG+angka, SVG, CSV,
+XLSX). Ikut filter + seleksi + tema; tabel fallback selalu tersedia.</p>
+<h3 id="s12-14">12.14 Seleksi cell</h3>
+<p>Panel checkbox cell (cari, pilih semua/kosongkan/balik); badge &quot;terlewat&quot;;
+ringkasan dampak (&quot;N cell dihitung, M dilewati&quot;); tombol <code>Simpan seleksi</code>.
+Berbeda dari filter tampilan (yang sementara).</p>
+<hr>
+<h3 id="s12-15">12.15 Debug Inspector</h3>
+<p>Mode debug (paritas atlas-go), frontend-only. Toggle via item sidebar Debug,
+shortcut <code>Ctrl/Cmd+Shift+D</code>, atau <code>?debug=1</code>; <code>body.zigma-debug</code> (cursor crosshair);
+ESC keluar; persist <code>zigma-debug</code>.</p>
+<ul>
+<li>Hover: kotak sorot (<code>#dbg-box</code>) + chip info (selector/tag/ukuran). Klik → <strong>salin
+JSON</strong> (tag/id/class, rect, dataset, style terpilih).</li>
+<li>Panel diagnosa (<code>#dbg-panel</code>): tabel semua atribut (&quot;show all&quot;), versi, tema,
+route, jumlah node, ringkasan API, memori.</li>
+<li>Pass-through untuk <code>[data-debug-ui]</code>, sidebar, topbar, modal. Tidak aktif saat print.</li>
+</ul>
+<hr>
+<h2 id="s13">13 Theme Presets</h2>
+<blockquote>
+<p>Ringkasan: 12 preset tema, token, picker, validasi, gallery.</p>
+</blockquote>
+<h3 id="s13-1">13.1 Manifest</h3>
+<p>Setiap tema wajib berbeda ≥ 4 dari 6 sumbu: palette, gradient, texture,
+typography, shape, motion. Validator menolak tema yang hanya mengganti aksen.
+Manifest: <code>theme/themes.json</code>.</p>
+<h3 id="s13-2">13.2 12 tema</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tema</th>
+<th>Mode</th>
+<th>Ciri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Nimbus Soft (default)</td>
+<td>light</td>
+<td>radius besar, shadow lembut, accent #5B6CF0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Corporate Steel</td>
+<td>light</td>
+<td>radius kecil, border tegas, accent baja</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Editorial</td>
+<td>light</td>
+<td>serif, radius 0, halftone</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Terracotta Kiln</td>
+<td>light</td>
+<td>hangat, grain, serif</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sage Grid</td>
+<td>light</td>
+<td>hijau, pola grid</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Arctic Frost</td>
+<td>light</td>
+<td>dingin, border tipis</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Rosé Pine Dawn</td>
+<td>light</td>
+<td>muted, kontras lembut</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Midnight Indigo</td>
+<td>dark</td>
+<td>indigo, glass, glow</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Carbon Tech</td>
+<td>dark</td>
+<td>grafit, mono, radius kecil</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Obsidian Lime</td>
+<td>dark</td>
+<td>hitam, lime, grain</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Plum Velvet</td>
+<td>dark</td>
+<td>aubergine, serif mewah</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Nord Fjord</td>
+<td>dark</td>
+<td>palet Nord, tenang</td>
+</tr>
+</tbody>
+</table>
+<p>Default light = Nimbus Soft; cetak = Editorial.</p>
+<h3 id="s13-3">13.3 Token contract</h3>
+<pre><code>warna     --bg --bg-2 --surface --surface-2 --surface-3
+teks      --ink --ink-muted --ink-faint --selection
+garis     --line --line-strong --focus
+aksi      --accent --accent-2 --on-accent
+gradien   --grad-hero --grad-accent --grad-sheen
+bayangan  --shadow --shadow-lift --glow
+tekstur   --grain --pattern --pattern-opacity
+bentuk    --radius --radius-sm --border-w --scrollbar
+tipografi --font-head --font-body --font-mono --tracking-head --weight-head
+gerak     --dur --dur-fast --ease --lift --reveal-y --sheen --aurora-speed
+</code></pre>
+<p>Komponen dilarang memakai warna mentah; warna dipetakan dari tema.</p>
+<h3 id="s13-4">13.4 Pemetaan token</h3>
+<p><code>--color-primary</code> → <code>--accent</code> (via <code>theme/bridge.css</code>), <code>--color-base-100</code> → <code>--bg</code>, <code>--color-base-200</code> → <code>--surface</code>,
+<code>--color-base-content</code> → <code>--ink</code>, dst.</p>
+<h3 id="s13-5">13.5 Picker &amp; persist</h3>
+<p>Pemilih tema di topbar; ganti tema tanpa flash (script inline); persist via KV
+(<code>zigma-theme</code>); event <code>zigma:theme</code> memicu redraw chart.</p>
+<h3 id="s13-6">13.6 Validasi</h3>
+<p><code>prdgen</code> cek token lengkap, kontras (ink/bg ≥ 4.5, on-accent/accent ≥ 3,
+focus/bg ≥ 3), dan aturan 6 sumbu. Gagal → build gagal.</p>
+<h3 id="s13-7">13.7 Theme Gallery</h3>
+<p>Lampiran E merender 12 kartu live (warna, gradient, tombol, deskripsi) + tombol
+&quot;Use this theme&quot;.</p>
+<hr>
+<h2 id="s14">14 Motion System</h2>
+<blockquote>
+<p>Ringkasan: lapis animasi, token, katalog, guardrail, degradasi, anggaran.</p>
+</blockquote>
+<h3 id="s14-1">14.1 Lapis &amp; library</h3>
+<p>CSS native + View Transitions API. Tanpa library animasi eksternal (Motion/GSAP/
+anime/Lottie) dan tanpa morph engine.</p>
+<h3 id="s14-2">14.2 Token gerak</h3>
+<p><code>--dur</code>, <code>--dur-fast</code>, <code>--ease</code>, <code>--ease-spring</code>, <code>--lift</code>, <code>--reveal-y</code>,
+<code>--sheen</code>, <code>--aurora-speed</code>. Nilai berbeda per tema.</p>
+<h3 id="s14-3">14.3 Katalog animasi</h3>
+<p>1 theme switch, 2 hero aurora, 3 section reveal, 4 KPI count-up, 5 baris tabel,
+6 chip filter, 7 drawer, 8 skeleton, 9 hover sheen, 10 perubahan angka,
+11 TOC indicator, 12 toast, 13 grafik masuk (bar tumbuh/line menggambar),
+14 panel buka/tutup (ringankan/tampilkan), 15 view transition SPA. Detail di Lampiran G.</p>
+<h3 id="s14-4">14.4 Guardrail</h3>
+<p>Hanya <code>transform</code>/<code>opacity</code>/<code>filter</code>; maksimal 2 motion bersamaan; tanpa parallax,
+particle, cursor trail; tabel &gt; 200 baris tanpa stagger per baris.</p>
+<h3 id="s14-5">14.5 Degradasi &amp; reduced-motion</h3>
+<p><code>prefers-reduced-motion</code> mematikan semua; pause saat tab tidak aktif; perangkat
+lemah mematikan aurora &amp; sheen; View Transitions tidak ada → crossfade.</p>
+<h3 id="s14-6">14.6 Anggaran performa</h3>
+<p>JS ≤ 30 KB gzip, CSS ≤ 18 KB gzip, paint &lt; 1 dtk / &lt; 2 dtk, CLS &lt; 0.1, long task
+&lt; 50 ms.</p>
+<hr>
+<h2 id="s15">15 Keamanan &amp; Batas</h2>
+<blockquote>
+<p>Ringkasan: model ancaman lokal, proteksi request, batas import/export.</p>
+</blockquote>
+<h3 id="s15-1">15.1 Model ancaman lokal</h3>
+<p>Aplikasi melayani HTTP di loopback. Ancaman: halaman web asing menembak endpoint
+lokal (CSRF/DNS rebinding), file import jahat, export yang dieksekusi spreadsheet.</p>
+<h3 id="s15-2">15.2 Host / Origin / token sesi</h3>
+<p>Cek header <code>Host</code> hanya <code>127.0.0.1</code>/<code>localhost</code>; tolak <code>Origin</code> asing; token sesi
+acak (dari <code>zigma.port</code>) wajib untuk mutasi.</p>
+<h3 id="s15-3">15.3 Keamanan import</h3>
+<p>Batas ukuran/baris/rasio dekompresi; validasi tipe sel; tidak mengeksekusi formula
+dari file; hanya membaca nilai.</p>
+<h3 id="s15-4">15.4 Keamanan export</h3>
+<p>CSV injection disanitasi (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code> diberi prefix <code>'</code>); XLSX tidak memuat
+makro; nama file dibersihkan.</p>
+<h3 id="s15-5">15.5 Batas resource</h3>
+<p>Lihat NFR-701..703.</p>
+<h3 id="s15-6">15.6 Penanganan file rusak</h3>
+<p>File rusak/terpotong → pesan <code>BAD_FORMAT</code>; tidak membuat baris setengah jadi.</p>
+<hr>
+<h2 id="s16">16 Build &amp; Rilis</h2>
+<blockquote>
+<p>Ringkasan: artefak, perintah, guard glibc, checksum, CI, tanpa container.</p>
+</blockquote>
+<h3 id="s16-1">16.1 Artefak</h3>
+<p><code>bin/V&lt;versi&gt;/zigma-go_V&lt;versi&gt;_linux-amd64</code>, <code>…_portable.exe</code>, <code>sha256sums.txt</code>.</p>
+<h3 id="s16-2">16.2 Perintah build</h3>
+<pre><code class="language-sh">CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false \
+  -ldflags '-s -w -X main.BuildStamp=&lt;stamp&gt;' -o bin/...linux-amd64 .
+
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false \
+  -ldflags '-H=windowsgui -s -w -X main.BuildStamp=&lt;stamp&gt;' -o bin/...portable.exe .
+</code></pre>
+<h3 id="s16-3">16.3 Guard glibc</h3>
+<p><code>file</code> → statically linked; <code>ldd</code> → not a dynamic executable; <code>go version -m</code> →
+<code>CGO_ENABLED=0</code>. Gagal → build dibatalkan.</p>
+<h3 id="s16-4">16.4 Checksum</h3>
+<p><code>sha256sum</code> untuk tiap artefak; disertakan di rilis.</p>
+<h3 id="s16-5">16.5 CI guard</h3>
+<p><code>go vet</code>; <code>go test ./...</code>; build dua
+platform; verifikasi guard glibc.</p>
+<h3 id="s16-6">16.6 Tanpa container</h3>
+<p>Tidak memakai Docker/Podman untuk build desktop (ADR 0002).</p>
+<h3 id="s16-7">16.7 Penomoran versi</h3>
+<p><code>version.go</code> satu sumber; tiap perubahan berarti naik versi; tag + GitHub Release.</p>
+<hr>
+<h2 id="s17">17 Acceptance &amp; Testing</h2>
+<blockquote>
+<p>Ringkasan: angka wajib cocok, jenis test, regresi visual, non-fungsional, DoD.</p>
+</blockquote>
+<h3 id="s17-1">17.1 Golden fixture</h3>
+<p>Target uji = sheet <strong><code>AFTER</code></strong>. Import <code>excel/mutasi.xls</code>: hasil dibandingkan
+nilai-per-nilai dengan <code>AFTER</code> — 150 baris × 10 kolom + blok 8 KPI (153–160).
+Σ <code>Saldo Akhir</code> 269.453 dus, Σ <code>Total P</code> 2.279 pallet, kapasitas 4.341,08,
+estimasi 38,004458… hari (hitung penuh). <code>PERHITUNGAN</code> hanya penjelasan, bukan target. Seluruh
+file: 1.643 baris data, Σ <code>Saldo Akhir</code> 2.159.240.</p>
+<h3 id="s17-2">17.2 Unit &amp; table-driven</h3>
+<p>Parser (baris <code>Total</code>, kosong, kolom kurang, koma desimal, unicode); <code>ceil</code>;
+normalisasi ukuran; identitas saldo; guard divide-by-zero.</p>
+<h3 id="s17-3">17.3 API contract</h3>
+<p>Setiap endpoint punya test; kode error stabil; pagination &amp; filter benar.</p>
+<h3 id="s17-4">17.4 UI end-to-end</h3>
+<p>Import → tabel → filter → drawer → parameter → export; keyboard &amp; screen reader
+dasar.</p>
+<h3 id="s17-5">17.5 Visual regression</h3>
+<p>5 tema kunci (Cream, Grey, Onyx, Cobalt, Editorial) × 2 bahasa × 3 viewport.</p>
+<h3 id="s17-6">17.6 Non-functional check</h3>
+<p>Ukuran JS/CSS; kontras tema; <code>ldd</code> statis; offline (tanpa request eksternal);
+reduced-motion bersih.</p>
+<h3 id="s17-7">17.7 Definition of done</h3>
+<p>Semua FR P0 lulus; golden cocok persis; dua format import identik; export XLSX
+sama setelah recalc; build dua platform; PRD/README/CHANGELOG diperbarui.</p>
+<h3 id="s17-8">17.8 Acceptance v0.6.1</h3>
+<ul>
+<li>Import file bernama acak berhasil; layout beda ditolak dengan diff kolom + daftar sheet.</li>
+<li>Registry layout <code>v1</code> cocok persis angka emas; penambahan <code>v2</code> tidak mengubah inti.</li>
+<li>Arsip terkunci tak bisa diubah/dihapus/dipindah; unlock tercatat audit.</li>
+<li>Duplikat deep copy independen; soft delete bisa direstore; hard delete hanya dari Sampah.</li>
+<li>Export XLSX: 4 sheet, formula hidup, dropdown parameter bekerja, recalc sama angka emas.</li>
+<li>Backup <code>.zgb</code> → restore identik (baris, Σ Saldo Akhir, Σ Total P); checksum rusak ditolak.</li>
+</ul>
+<h3 id="s17-9">17.9 Acceptance multi-cell, seleksi &amp; grafik</h3>
+<ul>
+<li>Fixture sintetis <code>testdata/multicell.xlsx</code>: Σ per cell == grand total; group-by subtotal konsisten.</li>
+<li>Import <code>BEFORE</code> menghasilkan <code>AFTER</code> identik (150×10 + 8 KPI), dibandingkan nilai.</li>
+<li>Tiga konstanta sheet (<code>54</code>, <code>41</code>, <code>164</code>) terhitung; <code>G168</code>/<code>L168</code> cocok; <code>Estimasi Penuh</code> 38,186666…; <code>Pemasukan Bersih</code> 13,2589… (kartu 13).</li>
+<li>Ubah <code>isi pallet</code>/alokasi/<code>total baris</code> → 8 KPI berubah; tanpa perubahan kembali sama.</li>
+<li>Default seleksi kosong = semua cell; cell terlewat hilang dari KPI dan export.</li>
+<li>Grafik identik angka tabel; ikut filter + seleksi; 100% stacked benar; animasi mati saat reduced-motion.</li>
+</ul>
+<h3 id="s17-11">17.11 Acceptance v0.6.1</h3>
+<ul>
+<li>SPA offline penuh; tabel fallback berfungsi.</li>
+<li>Heatmap kanvas beranimasi; reduced-motion langsung; tabel fallback ada.</li>
+<li>CSV mode combined memuat <code>Cell</code>.</li>
+</ul>
+<h3 id="s17-12">17.12 Acceptance v0.6.1</h3>
+<ul>
+<li>Export <code>combined</code> vs <code>per-cell</code> menghasilkan angka sama; folder zip valid + sha256.</li>
+<li>Tren periode muncul dengan ≥2 arsip; what-if mengubah hari/bersih tanpa menyimpan.</li>
+<li>Heatmap cell×ukuran benar; reduced-motion mematikan animasi.</li>
+<li>SPA offline penuh; tanpa CDN; <code>ldd</code> statis.</li>
+<li><code>go test ./...</code>, guard glibc, <code>prd/build.sh check</code>, CI hijau.</li>
+</ul>
+<h3 id="s17-14">17.14 Acceptance v0.14.2</h3>
+<ul>
+<li>Opsi sheet XLSX: dropdown <code>Sheet</code> di depan kedua tombol; default <code>Semua cell turun</code>.</li>
+<li><code>sheet=cell</code> → <code>report.xlsx</code> = satu sheet per cell + sheet <code>TOTAL</code> (Grand Total);
+<code>report.plain.xlsx</code> = satu sheet per cell, 13 kolom + freeze + autofilter.</li>
+<li>Nama sheet aman Excel: <code>: \ / ? * [ ]</code> dibuang, cap 31 rune, unik case-insensitive
+(tabrakan → sufiks <code>-2</code>); workbook tanpa baris tetap punya satu sheet.</li>
+</ul>
+<h3 id="s17-13">17.13 Acceptance v0.14.1</h3>
+<ul>
+<li>Laporan 9 kolom (tanpa <code>Cell</code> di baris data): <code>Item Name · M · Lot · S.Awal · HP · Spb · T.in · T.Out · S.Akhir</code>; nama item ±42 char tidak terpotong di preset
+<code>wide</code> (item 61).</li>
+<li>Margin rapat: Letter 8×11 = 7,5&quot;, Letter 8½×11 = 8,0&quot;, A4 = 7,77&quot;; cpi
+10/12/13/15/17/20 (default 17). 17 cpi + Letter 8×11 → <code>wide</code> (127); 15 cpi →
+<code>normal</code> (111); 13 cpi → <code>compact</code> (96); 12 cpi → <code>elite</code> (90); 10 cpi →
+<code>dua-baris</code> (70). Tak ada baris melewati budget; baris angka 10 cpi = 65 char
+rata kanan ke kolom 70.</li>
+<li>Header kolom tampil di halaman pertama + diulang tiap halaman; halaman dipisah
+<code>\f\n</code>; <code>Sub Total</code> sejajar kolom dengan baris data (angka di kolom sama).</li>
+<li>Tombol Test: <code>GET /api/v1/report.test.txt</code> + <code>POST /api/v1/report/test-print</code>
+(2 baris sintetis, tanpa arsip); tanpa printer → 409.</li>
+<li>Cetak lewat modal konfirmasi y/n (printer, kertas, cpi, garis, cell) sebelum
+POST; portrait terkunci hanya untuk cetak RAW.</li>
+<li>Port dipakai proses lain → dihentikan paksa tanpa dialog; proses sistem
+(PID ≤ 4 / session 0 / SYSTEM) tidak pernah dimatikan.</li>
+<li>Eksplorasi: buka unfiltered; Apply / Tampilkan semua / Reset semua (y/n);
+klik sel → popover tambahkan filter (contains/eq/empty) lalu Apply; export
+memakai filter yang berlaku.</li>
+<li>Export .pdf: Courier base-14, font otomatis = lebar cetak/(0,6×kolom), margin
+0,05–1,5&quot;, orientasi portrait/landscape, footer nomor halaman; pratinjau modal
+<ul>
+<li>iframe + kontrol; dua tombol XLSX (<code>LAPORAN</code> berhias &amp; <code>DATA</code> plain 13 kolom).</li>
+</ul>
+</li>
+<li>Nama file <code>Mutasi_&lt;cell&gt;_&lt;dd-mm-yy&gt;[_plain].&lt;ext&gt;</code>; <code>sanitize()</code> membuang
+<code>: * ? &quot; &lt; &gt; |</code>; <code>filename*=</code> UTF-8; <code>dl=0</code> inline / <code>dl=1</code> attachment.</li>
+</ul>
+<h3 id="s17-10">17.10 Acceptance workspace</h3>
+<ul>
+<li>Tiga panel penuh terbuka &lt; 2 dtk; virtual scroll 60 fps.</li>
+<li>Snippet = 0 node baris (terukur); <code>Ringankan</code>/<code>Tampilkan</code> manual; <strong>tanpa auto-unmount</strong>.</li>
+<li>Indikator DOM akurat (node per panel + total).</li>
+<li>Linked filter &amp; scroll tepat; cross-highlight baris sepadan via <code>source_row</code>.</li>
+<li>Render ulang memulihkan state (scroll, sort, filter, kolom, baris terbuka).</li>
+<li><code>PERHITUNGAN</code> tersembunyi default; toggle berfungsi.</li>
+</ul>
+<hr>
+<h2 id="s18">18 Milestone</h2>
+<blockquote>
+<p>Ringkasan: urutan kerja dan kriteria keluar tiap milestone.</p>
+</blockquote>
+<h3 id="s18-1">18.1 M0 Fondasi</h3>
+<p>Repo, README + badge, <code>.gitignore</code>, <code>theme/</code>, <code>testdata/golden.json</code>, ADR, skeleton
+<code>prd/</code> + <code>prdgen</code>, pin HTML/CSS/JS. Keluar: repo ter-push, tema tervalidasi, PRD v0.7.0
+terbit.</p>
+<h3 id="s18-2">18.2 M1 Importer</h3>
+<p><code>importer</code> <code>.xls</code>/<code>.xlsx</code>, deteksi magic bytes, buang baris <code>Total</code>. Keluar: kedua
+format 1.643 baris identik.</p>
+<h3 id="s18-3">18.3 M2 Kalkulasi &amp; store</h3>
+<p><code>calc</code> + <code>store</code> + skema DB + golden test. Keluar: FG21 cocok persis.</p>
+<h3 id="s18-4">18.4 M3 API &amp; UI</h3>
+<p>API <code>/api/v1</code>, SPA (index+js), layout + tabel, sidebar, tema + motion. Keluar: filter
+1.643 baris halus.</p>
+<h3 id="s18-5">18.5 M4 Ringkasan &amp; export</h3>
+<p>KPI, rekap ukuran, laporan kualitas, export CSV/XLSX. Keluar: export valid.</p>
+<h3 id="s18-6">18.6 M5 Parameter &amp; audit</h3>
+<p>Parameter UI, validasi alokasi, audit log, backup. Keluar: perubahan tercatat.</p>
+<h3 id="s18-7">18.7 M6 Build &amp; rilis</h3>
+<p><code>build.sh</code> dua platform + guard + checksum; CI; tag <code>v0.14.2</code>. Keluar: binary statis
+jalan di Ubuntu 20.04.</p>
+<h3 id="s18-8">18.8 Kriteria keluar per milestone</h3>
+<p>Tiap milestone: <code>go test ./...</code> hijau, guard build (bila menyentuh build), PRD/
+README/CHANGELOG diperbarui.</p>
+<h3 id="s18-9">18.9 Dependency graph</h3>
+<p>M0 → M1 → M2 → M2.5 → (M3, M3.5, M4) → M4.5 → M5 → M6. M7 (Android) terpisah.</p>
+<h3 id="s18-10">18.10 M2.5 Archive tree</h3>
+<p>Skema <code>archives</code> + migrasi, CRUD folder/arsip, lock/unlock, soft delete, duplikat
+deep copy. Keluar: arsip terkunci tak bisa diubah; duplikat independen.</p>
+<h3 id="s18-11">18.11 M3.5 Multi-cell, seleksi cell &amp; grafik</h3>
+<p>Filter/group-by cell, matriks cell×ukuran, seleksi cell (hitung + export), sistem
+grafik ECharts + chart picker, workspace BEFORE+AFTER dengan snippet/focus/tiled/tabs,
+<code>Ringankan</code>/<code>Tampilkan</code> manual + indikator DOM. Keluar: Σ cell terpilih == grand
+total; grafik == angka tabel; 3 panel penuh &lt; 2 dtk; unrender manual terukur.</p>
+<h3 id="s18-13">18.13 M7 Laporan mutasi, eksplorasi data &amp; cetak native</h3>
+<p>Renderer dot-matrix per cell + preset kertas × font, cetak RAW native (winspool
+Windows / CUPS Linux), sheet <code>LAPORAN</code>, filter multi-baris AND untuk eksplorasi,
+tombol mata KPI. Keluar: tak ada baris &gt; budget preset; header kolom diulang tiap
+halaman; tanpa printer dialihkan ke Export .xlsx; filter token urutan bebas &amp; AND
+lulus test; <code>go test ./...</code> hijau.</p>
+<h3 id="s18-12">18.12 M4.5 Export XLSX berformat &amp; backup/restore</h3>
+<p>Export XLSX (4 sheet, formula, coloring, interaktif), <code>.zgb</code> + backup DB,
+restore dengan verifikasi sha256. Keluar: export recalc sama angka emas;
+restore identik.</p>
+<hr>
+<h2 id="s19">19 Risiko</h2>
+<blockquote>
+<p>Ringkasan: risiko teknis, data, UX, build, dan mitigasinya.</p>
+</blockquote>
+<h3 id="s19-1">19.1 Teknis</h3>
+<table>
+<thead>
+<tr>
+<th>Risiko</th>
+<th>Mitigasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xlsReader</code> tua (<code>go 1.13</code>)</td>
+<td>Pin versi; golden test; fallback parser BIFF di atas <code>mscfb</code></td>
+</tr>
+<tr>
+<td>Formula XLSX tidak recalc</td>
+<td><code>fullCalcOnLoad</code>; mode nilai; nyatakan di UI</td>
+</tr>
+</tbody>
+</table>
+<p>| Binary besar (~20–25 MB) | Wajar untuk offline; pantau anggaran |
+| Layout ERP berubah (<code>mutasiv2</code>) | Registry layout; tolak dengan diff; tambah layout baru tanpa ubah inti |
+| ECharts tidak punya animasi bawaan | Animasi entry via rAF + <code>setData(..., false)</code>; mati saat reduced-motion |
+| Virtual scroll salah hitung tinggi baris | Ukur tinggi baris saat render; fallback paging bila gagal |
+| ECharts bocor setelah swap | <code>destroy()</code> eksplisit pada <code>SPA:beforeSwap</code>; uji ≥10 swap |</p>
+<h3 id="s19-2">19.2 Data</h3>
+<table>
+<thead>
+<tr>
+<th>Risiko</th>
+<th>Mitigasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baris tidak konsisten (baris 71)</td>
+<td>Tandai, jangan diam</td>
+</tr>
+<tr>
+<td>File ERP kotor</td>
+<td>Laporan kualitas + batas + pesan jelas</td>
+</tr>
+<tr>
+<td>Duplikat item+lot</td>
+<td>Deteksi &amp; tandai</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s19-3">19.3 UX</h3>
+<table>
+<thead>
+<tr>
+<th>Risiko</th>
+<th>Mitigasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tabel besar terasa lambat</td>
+<td>Paging + virtual; tanpa stagger di &gt;200 baris</td>
+</tr>
+<tr>
+<td>12 tema membingungkan</td>
+<td>Default <code>System</code>; picker dikelompokkan light/dark</td>
+</tr>
+<tr>
+<td>Animasi mengganggu</td>
+<td>Reduced-motion; guardrail anggaran</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s19-4">19.4 Build &amp; distribusi</h3>
+<table>
+<thead>
+<tr>
+<th>Risiko</th>
+<th>Mitigasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binary menyentuh glibc</td>
+<td>Guard wajib di <code>build.sh</code></td>
+</tr>
+<tr>
+<td>Windows WebView2 tidak ada</td>
+<td>Fallback browser default</td>
+</tr>
+<tr>
+<td>Toolchain HTML/CSS/JS tidak ada saat build</td>
+<td>Generated committed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s19-5">19.5 Tabel mitigasi</h3>
+<p>Semua risiko di atas dipantau; risiko tinggi wajib punya test atau guard otomatis
+sebelum rilis.</p>
+<hr>
+<h2 id="s20">20 Keputusan Tertunda</h2>
+<blockquote>
+<p>Ringkasan: hal yang sengaja belum dikunci; dibuka hanya bila ada kebutuhan.</p>
+</blockquote>
+<h3 id="s20-1">20.1 Android</h3>
+<p>Pilihan: PWA, Go→WASM PWA, WebView shell + Go core, atau native. Fase terpisah.</p>
+<h3 id="s20-2">20.2 Server &amp; ERP Vue</h3>
+<p>Hanya pengetahuan; lihat Lampiran F. Tidak dikerjakan di v1.</p>
+<h3 id="s20-3">20.3 Grafik tren</h3>
+<p><code>ECharts</code> ditunda ke v1.1; v1 memakai sparkline SVG.</p>
+<h3 id="s20-4">20.4 Font</h3>
+<p>Tetap stack sistem. Font kustom ditinjau bila identitas tema menuntut.</p>
+<h3 id="s20-5">20.5 Bahasa aplikasi</h3>
+<p>UI Indonesia di v1; English menyusul bila dibutuhkan.</p>
+<h3 id="s20-6">20.6 Multi-tenant</h3>
+<p>Tidak dipertimbangkan sampai ada kebutuhan SaaS nyata.</p>
+<h3 id="s20-7">20.7 Layout <code>v2</code></h3>
+<p>Kolom tambahan pada <code>mutasiv2.xls/xlsx</code> didaftarkan sebagai layout baru di
+registry; inti tidak diubah. Format grup otomatis di luar <code>YYYY/MM</code> juga ditunda.</p>
+<h3 id="s20-8">20.8 Grafik &amp; tren</h3>
+<p>Tren lintas periode (butuh ≥2 arsip) = P1. Donut/gauge tidak ada di ECharts;
+digantikan 100% stacked + bar ambang. Plugin heatmap diuji di M3.5.</p>
+<h3 id="s20-10">20.10 CRUD folder manual</h3>
+<p>Buat/pindah/hapus folder manual (perlu endpoint <code>POST /api/v1/archives</code>) — ditunda.</p>
+<h3 id="s20-11">20.11 Paging server-side</h3>
+<p>Paging/sort tabel di sisi server (<code>?page=&amp;sort=&amp;dir=</code>) — ditunda (data uji kecil).</p>
+<h3 id="s20-12">20.12 Rumus fungsi eksotis</h3>
+<p>Fungsi jarang (mis. <code>DGET</code>, <code>VLOOKUP</code> array, <code>INDEX</code> bertingkat) ditampilkan
+sebagai teks apa adanya; evaluator penuh belum diperlukan.</p>
+<h3 id="s20-9">20.9 Kolom tanggal baris</h3>
+<p>Filter baris per tanggal ditunda sampai layout <code>v2</code> menambah kolom tanggal;
+saat ini periode hanya metadata arsip. Karena itu <strong>Periode di Laporan Mutasi
+Stock murni label judul</strong> (date picker), bukan filter baris.</p>
+<hr>
+<h2 id="a">Lampiran A — Peta 100 Improvement</h2>
+<blockquote>
+<p>Ringkasan: 100 usulan lama dipetakan ke prioritas dan milestone.</p>
+</blockquote>
+<h3 id="a-1">A.1 Metode prioritas</h3>
+<p>P0 = wajib v1; P1 = setelah core; P2 = backlog. Setiap item dipetakan ke <code>FR</code>/<code>NFR</code>.</p>
+<h3 id="a-2">A.2 P0</h3>
+<p>Import benar (format, baris <code>Total</code>, periode), kalkulasi golden, tabel + filter +
+wildcard + paging, drawer, KPI + rekap, kualitas data, parameter + validasi,
+export XLSX berformat, port lifecycle, tema + kontras, keamanan request, batas
+import, build dua platform, PRD/README/CHANGELOG, <strong>archive tree + lock + soft
+delete + duplikat</strong>, <strong>backup/restore <code>.zgb</code></strong>, <strong>multi-cell filter/group-by +
+seleksi cell</strong>, <strong>grafik ECharts user-pilih</strong>, <strong>workspace BEFORE+AFTER + ringankan
+manual + indikator DOM</strong>.</p>
+<h3 id="a-3">A.3 P1</h3>
+<p>Hash file, replace/append, rekap merek, chips, copy TSV, keyboard nav, saldo
+negatif/duplikat, export laporan kualitas, preset parameter, metadata export,
+audit log, backup, view transition, deep link tema.</p>
+<h3 id="a-4">A.4 P2</h3>
+<p>Highlight pencarian, ambang okupansi, what-if slider, zip semua cell, print/PDF,
+count-up, ambang peringatan, preset parameter tambahan.</p>
+<h3 id="a-5">A.5 Matriks milestone</h3>
+<p>M0→fondasi, M1→import, M2→kalkulasi, M3→API/UI/tema, M4→ringkasan/export,
+M5→parameter/audit, M6→build/rilis.</p>
+<hr>
+<h2 id="b">Lampiran B — Angka Emas</h2>
+<blockquote>
+<p>Ringkasan: angka wajib cocok. Sumber tunggal <code>testdata/golden.json</code>.</p>
+</blockquote>
+<h3 id="b-1">B.1 Seluruh file</h3>
+<p>1.643 baris data; Σ <code>Saldo Akhir</code> 2.159.240; baris <code>Total</code> file 2.159.154.</p>
+<h3 id="b-2">B.2 Cell FG21</h3>
+<p>150 baris, Σ 269.453 dus, Σ 2.279 pallet, kapasitas 4.341,08, estimasi 38,004458… hari (hitung penuh).</p>
+<h3 id="b-3">B.3 Toleransi</h3>
+<p>Default 0; tidak ada toleransi pembulatan.</p>
+<h3 id="b-4">B.4 Pengecualian</h3>
+<p>Baris 71 (<code>K OAKWOOD CREAM</code>, lot <code>42K</code>): file menulis 86, hitungan 0; aplikasi
+memakai 0 dan menandai.</p>
+<h3 id="b-5">B.5 Target <code>AFTER</code> + 8 KPI + turunan</h3>
+<p>Target uji = sheet <code>AFTER</code> (150 baris × 10 kolom + blok KPI 153–160). Nilai emas:
+Σ <code>Saldo Akhir</code> 269.453 dus · Σ <code>Total P</code> 2.279 pallet.</p>
+<table>
+<thead>
+<tr>
+<th>KPI</th>
+<th>Nilai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total Kapasitas (Pallet)</td>
+<td>4.341,08</td>
+</tr>
+<tr>
+<td>Terisi (Pallet)</td>
+<td>2.279</td>
+</tr>
+<tr>
+<td>Rata - Rata HP (Pallet)</td>
+<td>54,2589… (kartu 54)</td>
+</tr>
+<tr>
+<td>Rata - Rata Pengambilan (P)</td>
+<td>41</td>
+</tr>
+<tr>
+<td>Kapasitas Tersedia (P)</td>
+<td>2.062,08</td>
+</tr>
+<tr>
+<td>Estimasi Penuh (Hari)</td>
+<td>38,004458…</td>
+</tr>
+<tr>
+<td>Pemasukan Bersih (P)</td>
+<td>13,2589… (kartu 13)</td>
+</tr>
+<tr>
+<td>Total Baris</td>
+<td>164 (parameter)</td>
+</tr>
+</tbody>
+</table>
+<p>Turunan blok 161–168 (penjelasan): <code>G168 = 54,2589…</code>, <code>L168 = 41</code>.</p>
+<hr>
+<h2 id="c">Lampiran C — Data Dictionary 32 Kolom BEFORE</h2>
+<blockquote>
+<p>Ringkasan: arti tiap kolom dan tandanya pada identitas saldo.</p>
+</blockquote>
+<h3 id="c-1">C.1 Identitas</h3>
+<p><code>Io Id</code>, <code>Nama Unit</code>, <code>Nama Cell</code>, <code>Io Value</code>, <code>Sub Io Id</code>, <code>At Id</code>, <code>Item Code</code>,
+<code>Item Name</code>.</p>
+<h3 id="c-2">C.2 Master</h3>
+<p><code>M</code> (merek), <code>T</code> (jenis tile), <code>Ukuran</code>, <code>Lot Number</code>.</p>
+<h3 id="c-3">C.3 Angka</h3>
+<p><code>Saldo Awal</code>, <code>Receipt Hasil Produksi</code>, <code>Inter Org In</code>, <code>Inter Org Out</code>,
+<code>Issuing</code>, <code>Hasil Produksi</code>, <code>Koreksi Hasil Produksi</code>, <code>Pemakaian Produksi</code>,
+<code>Koreksi Pemakaian Produksi</code>, <code>Transfer Hasil Produksi</code>, <code>Bpb</code>, <code>Bpr</code>,
+<code>Adjustment</code>, <code>Spb</code>, <code>Tac In</code>, <code>Tac Out</code>, <code>Ship Confirm</code>, <code>Other</code>, <code>Saldo Akhir</code>.</p>
+<h3 id="c-4">C.4 Tanda &amp; kolom nol</h3>
+<p>Kurang: <code>Inter Org Out</code>, <code>Issuing</code>, <code>Pemakaian Produksi</code>. Sisanya tambah (<code>Bpr</code>
+termasuk +). 11 kolom selalu 0 di fixture tetapi tetap dibaca.</p>
+<hr>
+<h2 id="d">Lampiran D — Glosarium</h2>
+<blockquote>
+<p>Ringkasan: istilah kunci.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Istilah</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BEFORE</td>
+<td>Sheet ekspor mentah ERP</td>
+</tr>
+<tr>
+<td>AFTER</td>
+<td>Format target hasil olahan</td>
+</tr>
+<tr>
+<td>Cell</td>
+<td>Gudang/zona (FG21…FG37)</td>
+</tr>
+<tr>
+<td>Total P</td>
+<td>Jumlah pallet baris</td>
+</tr>
+<tr>
+<td>Standar isi</td>
+<td>Dus per pallet per ukuran</td>
+</tr>
+<tr>
+<td>Alokasi baris</td>
+<td>Persentase baris gudang per ukuran</td>
+</tr>
+<tr>
+<td>Golden</td>
+<td>Angka acuan yang wajib cocok</td>
+</tr>
+<tr>
+<td>Sum bu</td>
+<td>Sumber tunggal token tema</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="e">Lampiran E — Theme Gallery (12 tema)</h2>
+<blockquote>
+<p>Ringkasan: 12 preset tema live. Klik &quot;Use this theme&quot; untuk mencoba.</p>
+</blockquote>
+<div class="gallery-grid"><article class="gallery-card" data-theme="nimbus-soft">
+<header><strong>Nimbus Soft</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Default. Bersih, lembut, radius besar.</p>
+</div>
+<footer><button type="button" data-use-theme="nimbus-soft">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="corporate-steel">
+<header><strong>Corporate Steel</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Korporat tajam, radius kecil, border tegas.</p>
+</div>
+<footer><button type="button" data-use-theme="corporate-steel">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="editorial">
+<header><strong>Editorial</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Serif editorial, radius 0, pola halftone.</p>
+</div>
+<footer><button type="button" data-use-theme="editorial">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="terracotta-kiln">
+<header><strong>Terracotta Kiln</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Hangat tanah liat dengan grain.</p>
+</div>
+<footer><button type="button" data-use-theme="terracotta-kiln">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="sage-grid">
+<header><strong>Sage Grid</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Hijau sage dengan pola grid.</p>
+</div>
+<footer><button type="button" data-use-theme="sage-grid">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="arctic-frost">
+<header><strong>Arctic Frost</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Biru dingin, border tipis, frosted.</p>
+</div>
+<footer><button type="button" data-use-theme="arctic-frost">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="rose-pine-dawn">
+<header><strong>Rosé Pine Dawn</strong><span class="mode">light</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Muted elegan, kontras rendah.</p>
+</div>
+<footer><button type="button" data-use-theme="rose-pine-dawn">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="midnight-indigo">
+<header><strong>Midnight Indigo</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Indigo dalam dengan glow.</p>
+</div>
+<footer><button type="button" data-use-theme="midnight-indigo">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="carbon-tech">
+<header><strong>Carbon Tech</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Grafit teknis, mono, tajam.</p>
+</div>
+<footer><button type="button" data-use-theme="carbon-tech">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="obsidian-lime">
+<header><strong>Obsidian Lime</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Hitam pekat dengan aksen lime.</p>
+</div>
+<footer><button type="button" data-use-theme="obsidian-lime">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="plum-velvet">
+<header><strong>Plum Velvet</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Aubergine dengan serif mewah.</p>
+</div>
+<footer><button type="button" data-use-theme="plum-velvet">Use this theme</button></footer>
+</article><article class="gallery-card" data-theme="nord-fjord">
+<header><strong>Nord Fjord</strong><span class="mode">dark</span></header>
+<div class="gallery-preview">
+  <div class="swatches" aria-hidden="true">
+    <i style="background:var(--bg)"></i><i style="background:var(--surface)"></i>
+    <i style="background:var(--accent)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--ink)"></i>
+  </div>
+  <div class="btn">Button</div>
+  <p style="margin:10px 0 0;color:var(--ink-muted);font-size:.8rem">Palet Nord yang tenang.</p>
+</div>
+<footer><button type="button" data-use-theme="nord-fjord">Use this theme</button></footer>
+</article></div>
+<hr>
+<h2 id="f">Lampiran F — Integrasi ERP Vue</h2>
+<blockquote>
+<p><strong>INFORMATIONAL — NOT IN SCOPE.</strong> Tidak dikerjakan di v1. Hanya pengetahuan
+bila suatu hari diperlukan.</p>
+</blockquote>
+<h3 id="f-1">F.1 Model integrasi</h3>
+<p>API-first (Vue memanggil <code>/api/v1/*</code>), reverse proxy same-origin, atau iframe
+(tidak disarankan).</p>
+<h3 id="f-2">F.2 Prasyarat bila diaktifkan</h3>
+<p>API versioned, base path configurable, auth slot, waktu UTC, tanpa URL absolut.</p>
+<h3 id="f-3">F.3 Catatan teknis</h3>
+<p>SQLite single-writer; Postgres bila multi-user; HTML/CSS/JS/SPA tidak dipakai Vue.</p>
+<hr>
+<h2 id="g">Lampiran G — Motion Catalogue</h2>
+<blockquote>
+<p>Ringkasan: 15 animasi, durasi/easing per tema, dan fallback.</p>
+</blockquote>
+<h3 id="g-1">G.1 Tabel animasi</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Animasi</th>
+<th>Trigger</th>
+<th>Properti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Theme switch</td>
+<td>ganti tema</td>
+<td>clip-path/crossfade</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Hero aurora</td>
+<td>halaman</td>
+<td>transform</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Section reveal</td>
+<td>scroll</td>
+<td>opacity, transform</td>
+</tr>
+<tr>
+<td>4</td>
+<td>KPI count-up</td>
+<td>load</td>
+<td>rAF</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Baris tabel</td>
+<td>render/filter</td>
+<td>opacity, transform</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Chip filter</td>
+<td>tambah/hapus</td>
+<td>transform</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Drawer</td>
+<td>buka</td>
+<td>transform, opacity</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Skeleton</td>
+<td>loading</td>
+<td>background-position</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Hover sheen</td>
+<td>hover</td>
+<td>transform, opacity</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Perubahan angka</td>
+<td>update</td>
+<td>background</td>
+</tr>
+<tr>
+<td>11</td>
+<td>TOC indicator</td>
+<td>scroll</td>
+<td>transform</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Toast</td>
+<td>notifikasi</td>
+<td>transform, opacity</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Grafik masuk</td>
+<td>data siap</td>
+<td>transform (rAF)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Panel buka/tutup</td>
+<td>ringankan/tampilkan</td>
+<td>transform, opacity</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Transisi view/route</td>
+<td>navigasi</td>
+<td>View Transitions</td>
+</tr>
+</tbody>
+</table>
+<h3 id="g-2">G.2 Durasi/easing per tema</h3>
+<p>Mengikuti token <code>--dur</code>, <code>--dur-fast</code>, <code>--ease</code> tiap tema (Cream 600ms, Grey
+180ms, Editorial 120ms, Carbon 150ms, dst.).</p>
+<h3 id="g-3">G.3 Fallback</h3>
+<p>View Transitions tidak tersedia → crossfade; reduced-motion → instan.</p>
+<hr>
+<h2 id="h">Lampiran H — ADR Ringkas</h2>
+<blockquote>
+<p>Ringkasan: keputusan arsitektur yang mengikat.</p>
+</blockquote>
+<h3 id="h-1">H.1 SPA plain HTML/CSS/JS</h3>
+<p>Lihat <code>docs/adr/0005-ui-plain-html-css-js.md</code>.</p>
+<h3 id="h-2">H.2 Tanpa Docker/Podman</h3>
+<p>Lihat <code>docs/adr/0002-no-docker-static-build.md</code>.</p>
+<h3 id="h-3">H.3 Tanpa Mojo</h3>
+<p>Lihat <code>docs/adr/0003-no-mojo.md</code>.</p>
+<h3 id="h-4">H.4 Tanpa shadcn</h3>
+<p>Lihat <code>docs/adr/0004-no-shadcn.md</code>.</p>
+<hr>
+<h2 id="i">Lampiran I — Diagram Index</h2>
+<blockquote>
+<p>Ringkasan: daftar gambar (PNG) dan SVG sumbernya.</p>
+</blockquote>
+<h3 id="i-1">I.1 Daftar</h3>
+<table>
+<thead>
+<tr>
+<th>Gambar</th>
+<th>Sumber</th>
+<th>Dipakai di</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>architecture</td>
+<td>architecture.svg</td>
+<td>§9</td>
+</tr>
+<tr>
+<td>data-flow</td>
+<td>data-flow.svg</td>
+<td>§9.7</td>
+</tr>
+<tr>
+<td>port-lifecycle</td>
+<td>port-lifecycle.svg</td>
+<td>§6.9</td>
+</tr>
+<tr>
+<td>erd</td>
+<td>erd.svg</td>
+<td>§10.2</td>
+</tr>
+<tr>
+<td>layer-stack</td>
+<td>layer-stack.svg</td>
+<td>§13/§14</td>
+</tr>
+<tr>
+<td>import-states</td>
+<td>import-states.svg</td>
+<td>§6.1/§12.4</td>
+</tr>
+<tr>
+<td>milestone</td>
+<td>milestone.svg</td>
+<td>§18</td>
+</tr>
+<tr>
+<td>theme-grid</td>
+<td>theme-grid.svg</td>
+<td>§13.2</td>
+</tr>
+<tr>
+<td>cover</td>
+<td>cover.svg</td>
+<td>halaman 1</td>
+</tr>
+<tr>
+<td>archive-tree</td>
+<td>archive-tree.svg</td>
+<td>§6.16</td>
+</tr>
+<tr>
+<td>xlsx-anatomy</td>
+<td>xlsx-anatomy.svg</td>
+<td>§6.7</td>
+</tr>
+<tr>
+<td>cell-analytics</td>
+<td>cell-analytics.svg</td>
+<td>§6.18/§6.20</td>
+</tr>
+<tr>
+<td>workspace-layout</td>
+<td>workspace-layout.svg</td>
+<td>§6.21/§12.12</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gambar.</strong> Sumber SVG ada di <code>img/src/</code>, PNG di <code>img/</code>.</p>
+<p><img src="img/cover.png" alt="Cover ZIGMA"></p>
+<p><img src="img/architecture.png" alt="Arsitektur ZIGMA"></p>
+<p><img src="img/data-flow.png" alt="Alur data BEFORE ke AFTER"></p>
+<p><img src="img/port-lifecycle.png" alt="Port lifecycle"></p>
+<p><img src="img/erd.png" alt="Entity relationship"></p>
+<p><img src="img/layer-stack.png" alt="Layer stack UI"></p>
+<p><img src="img/import-states.png" alt="Import state machine"></p>
+<p><img src="img/milestone.png" alt="Milestone"></p>
+<p><img src="img/theme-grid.png" alt="14 theme presets"></p>
+<p><img src="img/archive-tree.png" alt="Archive tree"></p>
+<p><img src="img/xlsx-anatomy.png" alt="Anatomi XLSX export"></p>
+<p><img src="img/cell-analytics.png" alt="Analitik per cell"></p>
+<p><img src="img/workspace-layout.png" alt="Tata letak workspace"></p>
+<h3 id="i-2">I.2 Format</h3>
+<p>PNG @2x, latar transparan bila cocok, total &lt; 1,5 MB, tanpa URL eksternal.</p>
+
+    <footer class="prd-footer">
+      <p>ZIGMA PRD v0.14.2 — dokumen hidup. Setiap perubahan wajib memperbarui PRD, README, dan CHANGELOG.</p>
+    </footer>
+  </main>
+</div>
+
+<div class="theme-popover" data-theme-popover hidden role="dialog" aria-label="Tema">
+  <div class="theme-popover-head">
+    <strong>Tema</strong>
+    <button type="button" data-theme-close aria-label="Tutup">✕</button>
+  </div>
+  <div class="theme-grid" data-theme-grid></div>
+</div>
+
+<script src="assets/prd.js"></script>
+</body>
+</html>

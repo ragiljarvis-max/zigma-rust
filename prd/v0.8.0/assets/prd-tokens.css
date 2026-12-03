@@ -1,0 +1,21 @@
+/* ZIGMA PRD — prd-tokens.css
+ * Menjembatani token PRD (base.css) dengan token tema baru (themes.css).
+ * Dimuat setelah themes.css. */
+:root,[data-theme]{
+  --font-head:var(--font-display);
+  --weight-head:700;
+  --tracking-head:-.01em;
+  --fs-1:0.75rem; --fs-2:0.875rem; --fs-3:1rem; --fs-4:1.125rem;
+  --fs-5:1.375rem; --fs-6:1.75rem; --fs-7:2.25rem;
+  --lh-body:1.55;
+  --dur-fast:120ms;
+  --shadow:var(--shadow-md); --shadow-lift:var(--shadow-lg);
+  --accent-2:var(--accent-hover);
+  --grad-accent:linear-gradient(135deg,var(--accent) 0%,var(--accent-hover) 100%);
+  --glow:0 0 0 4px color-mix(in oklab,var(--accent) 20%,transparent);
+  --scrollbar:var(--line-strong);
+  --selection:color-mix(in oklab,var(--accent) 24%,transparent);
+  --focus:var(--accent);
+  --z-sidebar:40; --z-topbar:50; --z-overlay:60; --z-toast:70;
+  --sidebar-w:270px; --content-max:920px; --gutter:24px; --stack:16px;
+}

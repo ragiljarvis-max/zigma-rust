@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1180" viewBox="0 0 1600 1180" font-family="DejaVu Sans, sans-serif">
+  <rect width="1600" height="1180" fill="#fbfaf7"/>
+  <text x="70" y="76" font-size="34" font-weight="bold" fill="#2b241c">14 Theme Presets</text>
+  <text x="70" y="112" font-size="20" fill="#6b5d4b">8 light · 6 dark · tiap tema beda ≥ 4 dari 6 sumbu (bukan sekadar aksen)</text>
+
+  <!-- row 1 -->
+  <g font-size="18">
+    <rect x="70" y="160" width="350" height="220" rx="14" fill="#f7f1e6" stroke="#d8cfc0"/>
+    <text x="92" y="196" fill="#2b241c" font-weight="bold">Cream</text><text x="352" y="196" font-size="13" fill="#9a8b76">light</text>
+    <rect x="92" y="216" width="58" height="52" rx="8" fill="#f7f1e6" stroke="#d8cfc0"/>
+    <rect x="158" y="216" width="58" height="52" rx="8" fill="#fffbf3" stroke="#d8cfc0"/>
+    <rect x="224" y="216" width="58" height="52" rx="8" fill="#b4552d"/>
+    <rect x="290" y="216" width="58" height="52" rx="8" fill="#7a6a4f"/>
+    <text x="92" y="312" font-size="14" fill="#6b5d4b">serif · radius 14 · grain · 600ms</text>
+    <rect x="92" y="332" width="150" height="34" rx="8" fill="#b4552d"/>
+    <text x="112" y="355" font-size="14" fill="#fffbf3">Button</text>
+
+    <rect x="440" y="160" width="350" height="220" rx="14" fill="#f4f4f5" stroke="#e4e4e7"/>
+    <text x="462" y="196" fill="#18181b" font-weight="bold">Grey</text><text x="722" y="196" font-size="13" fill="#a1a1aa">light</text>
+    <rect x="462" y="216" width="58" height="52" rx="6" fill="#f4f4f5" stroke="#e4e4e7"/>
+    <rect x="528" y="216" width="58" height="52" rx="6" fill="#ffffff" stroke="#e4e4e7"/>
+    <rect x="594" y="216" width="58" height="52" rx="6" fill="#2563eb"/>
+    <rect x="660" y="216" width="58" height="52" rx="6" fill="#52525b"/>
+    <text x="462" y="312" font-size="14" fill="#52525b">grotesk · radius 6 · 180ms</text>
+    <rect x="462" y="332" width="150" height="34" rx="6" fill="#2563eb"/>
+    <text x="482" y="355" font-size="14" fill="#ffffff">Button</text>
+
+    <rect x="810" y="160" width="350" height="220" rx="14" fill="#f6e7dc" stroke="#e4c7b1"/>
+    <text x="832" y="196" fill="#3a241b" font-weight="bold">Terracotta</text><text x="1092" y="196" font-size="13" fill="#a9846b">light</text>
+    <rect x="832" y="216" width="58" height="52" rx="10" fill="#f6e7dc" stroke="#e4c7b1"/>
+    <rect x="898" y="216" width="58" height="52" rx="10" fill="#fff4ec" stroke="#e4c7b1"/>
+    <rect x="964" y="216" width="58" height="52" rx="10" fill="#c05621"/>
+    <rect x="1030" y="216" width="58" height="52" rx="10" fill="#8b3a1e"/>
+    <text x="832" y="312" font-size="14" fill="#7a5a45">humanist · radius 10 · sunset</text>
+    <rect x="832" y="332" width="150" height="34" rx="10" fill="#c05621"/>
+    <text x="852" y="355" font-size="14" fill="#fff4ec">Button</text>
+
+    <rect x="1180" y="160" width="350" height="220" rx="14" fill="#edf2e8" stroke="#d3ddc9"/>
+    <text x="1202" y="196" fill="#1f2a22" font-weight="bold">Sage</text><text x="1462" y="196" font-size="13" fill="#8a9a8b">light</text>
+    <rect x="1202" y="216" width="58" height="52" rx="12" fill="#edf2e8" stroke="#d3ddc9"/>
+    <rect x="1268" y="216" width="58" height="52" rx="12" fill="#f8fbf4" stroke="#d3ddc9"/>
+    <rect x="1334" y="216" width="58" height="52" rx="12" fill="#4f7a52"/>
+    <rect x="1400" y="216" width="58" height="52" rx="12" fill="#8a9a5b"/>
+    <text x="1202" y="312" font-size="14" fill="#4f5f52">serif soft · radius 12 · grid</text>
+    <rect x="1202" y="332" width="150" height="34" rx="12" fill="#4f7a52"/>
+    <text x="1222" y="355" font-size="14" fill="#f8fbf4">Button</text>
+  </g>
+
+  <!-- row 2 -->
+  <g font-size="18">
+    <rect x="70" y="410" width="350" height="220" rx="14" fill="#faeef0" stroke="#eccfd6"/>
+    <text x="92" y="446" fill="#35232a" font-weight="bold">Rose</text><text x="352" y="446" font-size="13" fill="#b08894">light</text>
+    <rect x="92" y="466" width="58" height="52" rx="16" fill="#faeef0" stroke="#eccfd6"/>
+    <rect x="158" y="466" width="58" height="52" rx="16" fill="#fff7f8" stroke="#eccfd6"/>
+    <rect x="224" y="466" width="58" height="52" rx="16" fill="#c2557a"/>
+    <rect x="290" y="466" width="58" height="52" rx="16" fill="#9b6b7e"/>
+    <text x="92" y="562" font-size="14" fill="#7a505c">rounded · radius 16 · soft lift</text>
+    <rect x="92" y="582" width="150" height="34" rx="16" fill="#c2557a"/>
+    <text x="112" y="605" font-size="14" fill="#fff7f8">Button</text>
+
+    <rect x="440" y="410" width="350" height="220" rx="14" fill="#edf4f7" stroke="#cfe0e8"/>
+    <text x="462" y="446" fill="#17262d" font-weight="bold">Arctic</text><text x="722" y="446" font-size="13" fill="#8aa4b0">light</text>
+    <rect x="462" y="466" width="58" height="52" rx="8" fill="#edf4f7" stroke="#cfe0e8"/>
+    <rect x="528" y="466" width="58" height="52" rx="8" fill="#f8fcfd" stroke="#cfe0e8"/>
+    <rect x="594" y="466" width="58" height="52" rx="8" fill="#0e7490"/>
+    <rect x="660" y="466" width="58" height="52" rx="8" fill="#38bdf8"/>
+    <text x="462" y="562" font-size="14" fill="#4a6572">geometric · radius 8 · frosted</text>
+    <rect x="462" y="582" width="150" height="34" rx="8" fill="#0e7490"/>
+    <text x="482" y="605" font-size="14" fill="#f8fcfd">Button</text>
+
+    <rect x="810" y="410" width="350" height="220" rx="14" fill="#f1edf7" stroke="#ddd2ec"/>
+    <text x="832" y="446" fill="#241d33" font-weight="bold">Lilac</text><text x="1092" y="446" font-size="13" fill="#9486ad">light</text>
+    <rect x="832" y="466" width="58" height="52" rx="14" fill="#f1edf7" stroke="#ddd2ec"/>
+    <rect x="898" y="466" width="58" height="52" rx="14" fill="#faf8fd" stroke="#ddd2ec"/>
+    <rect x="964" y="466" width="58" height="52" rx="14" fill="#7c5cbf"/>
+    <rect x="1030" y="466" width="58" height="52" rx="14" fill="#a78bfa"/>
+    <text x="832" y="562" font-size="14" fill="#5b4d75">display serif · radius 14 · shimmer</text>
+    <rect x="832" y="582" width="150" height="34" rx="14" fill="#7c5cbf"/>
+    <text x="852" y="605" font-size="14" fill="#faf8fd">Button</text>
+
+    <rect x="1180" y="410" width="350" height="220" rx="0" fill="#fbfaf7" stroke="#111111" stroke-width="2"/>
+    <text x="1202" y="446" fill="#111111" font-weight="bold">Editorial</text><text x="1462" y="446" font-size="13" fill="#8a8a8a">light</text>
+    <rect x="1202" y="466" width="58" height="52" fill="#fbfaf7" stroke="#111111"/>
+    <rect x="1268" y="466" width="58" height="52" fill="#ffffff" stroke="#111111"/>
+    <rect x="1334" y="466" width="58" height="52" fill="#c0392b"/>
+    <rect x="1400" y="466" width="58" height="52" fill="#111111"/>
+    <text x="1202" y="562" font-size="14" fill="#444444">newspaper · radius 0 · halftone</text>
+    <rect x="1202" y="582" width="150" height="34" fill="#c0392b"/>
+    <text x="1222" y="605" font-size="14" fill="#ffffff">Button</text>
+  </g>
+
+  <!-- row 3 dark -->
+  <g font-size="18">
+    <rect x="70" y="660" width="350" height="220" rx="14" fill="#0b0b0c" stroke="#2a2a2f"/>
+    <text x="92" y="696" fill="#f4f4f5" font-weight="bold">Onyx</text><text x="352" y="696" font-size="13" fill="#6b6b74">dark</text>
+    <rect x="92" y="716" width="58" height="52" rx="10" fill="#0b0b0c" stroke="#2a2a2f"/>
+    <rect x="158" y="716" width="58" height="52" rx="10" fill="#141416" stroke="#2a2a2f"/>
+    <rect x="224" y="716" width="58" height="52" rx="10" fill="#a3e635"/>
+    <rect x="290" y="716" width="58" height="52" rx="10" fill="#22d3ee"/>
+    <text x="92" y="812" font-size="14" fill="#a1a1aa">grotesk · radius 10 · neon grain</text>
+    <rect x="92" y="832" width="150" height="34" rx="10" fill="#a3e635"/>
+    <text x="112" y="855" font-size="14" fill="#0b0b0c">Button</text>
+
+    <rect x="440" y="660" width="350" height="220" rx="14" fill="#071019" stroke="#1c3444"/>
+    <text x="462" y="696" fill="#e6f1f8" font-weight="bold">Cobalt</text><text x="722" y="696" font-size="13" fill="#5f7d8f">dark</text>
+    <rect x="462" y="716" width="58" height="52" rx="12" fill="#071019" stroke="#1c3444"/>
+    <rect x="528" y="716" width="58" height="52" rx="12" fill="#0d1b26" stroke="#1c3444"/>
+    <rect x="594" y="716" width="58" height="52" rx="12" fill="#38bdf8"/>
+    <rect x="660" y="716" width="58" height="52" rx="12" fill="#6366f1"/>
+    <text x="462" y="812" font-size="14" fill="#93b2c4">sans · radius 12 · aurora glass</text>
+    <rect x="462" y="832" width="150" height="34" rx="12" fill="#38bdf8"/>
+    <text x="482" y="855" font-size="14" fill="#071019">Button</text>
+
+    <rect x="810" y="660" width="350" height="220" rx="14" fill="#14100a" stroke="#3a2e1c"/>
+    <text x="832" y="696" fill="#f7edd9" font-weight="bold">Amber</text><text x="1092" y="696" font-size="13" fill="#8a744a">dark</text>
+    <rect x="832" y="716" width="58" height="52" rx="14" fill="#14100a" stroke="#3a2e1c"/>
+    <rect x="898" y="716" width="58" height="52" rx="14" fill="#1f1810" stroke="#3a2e1c"/>
+    <rect x="964" y="716" width="58" height="52" rx="14" fill="#f59e0b"/>
+    <rect x="1030" y="716" width="58" height="52" rx="14" fill="#fb7185"/>
+    <text x="832" y="812" font-size="14" fill="#c2a877">slab · radius 14 · ember glow</text>
+    <rect x="832" y="832" width="150" height="34" rx="14" fill="#f59e0b"/>
+    <text x="852" y="855" font-size="14" fill="#14100a">Button</text>
+
+    <rect x="1180" y="660" width="350" height="220" rx="14" fill="#0a120d" stroke="#1c3023"/>
+    <text x="1202" y="696" fill="#e3efe6" font-weight="bold">Forest</text><text x="1462" y="696" font-size="13" fill="#62806b">dark</text>
+    <rect x="1202" y="716" width="58" height="52" rx="12" fill="#0a120d" stroke="#1c3023"/>
+    <rect x="1268" y="716" width="58" height="52" rx="12" fill="#101c14" stroke="#1c3023"/>
+    <rect x="1334" y="716" width="58" height="52" rx="12" fill="#4ade80"/>
+    <rect x="1400" y="716" width="58" height="52" rx="12" fill="#22c55e"/>
+    <text x="1202" y="812" font-size="14" fill="#9db8a4">humanist · radius 12 · organic</text>
+    <rect x="1202" y="832" width="150" height="34" rx="12" fill="#4ade80"/>
+    <text x="1222" y="855" font-size="14" fill="#0a120d">Button</text>
+  </g>
+
+  <!-- row 4 -->
+  <g font-size="18">
+    <rect x="70" y="910" width="350" height="220" rx="14" fill="#140b18" stroke="#33203c"/>
+    <text x="92" y="946" fill="#f4e9f7" font-weight="bold">Plum</text><text x="352" y="946" font-size="13" fill="#8a6d97">dark</text>
+    <rect x="92" y="966" width="58" height="52" rx="16" fill="#140b18" stroke="#33203c"/>
+    <rect x="158" y="966" width="58" height="52" rx="16" fill="#1e1224" stroke="#33203c"/>
+    <rect x="224" y="966" width="58" height="52" rx="16" fill="#e879f9"/>
+    <rect x="290" y="966" width="58" height="52" rx="16" fill="#c084fc"/>
+    <text x="92" y="1062" font-size="14" fill="#c2a3cc">luxury serif · radius 16 · velvet</text>
+    <rect x="92" y="1082" width="150" height="34" rx="16" fill="#e879f9"/>
+    <text x="112" y="1105" font-size="14" fill="#140b18">Button</text>
+
+    <rect x="440" y="910" width="350" height="220" rx="4" fill="#101113" stroke="#26292e"/>
+    <text x="462" y="946" fill="#e7e7e9" font-weight="bold">Carbon</text><text x="722" y="946" font-size="13" fill="#63636b">dark</text>
+    <rect x="462" y="966" width="58" height="52" rx="4" fill="#101113" stroke="#26292e"/>
+    <rect x="528" y="966" width="58" height="52" rx="4" fill="#17181b" stroke="#26292e"/>
+    <rect x="594" y="966" width="58" height="52" rx="4" fill="#f97316"/>
+    <rect x="660" y="966" width="58" height="52" rx="4" fill="#eab308"/>
+    <text x="462" y="1062" font-size="14" fill="#9b9ba3">condensed · radius 4 · technical</text>
+    <rect x="462" y="1082" width="150" height="34" rx="4" fill="#f97316"/>
+    <text x="482" y="1105" font-size="14" fill="#101113">Button</text>
+
+    <rect x="810" y="910" width="720" height="220" rx="14" fill="#fff4ec" stroke="#d8cfc0"/>
+    <text x="840" y="960" font-size="22" font-weight="bold" fill="#2b241c">System &amp; Paper</text>
+    <text x="840" y="998" font-size="16" fill="#6b5d4b">System = Cream (light) / Onyx (dark), mengikuti preferensi OS.</text>
+    <text x="840" y="1028" font-size="16" fill="#6b5d4b">Paper = dipaksa saat @media print; tidak muncul di picker.</text>
+    <text x="840" y="1058" font-size="16" fill="#6b5d4b">Pemilihan disimpan di localStorage('zigma-theme'); override ?theme=slug.</text>
+    <text x="840" y="1088" font-size="16" fill="#b4552d">Validasi: token lengkap · kontras · 6 sumbu · tanpa URL eksternal.</text>
+  </g>
+</svg>
