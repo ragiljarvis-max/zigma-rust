@@ -160,6 +160,137 @@ pub fn apply_filters_any(rows: &[RowResult], rules: &[FilterRule]) -> Vec<RowRes
         .collect()
 }
 
+/// parse_query: raw query string → daftar pasangan (kunci, nilai) berurutan.
+/// Dipakai karena ?f=... berulang & ?cell=... bisa muncul beberapa kali.
+pub fn parse_query(raw: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for pair in raw.split('&') {
+        if pair.is_empty() {
+            continue;
+        }
+        let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
+        let k = urldecode(k);
+        let v = urldecode(v);
+        out.push((k, v));
+    }
+    out
+}
+
+fn urldecode(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            b'%' if i + 2 < bytes.len() => {
+                let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or("");
+                if let Ok(n) = u8::from_str_radix(hex, 16) {
+                    out.push(n);
+                    i += 3;
+                } else {
+                    out.push(bytes[i]);
+                    i += 1;
+                }
+            }
+            c => {
+                out.push(c);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+fn q_get<'a>(q: &'a [(String, String)], key: &str) -> Option<&'a str> {
+    q.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
+}
+
+fn q_all<'a>(q: &'a [(String, String)], key: &str) -> Vec<&'a str> {
+    q.iter().filter(|(k, _)| k == key).map(|(_, v)| v.as_str()).collect()
+}
+
+/// cells_from_q: kumpulkan ?cell=A&cell=B,C → [A, B, C].
+fn cells_from_q(q: &[(String, String)]) -> Vec<String> {
+    let mut cells = Vec::new();
+    for raw in q_all(q, "cell") {
+        for c in raw.split(',') {
+            let c = c.trim();
+            if !c.is_empty() {
+                cells.push(c.to_string());
+            }
+        }
+    }
+    cells
+}
+
+/// match_wild: pencocokan wildcard `*` atas gabungan field baris (port matchWild).
+fn match_wild(r: &RowResult, query: &str) -> bool {
+    let hay = format!("{} {} {} {} {}", r.input.cell, r.input.item_name, r.input.lot, r.size_key, r.brand_code)
+        .to_lowercase();
+    let query = query.to_lowercase();
+    let parts: Vec<&str> = query.split('*').collect();
+    let mut pos = 0usize;
+    for (i, p) in parts.iter().enumerate() {
+        if p.is_empty() {
+            continue;
+        }
+        let idx = match hay[pos..].find(p) {
+            Some(idx) => idx,
+            None => return false,
+        };
+        if i == 0 && !query.starts_with('*') && idx != 0 {
+            return false;
+        }
+        pos += idx + p.len();
+    }
+    if !query.ends_with('*') && !parts.is_empty() {
+        let last = parts[parts.len() - 1];
+        if !last.is_empty() && !hay.ends_with(last) {
+            return false;
+        }
+    }
+    true
+}
+
+/// filter_rows_q: filter baris dari query (port filterRows di handlers.go).
+/// q = hasil parse_query; mendukung ?q=, ?mismatch=1, ?cell=, ?f=kolom|mode|nilai, ?logic=or.
+pub fn filter_rows_q(rows: &[RowResult], q: &[(String, String)]) -> Vec<RowResult> {
+    let search = q_get(q, "q").unwrap_or("").to_lowercase();
+    let mismatch = q_get(q, "mismatch").unwrap_or("");
+    let cells = cells_from_q(q);
+    let rules = parse_filter_rules(&q_all(q, "f").into_iter().map(String::from).collect::<Vec<_>>());
+    if cells.is_empty() && search.is_empty() && mismatch.is_empty() && rules.is_empty() {
+        return rows.to_vec();
+    }
+    let want_mismatch = mismatch == "1" || mismatch.eq_ignore_ascii_case("true");
+    let mut out: Vec<RowResult> = rows
+        .iter()
+        .filter(|r| {
+            if !cells.is_empty() && !cells.iter().any(|c| c == &r.input.cell) {
+                return false;
+            }
+            if !search.is_empty() && !match_wild(r, &search) {
+                return false;
+            }
+            if want_mismatch && !r.mismatch {
+                return false;
+            }
+            true
+        })
+        .cloned()
+        .collect();
+    if q_get(q, "logic").map(|v| v.eq_ignore_ascii_case("or")).unwrap_or(false) {
+        out = apply_filters_any(&out, &rules);
+    } else {
+        out = apply_filters(&out, &rules);
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

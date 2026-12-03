@@ -10,7 +10,8 @@ axum = { version = "0.8", features = ["multipart"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "net", "time", "sync", "io-util", "fs"] }
 tower-http = { version = "0.6", features = ["fs"] }
 rusqlite = { version = "0.37", features = ["bundled"] }
-calamine = "0.26"
+calamine = { version = "0.26", features = ["dates"] }
+csv = "1"
 rust_xlsxwriter = "0.79"
 rust-embed = "8"
 serde = { version = "1", features = ["derive"] }
