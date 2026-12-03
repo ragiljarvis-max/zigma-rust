@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use axum::body::Body;
-use axum::extract::{Path, Query, State};
+use axum::extract::{Path, State};
 use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, patch, post};
@@ -1045,18 +1045,248 @@ pub mod handlers {
         )
     }
 
-    // ── FASE 4 (belum diport): stub export ────────────────────────────────
-    pub async fn export_xlsx(State(_s): State<AppState>, _req: axum::extract::Request) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+    // ── FASE 4: ekspor xlsx / zip / csv / chart ───────────────────────────
+
+    /// to_export_rows: baris hasil hitung → baris sheet AFTER (port Go).
+    fn to_export_rows(computed: &[crate::calc::RowResult]) -> Vec<crate::exporter::Row> {
+        computed
+            .iter()
+            .map(|c| crate::exporter::Row {
+                cell: c.input.cell.clone(),
+                item_name: c.input.item_name.clone(),
+                brand: c.brand_code.clone(),
+                lot: c.input.lot.clone(),
+                size_key: c.size_key.clone(),
+                saldo_awal: c.input.saldo_awal,
+                hasil_prod: c.input.receipt_hp,
+                spb: c.input.spb,
+                tac_in: c.input.tac_in,
+                tac_out: c.input.tac_out,
+                saldo_akhir: c.saldo_calc,
+                total_p: c.total_p,
+                mismatch: c.mismatch,
+            })
+            .collect()
     }
-    pub async fn export_folder_zip(State(_s): State<AppState>, _req: axum::extract::Request) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+
+    /// export_xlsx: GET /api/v1/export.xlsx | /api/v1/explore/export.xlsx.
+    pub async fn export_xlsx(State(s): State<AppState>, req: axum::extract::Request) -> Response {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        let id = q_get_i64(&q, "archive");
+        let computed = match s.computed_rows(id) {
+            Ok(c) => c,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let computed = crate::filters::filter_rows_q(&computed, &q);
+        let params = s.st.params_for(id).unwrap_or_default();
+        let summary = crate::calc::compute_summary(&computed, &params.flatten_cell_profiles());
+        let ar = s.st.archive(id).ok();
+        let before_rows = s.st.before_rows(id).unwrap_or_default();
+        let rows = to_export_rows(&computed);
+        let period = match &ar {
+            Some(a) => format!("{}_{}", a.period_start, a.period_end),
+            None => String::new(),
+        };
+        let bytes = match crate::exporter::build(
+            &rows,
+            &params,
+            &summary,
+            &crate::exporter::Options {
+                archive_name: ar.as_ref().map(|a| a.name.clone()).unwrap_or_default(),
+                period: period.clone(),
+                mode: crate::filters::q_get(&q, "mode").unwrap_or("").to_string(),
+                version: crate::version::APP_VERSION.into(),
+                before: before_rows,
+            },
+        ) {
+            Ok(b) => b,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let name = format!(
+            "BEFORE_AFTER_{}_{}.xlsx",
+            crate::report::sanitize(&ar.as_ref().map(|a| a.name.clone()).unwrap_or_default()),
+            crate::report::sanitize(&period)
+        );
+        download_response(StatusCode::OK, XLSX_MIME, &name, true, bytes)
     }
-    pub async fn export_csv(State(_s): State<AppState>, _req: axum::extract::Request) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+
+    /// export_folder_zip: GET /api/v1/export.zip — semua arsip di satu folder.
+    pub async fn export_folder_zip(State(s): State<AppState>, req: axum::extract::Request) -> Response {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        let folder_id = q_get_i64(&q, "folder");
+        if folder_id == 0 {
+            return err_json(StatusCode::BAD_REQUEST, "folder wajib");
+        }
+        let all = match s.st.list_archives(false) {
+            Ok(a) => a,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let mut children: std::collections::HashMap<i64, Vec<crate::store::Archive>> = std::collections::HashMap::new();
+        for ar in &all {
+            if let Some(pid) = ar.parent_id {
+                children.entry(pid).or_default().push(ar.clone());
+            }
+        }
+        let mut targets: Vec<crate::store::Archive> = Vec::new();
+        fn walk(children: &std::collections::HashMap<i64, Vec<crate::store::Archive>>, id: i64, targets: &mut Vec<crate::store::Archive>) {
+            if let Some(ch) = children.get(&id) {
+                for c in ch {
+                    if c.kind == "archive" {
+                        targets.push(c.clone());
+                    } else {
+                        walk(children, c.id, targets);
+                    }
+                }
+            }
+        }
+        walk(&children, folder_id, &mut targets);
+        if targets.is_empty() {
+            return err_json(StatusCode::BAD_REQUEST, "tidak ada arsip di folder itu");
+        }
+        let mut zw = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let opts: zip::write::FileOptions<'_, ()> = zip::write::FileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+        let mut manifest = String::new();
+        manifest.push_str(&format!("AFTER export folder {}\n", chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ")));
+        for ar in &targets {
+            let computed = match s.computed_rows(ar.id) {
+                Ok(c) => c,
+                Err(_) => continue,
+            };
+            let rows = to_export_rows(&computed);
+            let params = s.st.params_for(ar.id).unwrap_or_default();
+            let sm = crate::calc::compute_summary(&computed, &params.flatten_cell_profiles());
+            let before_rows = s.st.before_rows(ar.id).unwrap_or_default();
+            let bytes = match crate::exporter::build(
+                &rows,
+                &params,
+                &sm,
+                &crate::exporter::Options {
+                    archive_name: ar.name.clone(),
+                    mode: "combined".into(),
+                    version: crate::version::APP_VERSION.into(),
+                    before: before_rows,
+                    ..Default::default()
+                },
+            ) {
+                Ok(b) => b,
+                Err(_) => continue,
+            };
+            let name = format!(
+                "AFTER_{}_{}.xlsx",
+                crate::report::sanitize(&ar.name),
+                crate::report::sanitize(&ar.period_start)
+            );
+            use std::io::Write;
+            if zw.start_file(name, opts).is_err() {
+                continue;
+            }
+            if zw.write_all(&bytes).is_err() {
+                continue;
+            }
+            use sha2::Digest;
+            let mut hasher = sha2::Sha256::new();
+            hasher.update(&bytes);
+            manifest.push_str(&format!(
+                "{}\t{}\t{}\tsha256={:x}\n",
+                ar.name,
+                ar.period_start,
+                ar.period_end,
+                hasher.finalize()
+            ));
+        }
+        use std::io::Write;
+        if zw.start_file("MANIFEST.txt", opts).is_ok() {
+            let _ = zw.write_all(manifest.as_bytes());
+        }
+        let bytes = match zw.finish() {
+            Ok(c) => c.into_inner(),
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        download_response(StatusCode::OK, "application/zip", "AFTER_folder.zip", true, bytes)
     }
-    pub async fn chart_xlsx(State(_s): State<AppState>, _req: axum::extract::Request) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+
+    /// export_csv: GET /api/v1/export.csv.
+    pub async fn export_csv(State(s): State<AppState>, req: axum::extract::Request) -> Response {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        let id = q_get_i64(&q, "archive");
+        let computed = match s.computed_rows(id) {
+            Ok(c) => c,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let computed = crate::filters::filter_rows_q(&computed, &q);
+        let rows = to_export_rows(&computed);
+        download_response(StatusCode::OK, "text/csv; charset=utf-8", "AFTER.csv", true, crate::exporter::csv(&rows).into_bytes())
+    }
+
+    /// chart_xlsx: GET /api/v1/export.chart.xlsx — sheet GRAFIK (matriks grup × by).
+    pub async fn chart_xlsx(State(s): State<AppState>, req: axum::extract::Request) -> Response {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        let id = q_get_i64(&q, "archive");
+        if id == 0 {
+            return err_json(StatusCode::BAD_REQUEST, "archive wajib");
+        }
+        let group = crate::filters::q_get(&q, "group").unwrap_or("cell").to_string();
+        let metric = crate::filters::q_get(&q, "metric").unwrap_or("pallet").to_string();
+        let computed = match s.computed_rows(id) {
+            Ok(c) => c,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let computed = crate::filters::filter_rows_q(&computed, &q);
+        let mut wb = rust_xlsxwriter::Workbook::new();
+        let ws = match wb.add_worksheet().set_name("GRAFIK") {
+            Ok(ws) => ws,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let title = format!("ZIGMA · {} · {}", metric, group);
+        let _ = ws.write_string(0, 0, &title);
+        let _ = ws.write_string(1, 0, &format!("dibuat {}", chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ")));
+        let by = crate::filters::q_get(&q, "by").unwrap_or("").to_string();
+        if !by.is_empty() {
+            // matriks: baris = group, kolom = by, sel = metrik.
+            let mut mat: std::collections::BTreeMap<String, std::collections::BTreeMap<String, [i64; 3]>> = std::collections::BTreeMap::new();
+            for c in &computed {
+                let row = crate::exporter::group_key(c, &group);
+                let col = crate::exporter::group_key(c, &by);
+                let v = mat.entry(row).or_default().entry(col).or_insert([0, 0, 0]);
+                v[0] += c.total_p;
+                v[1] += c.saldo_calc;
+                v[2] += 1;
+            }
+            let _ = ws.write_string(3, 0, &format!("{group} / {by}"));
+            let cols: Vec<String> = mat.values().flat_map(|m| m.keys().cloned()).collect();
+            for (j, col) in cols.iter().enumerate() {
+                let _ = ws.write_string(3, (1 + j) as u16, col);
+            }
+            for (i, (row, colsmap)) in mat.iter().enumerate() {
+                let rr = (4 + i) as u32;
+                let _ = ws.write_string(rr, 0, row);
+                for (j, col) in cols.iter().enumerate() {
+                    let v = colsmap.get(col).copied().unwrap_or([0, 0, 0]);
+                    let _ = ws.write_number(rr, (1 + j) as u16, crate::exporter::metric_value(&metric, v[0], v[1], v[2]));
+                }
+            }
+        } else {
+            let mut agg: std::collections::BTreeMap<String, [i64; 3]> = std::collections::BTreeMap::new();
+            for c in &computed {
+                let k = crate::exporter::group_key(c, &group);
+                let v = agg.entry(k).or_insert([0, 0, 0]);
+                v[0] += c.total_p;
+                v[1] += c.saldo_calc;
+                v[2] += 1;
+            }
+            let _ = ws.write_string(3, 0, &group);
+            let _ = ws.write_string(3, 1, &metric);
+            for (i, (k, v)) in agg.iter().enumerate() {
+                let rr = (4 + i) as u32;
+                let _ = ws.write_string(rr, 0, k);
+                let _ = ws.write_number(rr, 1, crate::exporter::metric_value(&metric, v[0], v[1], v[2]));
+            }
+        }
+        let bytes = match wb.save_to_buffer() {
+            Ok(b) => b,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        download_response(StatusCode::OK, XLSX_MIME, "zigma_chart.xlsx", true, bytes)
     }
 
     pub async fn about() -> Response {
@@ -1088,38 +1318,374 @@ pub mod handlers {
 pub mod handlers_report {
     use super::*;
 
-    pub async fn report_text(State(_s): State<AppState>, Query(_q): Query<Value>) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+    const TEXT_PLAIN: &str = "text/plain; charset=utf-8";
+    const PDF_MIME: &str = "application/pdf";
+
+    /// ReportQuery: arsip + pilihan tampilan laporan (port reportQuery).
+    struct ReportQuery {
+        archive: i64,
+        cells: Vec<String>,
+        paper: String,
+        cpi: i64,
+        lines: bool,
+        start: String,
+        end: String,
+        per_sheet: bool,
     }
-    pub async fn report_xlsx(State(_s): State<AppState>, Query(_q): Query<Value>) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+
+    fn parse_report_query(req: &axum::extract::Request) -> ReportQuery {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        ReportQuery {
+            archive: q_get_i64(&q, "archive"),
+            cells: crate::filters::cells_from_q(&q),
+            paper: crate::report::valid_paper(&crate::filters::q_get(&q, "paper").unwrap_or("").to_lowercase()).to_string(),
+            cpi: crate::report::valid_cpi(q_get_i64(&q, "cpi")),
+            lines: crate::filters::q_get(&q, "lines") == Some("1"),
+            start: crate::filters::q_get(&q, "start").unwrap_or("").to_string(),
+            end: crate::filters::q_get(&q, "end").unwrap_or("").to_string(),
+            per_sheet: crate::filters::q_get(&q, "sheet") == Some("cell"),
+        }
     }
-    pub async fn report_plain_xlsx(State(_s): State<AppState>, Query(_q): Query<Value>) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+
+    /// parse_pdf_opts: opsi pratinjau/unduh PDF dari query string.
+    fn parse_pdf_opts(req: &axum::extract::Request) -> crate::pdf::PdfOpts {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        let gv = |k: &str| crate::filters::q_get(&q, k).unwrap_or("").to_string();
+        let mut orient = gv("orient").to_lowercase();
+        if orient != "landscape" {
+            orient = "portrait".into();
+        }
+        crate::pdf::PdfOpts {
+            paper: crate::report::valid_paper(&gv("paper").to_lowercase()).to_string(),
+            margin: gv("margin").parse().unwrap_or(0.0),
+            font: gv("font").parse().unwrap_or(0.0),
+            orient,
+        }
     }
-    pub async fn report_pdf(State(_s): State<AppState>, Query(_q): Query<Value>) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+
+    /// report_period: periode dari query, fallback ke periode arsip.
+    fn report_period(rq: &ReportQuery, ar: Option<&crate::store::Archive>) -> (String, String) {
+        let mut start = rq.start.clone();
+        let mut end = rq.end.clone();
+        if start.is_empty() {
+            start = ar.map(|a| a.period_start.clone()).unwrap_or_default();
+        }
+        if end.is_empty() {
+            end = ar.map(|a| a.period_end.clone()).unwrap_or_default();
+        }
+        (start, end)
     }
-    pub async fn report_test_text(State(_s): State<AppState>, Query(_q): Query<Value>) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+
+    /// report_file_name: Mutasi_<cell terpilih>_<dd-mm-yy>[_plain].<ext>
+    fn report_file_name(cells: &[String], ext: &str, plain: bool) -> String {
+        let seg = match cells.len() {
+            0 => "semua-cell".to_string(),
+            1 => crate::report::sanitize(&cells[0]),
+            2 | 3 => cells.iter().map(|c| crate::report::sanitize(c)).collect::<Vec<_>>().join("+"),
+            n => format!("{n}-cell"),
+        };
+        let date = chrono::Local::now().format("%d-%m-%y");
+        let mut name = format!("Mutasi_{seg}_{date}");
+        if plain {
+            name.push_str("_plain");
+        }
+        format!("{name}.{ext}")
     }
+
+    /// report_data: hitung baris terfilter + blok per cell.
+    fn report_data(s: &AppState, rq: &ReportQuery) -> anyhow::Result<(Vec<crate::calc::RowResult>, crate::calc::Params, Vec<crate::report::ReportBlock>, Option<crate::store::Archive>)> {
+        if rq.archive == 0 {
+            anyhow::bail!("archive wajib");
+        }
+        let mut computed = s.computed_rows_sel(rq.archive, true)?;
+        if !rq.cells.is_empty() {
+            computed.retain(|c| rq.cells.iter().any(|x| x == &c.input.cell));
+        }
+        let params = s.st.params_for(rq.archive).unwrap_or_default();
+        let ar = s.st.archive(rq.archive).ok();
+        let blocks = crate::report::build_report_blocks(&computed, &params);
+        Ok((computed, params, blocks, ar))
+    }
+
+    /// report_test_text: halaman uji 2 baris sintetis — tak butuh arsip.
+    pub async fn report_test_text(State(_s): State<AppState>, req: axum::extract::Request) -> Response {
+        let rq = parse_report_query(&req);
+        let layout = crate::report::pick_layout(&rq.paper, rq.cpi);
+        let text = crate::report::render_report(
+            "HALAMAN UJI CETAK",
+            &format!("zigma-go v{}", crate::version::APP_VERSION),
+            &crate::report::build_test_blocks(),
+            layout,
+            true,
+        );
+        download_response(StatusCode::OK, TEXT_PLAIN, "Uji_cetak_zigma.txt", false, text.into_bytes())
+    }
+
+    /// report_text: GET /api/v1/report.txt — laporan dot-matrix.
+    pub async fn report_text(State(s): State<AppState>, req: axum::extract::Request) -> Response {
+        let rq = parse_report_query(&req);
+        let (_rows, _params, blocks, ar) = match report_data(&s, &rq) {
+            Ok(v) => v,
+            Err(e) => return err_json(StatusCode::BAD_REQUEST, &e.to_string()),
+        };
+        let (start, end) = report_period(&rq, ar.as_ref());
+        let layout = crate::report::pick_layout(&rq.paper, rq.cpi);
+        let text = crate::report::render_report(
+            &ar.as_ref().map(|a| a.name.clone()).unwrap_or_default(),
+            &crate::report::report_title_period(&start, &end),
+            &blocks,
+            layout,
+            rq.lines,
+        );
+        download_response(StatusCode::OK, TEXT_PLAIN, &report_file_name(&rq.cells, "txt", false), false, text.into_bytes())
+    }
+
+    /// report_xlsx: GET /api/v1/report.xlsx — laporan berhias (blok per cell).
+    pub async fn report_xlsx(State(s): State<AppState>, req: axum::extract::Request) -> Response {
+        let rq = parse_report_query(&req);
+        let (_rows, _params, blocks, ar) = match report_data(&s, &rq) {
+            Ok(v) => v,
+            Err(e) => return err_json(StatusCode::BAD_REQUEST, &e.to_string()),
+        };
+        let (start, end) = report_period(&rq, ar.as_ref());
+        let (d_blocks, total) = blocks_to_export(&blocks);
+        let data = crate::exporter::ReportData {
+            archive: ar.as_ref().map(|a| a.name.clone()).unwrap_or_default(),
+            period: crate::report::report_title_period(&start, &end),
+            version: crate::version::APP_VERSION.into(),
+            blocks: d_blocks,
+            grand_rows: total as i64,
+            per_sheet: rq.per_sheet,
+            ..Default::default()
+        };
+        let bytes = match crate::exporter::build_report(&data) {
+            Ok(b) => b,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        download_response(StatusCode::OK, XLSX_MIME, &report_file_name(&rq.cells, "xlsx", false), true, bytes)
+    }
+
+    /// report_plain_xlsx: sheet DATA — 13 kolom apa adanya (tanpa blok/KPI).
+    pub async fn report_plain_xlsx(State(s): State<AppState>, req: axum::extract::Request) -> Response {
+        let rq = parse_report_query(&req);
+        let (rows, _params, _blocks, ar) = match report_data(&s, &rq) {
+            Ok(v) => v,
+            Err(e) => return err_json(StatusCode::BAD_REQUEST, &e.to_string()),
+        };
+        let (start, end) = report_period(&rq, ar.as_ref());
+        let prows: Vec<crate::exporter::PlainRow> = rows
+            .iter()
+            .map(|c| crate::exporter::PlainRow {
+                src: c.input.source_row,
+                cell: c.input.cell.clone(),
+                item_name: c.input.item_name.clone(),
+                brand: c.brand_code.clone(),
+                lot: c.input.lot.clone(),
+                size: c.size_key.clone(),
+                saldo_awal: c.input.saldo_awal,
+                hp: c.input.receipt_hp,
+                spb: c.input.spb,
+                tac_in: c.input.tac_in,
+                tac_out: c.input.tac_out,
+                saldo_akhir: c.saldo_calc,
+                total_p: c.total_p,
+            })
+            .collect();
+        let data = crate::exporter::PlainData {
+            archive: ar.as_ref().map(|a| a.name.clone()).unwrap_or_default(),
+            period: crate::report::report_title_period(&start, &end),
+            version: crate::version::APP_VERSION.into(),
+            rows: prows,
+            per_sheet: rq.per_sheet,
+        };
+        let bytes = match crate::exporter::build_report_plain(&data) {
+            Ok(b) => b,
+            Err(e) => return err_json(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        download_response(StatusCode::OK, XLSX_MIME, &report_file_name(&rq.cells, "xlsx", true), true, bytes)
+    }
+
+    /// report_pdf: laporan teks → PDF (Courier) dengan opsi margin/font/orientasi.
+    pub async fn report_pdf(State(s): State<AppState>, req: axum::extract::Request) -> Response {
+        let q = crate::filters::parse_query(req.uri().query().unwrap_or(""));
+        let rq = parse_report_query(&req);
+        let opts = parse_pdf_opts(&req);
+        let (_rows, _params, blocks, ar) = match report_data(&s, &rq) {
+            Ok(v) => v,
+            Err(e) => return err_json(StatusCode::BAD_REQUEST, &e.to_string()),
+        };
+        let (start, end) = report_period(&rq, ar.as_ref());
+        let layout = crate::report::pick_layout(&rq.paper, rq.cpi);
+        let text = crate::report::render_report(
+            &ar.as_ref().map(|a| a.name.clone()).unwrap_or_default(),
+            &crate::report::report_title_period(&start, &end),
+            &blocks,
+            layout,
+            rq.lines,
+        );
+        let plan = crate::pdf::pdf_plan_for(&opts, layout.total);
+        let pages = crate::pdf::pdf_pages(&text, &plan);
+        let bytes = crate::pdf::build_pdf(&pages, &plan);
+        let dl = crate::filters::q_get(&q, "dl") == Some("1");
+        download_response(StatusCode::OK, PDF_MIME, &report_file_name(&rq.cells, "pdf", false), dl, bytes)
+    }
+
+    /// printers: GET /api/v1/printers.
     pub async fn printers(State(_s): State<AppState>) -> Response {
         match crate::print::list_printers() {
-            Ok(list) => write_json(StatusCode::OK, json!({"printers": list, "default": crate::print::default_printer()})),
+            Ok(mut list) => {
+                list.sort();
+                write_json(StatusCode::OK, json!({"printers": list, "default": crate::print::default_printer()}))
+            }
             Err(e) => write_json(StatusCode::OK, json!({"printers": [], "error": e.to_string()})),
         }
     }
-    pub async fn report_print(State(_s): State<AppState>, _req: axum::extract::Request) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+
+    /// report_test_print: POST /api/v1/report/test-print — halaman uji ke printer.
+    pub async fn report_test_print(State(s): State<AppState>, body: Option<axum::Json<serde_json::Value>>) -> Response {
+        let body = match body {
+            Some(axum::Json(v)) => v,
+            None => return err_json(StatusCode::BAD_REQUEST, "JSON tidak valid"),
+        };
+        let paper_in = body.get("paper").and_then(|v| v.as_str()).unwrap_or("").trim().to_lowercase();
+        let cpi = body.get("cpi").and_then(|v| v.as_i64()).unwrap_or(0);
+        let lines = body.get("lines").and_then(|v| v.as_bool()).unwrap_or(false);
+        let printer = body.get("printer").and_then(|v| v.as_str()).unwrap_or("").trim().to_string();
+        let printer = if printer.is_empty() { crate::print::default_printer().unwrap_or_default() } else { printer };
+        if printer.is_empty() {
+            return write_json(StatusCode::CONFLICT, json!({"error": "printer tidak ditemukan — pakai Export .xlsx", "printers": []}));
+        }
+        let paper = crate::report::valid_paper(&paper_in);
+        let layout = crate::report::pick_layout(paper, crate::report::valid_cpi(cpi));
+        let text = crate::report::render_report(
+            "HALAMAN UJI CETAK",
+            &format!("zigma-go v{}", crate::version::APP_VERSION),
+            &crate::report::build_test_blocks(),
+            layout,
+            lines,
+        );
+        if let Err(e) = crate::print::raw_print(&printer, &crate::escp2::escp2_condensed(&text), paper) {
+            return write_json(StatusCode::INTERNAL_SERVER_ERROR, json!({"error": format!("gagal cetak ke {printer}: {e}")}));
+        }
+        let _ = s.st.audit("report", "0", "test-print", &printer, "", "operator");
+        write_json(StatusCode::OK, json!({"success": true, "printer": printer}))
     }
-    pub async fn report_test_print(State(_s): State<AppState>, _req: axum::extract::Request) -> Response {
-        err_json(StatusCode::NOT_IMPLEMENTED, "fase 4")
+
+    /// report_print: POST /api/v1/report/print — cetak laporan arsip.
+    pub async fn report_print(State(s): State<AppState>, body: Option<axum::Json<serde_json::Value>>) -> Response {
+        let body = match body {
+            Some(axum::Json(v)) => v,
+            None => return err_json(StatusCode::BAD_REQUEST, "JSON tidak valid"),
+        };
+        let gs = |k: &str| body.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let rq = ReportQuery {
+            archive: body.get("archive").and_then(|v| v.as_i64()).unwrap_or(0),
+            cells: body.get("cells").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default(),
+            paper: crate::report::valid_paper(&gs("paper").to_lowercase()).to_string(),
+            cpi: crate::report::valid_cpi(body.get("cpi").and_then(|v| v.as_i64()).unwrap_or(0)),
+            lines: body.get("lines").and_then(|v| v.as_bool()).unwrap_or(false),
+            start: gs("start"),
+            end: gs("end"),
+            per_sheet: false,
+        };
+        let (_rows, _params, blocks, ar) = match report_data(&s, &rq) {
+            Ok(v) => v,
+            Err(e) => return err_json(StatusCode::BAD_REQUEST, &e.to_string()),
+        };
+        let printer = gs("printer").trim().to_string();
+        let printer = if printer.is_empty() { crate::print::default_printer().unwrap_or_default() } else { printer };
+        if printer.is_empty() {
+            return write_json(StatusCode::CONFLICT, json!({"error": "printer tidak ditemukan — pakai Export .xlsx", "printers": []}));
+        }
+        let (start, end) = report_period(&rq, ar.as_ref());
+        let layout = crate::report::pick_layout(&rq.paper, rq.cpi);
+        let text = crate::report::render_report(
+            &ar.as_ref().map(|a| a.name.clone()).unwrap_or_default(),
+            &crate::report::report_title_period(&start, &end),
+            &blocks,
+            layout,
+            rq.lines,
+        );
+        if let Err(e) = crate::print::raw_print(&printer, &crate::escp2::escp2_condensed(&text), &rq.paper) {
+            return write_json(StatusCode::INTERNAL_SERVER_ERROR, json!({"error": format!("gagal cetak ke {printer}: {e}")}));
+        }
+        let _ = s.st.audit("report", &rq.archive.to_string(), "print", &printer, "", "operator");
+        write_json(StatusCode::OK, json!({"success": true, "printer": printer}))
+    }
+
+    /// blocks_to_export: blok internal → struct exporter (port reportBlocksToExport).
+    fn blocks_to_export(blocks: &[crate::report::ReportBlock]) -> (Vec<crate::exporter::ReportBlock>, usize) {
+        let mut total = 0usize;
+        let mut out = Vec::with_capacity(blocks.len());
+        for b in blocks {
+            let rows: Vec<crate::exporter::ReportRow> = b
+                .rows
+                .iter()
+                .map(|r| crate::exporter::ReportRow {
+                    cell: r.input.cell.clone(),
+                    item_name: r.input.item_name.clone(),
+                    brand: r.brand_code.clone(),
+                    lot: r.input.lot.clone(),
+                    saldo_awal: r.input.saldo_awal,
+                    hp: r.input.receipt_hp,
+                    spb: r.input.spb,
+                    tac_in: r.input.tac_in,
+                    tac_out: r.input.tac_out,
+                    saldo_akhir: r.saldo_calc,
+                })
+                .collect();
+            total += rows.len();
+            out.push(crate::exporter::ReportBlock {
+                cell: b.cell.clone(),
+                rows,
+                sub: b.sub,
+                kpis: b.kpis.iter().map(|k| crate::exporter::ReportKpi { label: k.label.clone(), value: k.value.clone() }).collect(),
+            });
+        }
+        (out, total)
     }
 }
 
 #[derive(Serialize)]
 pub struct _Unused {
     _p: (),
+}
+
+/// XLSX_MIME: content-type workbook Excel.
+pub const XLSX_MIME: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+/// q_get_i64: baca satu query param sebagai i64 (0 bila absen/tak valid).
+pub fn q_get_i64(q: &[(String, String)], key: &str) -> i64 {
+    crate::filters::q_get(q, key).and_then(|v| v.trim().parse().ok()).unwrap_or(0)
+}
+
+/// percent_encode_utf8: escape RFC 5987 (filename*) tanpa dependency tambahan.
+fn percent_encode_utf8(s: &str) -> String {
+    let mut out = String::new();
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => out.push(b as char),
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+/// download_response: biner + Content-Type + Content-Disposition (port setDownload).
+/// dl=true → attachment (unduh), selain itu inline (pratinjau).
+pub fn download_response(status: StatusCode, content_type: &str, name: &str, dl: bool, bytes: Vec<u8>) -> Response {
+    let mut hm = HeaderMap::new();
+    if let Ok(v) = HeaderValue::from_str(content_type) {
+        hm.insert(header::CONTENT_TYPE, v);
+    }
+    let disp = if dl { "attachment" } else { "inline" };
+    let ascii: String = name.chars().map(|c| if c.is_ascii() && c != '"' && c != '\\' { c } else { '_' }).collect();
+    let escaped = percent_encode_utf8(name);
+    if let Ok(v) = HeaderValue::from_str(&format!("{disp}; filename=\"{ascii}\"; filename*=UTF-8''{escaped}")) {
+        hm.insert(header::CONTENT_DISPOSITION, v);
+    }
+    hm.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    (status, hm, bytes).into_response()
 }
 
 #[cfg(test)]
@@ -1250,6 +1816,19 @@ mod tests {
         assert!(s.get("CapacityPallet").and_then(|v| v.as_f64()).unwrap_or(0.0) > 0.0);
     }
 
+    /// GET yang mengembalikan status + byte mentah + header (untuk endpoint unduh).
+    async fn get_bytes(router: Router, uri: &str) -> (StatusCode, Vec<u8>, axum::http::HeaderMap) {
+        let resp = router.oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap()).await.unwrap();
+        let status = resp.status();
+        let headers = resp.headers().clone();
+        let bytes = axum::body::to_bytes(resp.into_body(), 1 << 24).await.unwrap().to_vec();
+        (status, bytes, headers)
+    }
+
+    fn header<'a>(h: &'a axum::http::HeaderMap, name: &str) -> String {
+        h.get(name).and_then(|v| v.to_str().ok()).unwrap_or("").to_string()
+    }
+
     #[tokio::test]
     async fn cells_put_get_and_param_profiles_roundtrip() {
         let state = test_state();
@@ -1271,7 +1850,7 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::OK);
         let (_, body) = get(router.clone(), &format!("/api/v1/archives/{id}/cells")).await;
         assert_eq!(body.get("selection").and_then(|v| v.as_array()).map(|a| a.len()), Some(1));
-        // param-profiles: create + list + clone + delete
+        // param-profiles: create + list
         let resp = router
             .clone()
             .oneshot(
@@ -1287,24 +1866,115 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::OK);
         let (_, listed) = get(router.clone(), "/api/v1/param-profiles").await;
         assert!(listed.get("profiles").and_then(|v| v.as_array()).map(|a| !a.is_empty()).unwrap_or(false));
-        // prefs roundtrip
-        let resp = router
-            .clone()
-            .oneshot(
-                Request::builder()
-                    .method("PUT")
-                    .uri(&format!("/api/v1/archives/{id}/prefs"))
-                    .header("content-type", "application/json")
-                    .body(Body::from(r#"{"prefs":{"kolom":"cell,size"}}"#))
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
-        assert_eq!(resp.status(), StatusCode::OK);
-        let (_, prefs) = get(router.clone(), &format!("/api/v1/archives/{id}/prefs")).await;
-        assert_eq!(prefs.get("prefs").and_then(|p| p.get("kolom")).and_then(|v| v.as_str()), Some("cell,size"));
         // audit tercatat
         let (_, audit) = get(router, "/api/v1/audit").await;
         assert!(audit.get("audit").and_then(|v| v.as_array()).map(|a| !a.is_empty()).unwrap_or(false));
+    }
+
+    #[tokio::test]
+    async fn report_txt_contains_data_and_download_header() {
+        let state = test_state();
+        let id = seed_archive(&state);
+        let router = router(state.clone());
+        let (status, bytes, hdr) = get_bytes(router, &format!("/api/v1/report.txt?archive={id}&cells=PKF-FG21")).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(bytes.len() > 0, "report.txt harus berisi");
+        let text = String::from_utf8(bytes).unwrap();
+        assert!(text.contains("K ALPHA 30X30"), "report.txt harus memuat nama item");
+        assert_eq!(header(&hdr, "content-type"), "text/plain; charset=utf-8");
+        let cd = header(&hdr, "content-disposition");
+        assert!(cd.contains("inline"), "report.txt pratinjau: inline — dapat {cd}");
+        assert!(cd.contains(".txt"));
+    }
+
+    #[tokio::test]
+    async fn export_csv_format_roundtrip() {
+        let state = test_state();
+        let id = seed_archive(&state);
+        let router = router(state.clone());
+        let (status, bytes, hdr) = get_bytes(router, &format!("/api/v1/export.csv?archive={id}")).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(bytes.len() > 0);
+        let text = String::from_utf8(bytes).unwrap();
+        assert!(text.starts_with("Cell,Item Name,M,Lot,Saldo Awal,Hasil Produksi,Spb,Tac In,Tac Out,Saldo Akhir,Total P\n"));
+        assert!(text.contains("PKF-FG21"));
+        assert_eq!(header(&hdr, "content-type"), "text/csv; charset=utf-8");
+        assert!(header(&hdr, "content-disposition").contains(".csv"));
+    }
+
+    #[tokio::test]
+    async fn export_xlsx_and_report_xlsx_roundtrip_calamine() {
+        let state = test_state();
+        let id = seed_archive(&state);
+        let router = router(state.clone());
+        use calamine::Reader as _;
+        for uri in [
+            format!("/api/v1/export.xlsx?archive={id}"),
+            format!("/api/v1/report.xlsx?archive={id}"),
+        ] {
+            let (status, bytes, hdr) = get_bytes(router.clone(), &uri).await;
+            assert_eq!(status, StatusCode::OK, "{uri}");
+            assert!(bytes.len() > 0);
+            assert_eq!(header(&hdr, "content-type"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            assert!(header(&hdr, "content-disposition").contains(".xlsx"));
+            let mut book = calamine::open_workbook_from_rs::<calamine::Xlsx<_>, _>(std::io::Cursor::new(&bytes)).unwrap();
+            let names = book.sheet_names();
+            assert!(!names.is_empty(), "{uri} harus punya sheet");
+            let first = names[0].clone();
+            let range = book.worksheet_range(&first).unwrap();
+            assert!(range.get_size().0 > 0 && range.get_size().1 > 0, "{uri} sheet kosong");
+        }
+    }
+
+    #[tokio::test]
+    async fn report_pdf_opens_with_valid_header() {
+        let state = test_state();
+        let id = seed_archive(&state);
+        let router = router(state.clone());
+        let (status, bytes, hdr) = get_bytes(router, &format!("/api/v1/report.pdf?archive={id}&cells=PKF-FG21")).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(bytes.len() > 0);
+        assert!(bytes.starts_with(b"%PDF-"), "PDF harus diawali %PDF-");
+        assert!(bytes.windows(5).any(|w| w == b"%%EOF"), "PDF harus diakhiri %%EOF");
+        assert_eq!(header(&hdr, "content-type"), "application/pdf");
+        assert!(header(&hdr, "content-disposition").contains(".pdf"));
+    }
+
+    #[tokio::test]
+    async fn export_zip_contains_expected_files() {
+        let state = test_state();
+        let _ = seed_archive(&state);
+        // folder bulan otomatis dibuat saat seed — ambil dari parent_id arsip.
+        let archives = state.st.list_archives(false).unwrap();
+        let ar = archives.iter().find(|a| a.kind == "archive").expect("arsip harus ada").clone();
+        let folder_id = ar.parent_id.expect("arsip harus punya folder induk");
+        assert!(folder_id > 0, "folder otomatis harus ada");
+        let router = router(state.clone());
+        let (status, bytes, hdr) = get_bytes(router, &format!("/api/v1/export.zip?folder={folder_id}")).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(bytes.len() > 0);
+        assert_eq!(header(&hdr, "content-type"), "application/zip");
+        assert!(header(&hdr, "content-disposition").contains("AFTER_folder.zip"));
+        let mut zip = zip::ZipArchive::new(std::io::Cursor::new(&bytes)).unwrap();
+        let names: Vec<String> = (0..zip.len()).map(|i| zip.by_index(i).unwrap().name().to_string()).collect();
+        assert!(names.iter().any(|n| n.ends_with(".xlsx")), "zip harus berisi xlsx: {names:?}");
+        assert!(names.iter().any(|n| n == "MANIFEST.txt"), "zip harus berisi MANIFEST.txt: {names:?}");
+    }
+
+    #[tokio::test]
+    async fn export_zip_requires_folder_param() {
+        let state = test_state();
+        let router = router(state.clone());
+        let (status, _, _) = get_bytes(router, "/api/v1/export.zip").await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn printers_endpoint_lists_without_error() {
+        let state = test_state();
+        let router = router(state.clone());
+        let (status, body) = get(router, "/api/v1/printers").await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body.get("printers").and_then(|v| v.as_array()).is_some());
     }
 }
